@@ -60,8 +60,9 @@
       <section class="panel">
         <h2>本機戰績</h2>
         <p id="local-count" data-testid="local-count">本機已挑戰 0 局</p>
-        <p id="remote-banner" class="banner" data-testid="remote-banner">全服累計挑戰次數 &amp; 公開積分榜即將接通</p>
-        <ol id="leaderboard" class="board-list" data-testid="leaderboard"></ol>
+        <p id="remote-banner" class="banner" data-testid="remote-banner">全球累計挑戰次數 &amp; 全球排行榜即將接通</p>
+        <h2 id="global-board-title" class="global-title" data-testid="global-board-title">全球排行榜<span id="global-board-scope" class="global-scope">各地棋客同榜較勁</span></h2>
+        <ol id="leaderboard" class="board-list" data-testid="leaderboard" aria-labelledby="global-board-title"></ol>
       </section>
 
       <details class="library" open>

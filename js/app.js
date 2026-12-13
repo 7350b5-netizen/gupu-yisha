@@ -536,7 +536,10 @@ function myLabel() {
 async function refreshLeaderboard() {
   const stats = await fetchStats();
   document.getElementById("local-count").textContent = "本機已挑戰 " + stats.totalChallenges + " 局";
-  document.getElementById("remote-banner").textContent = stats.banner;
+  // Ray wants 「全球」 wording everywhere; the API banner still says 「全服」, so rewrite it here.
+  document.getElementById("remote-banner").textContent = String(stats.banner || "").replace(/全服/g, "全球").replace(/公開積分榜/g, "全球排行榜");
+  const scope = document.getElementById("global-board-scope");
+  if (scope) scope.textContent = stats.remote ? "各地棋客同榜較勁" : "暫時顯示本機戰績";
   const ol = document.getElementById("leaderboard");
   ol.replaceChildren();
   if (!stats.leaderboard.length) {

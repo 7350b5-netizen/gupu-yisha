@@ -262,7 +262,26 @@ h1 {
   font-size: 16px;
 }
 .library summary { cursor: pointer; }
-.banner { font-size: 13px; margin: 6px 0 8px; }
+.banner {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--gold);
+  margin: 8px 0 10px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.panel h2.global-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin: 12px 0 6px;
+  padding-top: 10px;
+  border-top: 1px solid #3a2d26;
+  font-size: 16px;
+  font-weight: 700;
+}
+.global-scope { font-size: 12px; font-weight: 400; color: var(--ink-dim); letter-spacing: 0.04em; }
 .board-list { margin: 0; padding-left: 1.2em; }
 .board-list li { margin: 4px 0; }
 
