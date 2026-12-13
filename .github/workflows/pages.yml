@@ -27,6 +27,12 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
+      - name: Decode binary assets (*.b64 -> real files; the GitHub connector can only push text)
+        run: |
+          find . -name '*.b64' -not -path './.git/*' -print | while read -r f; do
+            base64 -d "$f" > "${f%.b64}"
+            echo "decoded ${f%.b64} ($(wc -c < "${f%.b64}") bytes)"
+          done
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

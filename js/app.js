@@ -1,17 +1,19 @@
 import { chooseMove } from "./fallback-ai.js";
-import { DEFAULT_SLUG, PUZZLES, slugFromSearch } from "./puzzles.js?v=v5.3";
+import { DEFAULT_SLUG, PUZZLES, puzzleUrl, slugFromSearch, walkthroughOf } from "./puzzles.js?v=v5.4";
 import {
   DEFAULT_REGION,
   cleanRegion,
   fetchStats,
   formatPlayerLabel,
   readCodex,
+  readFlag,
   readProfile,
   retractResult,
   submitResult,
   unlockCodex,
+  writeFlag,
   writeProfile,
-} from "./api.js?v=v5.3";
+} from "./api.js?v=v5.4";
 import {
   GLYPH,
   Position,
@@ -28,9 +30,11 @@ import {
   playClick,
   playLoss,
   playWin,
+  needsMuteHint,
   setMuted,
   unlockAudio,
-} from "./sfx.js";
+  wireAudioUnlock,
+} from "./sfx.js?v=v5.4";
 
 // V4 (Concept 3 craft): thinner sculpted frame lip so the grid and pieces grow ~4% and the
 // turned-wood discs can be ~9% chunkier without touching each other.
@@ -104,6 +108,11 @@ const S = {
   codex: new Set(),
   freshCodex: [],
   resultDismissed: false,
+  // V5.4 telemetry: sticky for the whole game (an undo does not erase that the tree was left once).
+  offTree: false,
+  offTreeFen: "",
+  offTreeMove: "",
+  rank: null,
 };
 
 const board = document.getElementById("board");
@@ -261,6 +270,10 @@ function resetPosition() {
   S.runId = null;
   S.freshCodex = [];
   S.resultDismissed = false;
+  S.offTree = false;
+  S.offTreeFen = "";
+  S.offTreeMove = "";
+  S.rank = null;
   S.comment = S.puzzle.goal;
   S.startedAt = Date.now();
   S.clockOn = true;
@@ -517,6 +530,7 @@ function syncChrome() {
   game.dataset.status = S.status;
   game.dataset.turn = String(S.redUcis.length);
   game.dataset.fallback = S.fallback ? "1" : "0";
+  game.dataset.offTree = S.offTree ? "1" : "0";
   document.getElementById("comment").textContent = S.comment;
   const score = document.getElementById("score-chip");
   score.textContent = S.scoreText;
@@ -589,6 +603,13 @@ function renderCodex() {
   const codexTitle = document.getElementById("codex-title");
   if (codexTitle) codexTitle.textContent = "《" + S.meta.title + "》陷阱死法圖鑑";
   document.getElementById("codex-progress").textContent = text;
+  const yt = walkthroughOf(S.meta);
+  const codexYt = document.getElementById("codex-yt");
+  if (codexYt) {
+    codexYt.href = yt.url;
+    codexYt.textContent = yt.label;
+    codexYt.dataset.exact = yt.exact ? "1" : "0";
+  }
   document.getElementById("codex-count").textContent = text;
 }
 
@@ -628,6 +649,15 @@ async function refreshLeaderboard() {
   }
   const scope = document.getElementById("global-board-scope");
   if (scope) scope.textContent = stats.remote ? "各地棋客同榜較勁" : "暫時顯示本機戰績";
+  // V5.4: the player's global rank for the share text (only when the remote board lists this run).
+  if (S.runId && stats.remote) {
+    const i = stats.leaderboard.findIndex((r) => r.id === S.runId);
+    const next = i >= 0 ? i + 1 : null;
+    if (next !== S.rank) {
+      S.rank = next;
+      if (S.status !== "playing") fillResult();
+    }
+  }
   const ol = document.getElementById("leaderboard");
   ol.replaceChildren();
   if (!stats.leaderboard.length) {
@@ -645,9 +675,30 @@ async function refreshLeaderboard() {
   }
 }
 
-/** Clean share link that always opens this exact puzzle (no test/debug params). */
+/** Clean canonical share link that always opens this exact puzzle (no test/debug params). */
 function shareUrl(slug = S.slug) {
-  return location.origin + location.pathname + "?puzzle=" + slug;
+  return puzzleUrl(slug);
+}
+
+/** V5.4 Wordle-style 戰績 text: title, 純血/輔助, outcome + moves + time, global rank, direct link. */
+function buildShare() {
+  const T = "《" + S.meta.title + "》";
+  const pureRun = !S.assisted && !S.usedUndo;
+  const n = S.redUcis.length;
+  let outcome = "踩進陷阱，被黑方絕殺";
+  if (S.treeEnd === "draw") outcome = "破局成功・守和";
+  else if (S.status === "red_win") outcome = "破局成功・紅勝";
+  else if (S.status === "draw") outcome = "長局作和";
+  const win = S.treeEnd === "draw" || S.status === "red_win";
+  const lines = [
+    "【古譜一殺】" + T,
+    (pureRun ? "🩸 純血（無悔棋・無提示）" : "🛠 輔助（用過提示／悔棋）") + "｜" + outcome,
+    "⏱ " + formatMs(S.frozenMs) + "・" + n + " 回合" + (S.decisiveCn ? "・" + (S.status === "black_win" ? "敗著" : "關鍵著") + "「" + S.decisiveCn + "」" : ""),
+  ];
+  if (S.rank) lines.push("🏆 全球排行第 " + S.rank + " 名");
+  lines.push(myLabel() + (win ? "：你也走得出那一步嗎？" : "：換你來破局！"));
+  lines.push(shareUrl());
+  return lines.join("\n");
 }
 
 function buildTaunt() {
@@ -704,8 +755,18 @@ function fillResult() {
   document.getElementById("result-explain").textContent = S.explain || "";
   const names = S.meta.codex.filter((e) => S.freshCodex.includes(e.id)).map((e) => e.title);
   document.getElementById("result-codex-note").textContent = names.length ? "圖鑑新解鎖：" + names.join("、") : "";
+  const rankEl = document.getElementById("result-rank");
+  rankEl.hidden = !S.rank;
+  rankEl.textContent = S.rank ? "全球排行第 " + S.rank + " 名" : "";
+  const yt = walkthroughOf(S.meta);
+  const ytBtn = document.getElementById("result-yt");
+  ytBtn.href = yt.url;
+  ytBtn.textContent = yt.label;
+  ytBtn.dataset.exact = yt.exact ? "1" : "0";
   const card = document.getElementById("result");
   card.dataset.taunt = S.taunt || "";
+  card.dataset.share = buildShare();
+  card.dataset.outcome = S.status;
 }
 
 async function finish(end, info, extra = {}) {
@@ -756,6 +817,10 @@ async function finish(end, info, extra = {}) {
     explanation: S.explain,
     codexIds: ids,
     fallback: S.fallback,
+    firstMove: S.log.length ? S.log[0].cn + " (" + S.log[0].uci + ")" : "",
+    offTree: S.offTree,
+    offTreeFen: S.offTreeFen,
+    offTreeMove: S.offTreeMove,
   });
   S.runId = rec.id;
   await refreshLeaderboard();
@@ -833,6 +898,17 @@ async function runTurn(uci) {
   S.comment = text;
   S.scoreText = info ? scoreLabel(info.score) : "";
   if (leaving) S.fallback = true;
+  if (leaving && !S.offTree) {
+    // V5.4: remember the first position the precomputed tree doesn't cover, so Koko can add it later.
+    S.offTree = true;
+    if (!info) {
+      S.offTreeFen = S.pos.fen();
+      S.offTreeMove = cn + " (" + uci + ")";
+    } else {
+      S.offTreeFen = preview.fen();
+      S.offTreeMove = "樹尾：" + cn + " (" + uci + ") → " + (info.replyCn || "") + " (" + info.replyUci + ")";
+    }
+  }
   S.redUcis.push(uci);
   S.log.push({ side: "w", uci, cn, callout: "" });
   S.last = { from: uci.slice(0, 2), to: uci.slice(2, 4) };
@@ -906,6 +982,7 @@ async function runTurn(uci) {
 
 async function playerMove(uci) {
   if (S.busy || S.status !== "playing" || !S.pos || S.pos.side !== "w") return;
+  if (!S.redUcis.length) maybeMuteHint();
   S.busy = true;
   syncChrome();
   try {
@@ -1036,6 +1113,11 @@ function onHint() {
     S.comment = "提示（本地 AI）：" + ai.cn + "。古譜沒有這一步的應著。";
     S.scoreText = "";
     S.fallback = true;
+    if (!S.offTree) {
+      S.offTree = true;
+      S.offTreeFen = S.pos.fen();
+      S.offTreeMove = "提示時已在樹外";
+    }
   }
   S.callout = "";
   paint();
@@ -1125,29 +1207,67 @@ function openCodex() {
   document.getElementById("codex-modal").hidden = false;
 }
 
-async function onCopy() {
-  const text = S.taunt || buildTaunt();
+/** Hidden-textarea + execCommand copy: the path that still works in IG / Threads / LINE iOS in-app browsers. */
+function legacyCopy(text) {
   let ok = false;
+  const area = document.createElement("textarea");
+  area.value = text;
+  area.setAttribute("readonly", "");
+  area.setAttribute("aria-hidden", "true");
+  area.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;font-size:16px;pointer-events:none;";
+  document.body.appendChild(area);
+  const sel = document.getSelection ? document.getSelection() : null;
+  const prev = sel && sel.rangeCount ? sel.getRangeAt(0) : null;
   try {
-    await navigator.clipboard.writeText(text);
-    ok = true;
+    area.focus({ preventScroll: true });
+    area.select();
+    area.setSelectionRange(0, text.length); // iOS needs an explicit range
+    ok = document.execCommand("copy");
   } catch {
-    try {
-      const area = document.createElement("textarea");
-      area.value = text;
-      document.body.appendChild(area);
-      area.select();
-      ok = document.execCommand("copy");
-      area.remove();
-    } catch {
-      ok = false;
-    }
+    ok = false;
   }
+  area.remove();
+  if (prev && sel) {
+    try { sel.removeAllRanges(); sel.addRange(prev); } catch { /* ignore */ }
+  }
+  return ok;
+}
+
+export async function copyText(text) {
+  // execCommand first while we are still inside the tap (in-app browsers drop the gesture after an await).
+  if (legacyCopy(text)) return true;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    /* fall through */
+  }
+  return false;
+}
+
+const COPY_LABEL = "一鍵複製戰績";
+async function onCopy() {
+  const text = buildShare();
+  const ok = await copyText(text);
   const btn = document.getElementById("copy-taunt");
-  btn.textContent = ok ? "已複製" : "複製沒成功，請再試一次";
+  const manual = document.getElementById("share-manual");
+  if (ok) {
+    manual.hidden = true;
+    btn.textContent = "已複製！";
+    toast("已複製！貼去 Threads / IG / LINE 炫耀");
+  } else {
+    // Last resort: show the text so the player can long-press → 全選 → 拷貝.
+    manual.value = text;
+    manual.hidden = false;
+    try { manual.focus({ preventScroll: true }); manual.select(); } catch { /* ignore */ }
+    btn.textContent = "請長按下方文字複製";
+    toast("這個瀏覽器不讓自動複製：請長按下方文字 → 全選 → 拷貝");
+  }
   window.setTimeout(() => {
-    btn.textContent = "複製戰績嘴砲文案";
-  }, 1600);
+    btn.textContent = COPY_LABEL;
+  }, 2200);
 }
 
 function wire() {
@@ -1252,6 +1372,14 @@ function wire() {
     }
   });
   document.addEventListener("pointerdown", () => unlockAudio());
+  wireAudioUnlock();
+}
+
+/** V5.4: one gentle, one-time hint on older iOS where the silent switch mutes the 喀嚓 / 將軍 sounds. */
+function maybeMuteHint() {
+  if (S.muted || !needsMuteHint() || readFlag("mute-hint")) return;
+  writeFlag("mute-hint");
+  window.setTimeout(() => toast("沒聽到「喀嚓」落子聲？把手機側邊的靜音鍵撥開就有音效囉。"), 900);
 }
 
 const treeCache = new Map();

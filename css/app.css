@@ -1413,3 +1413,121 @@ button.card.locked { cursor: default; }
 /* V5.3 fix: the piece-wall rule ".side { pointer-events: none }" (SVG) also matched <aside class="side">,
    so the 古譜書庫 cards and the <details> toggle could never be tapped. Re-enable the sidebar. */
 aside.side { pointer-events: auto; }
+
+
+/* ===================== V5.4 growth & telemetry ===================== */
+/* Toasts must sit above the result / codex / nickname sheets (copy feedback is shown over the 戰報). */
+.toast { z-index: 90; }
+/* IG / Threads / LINE in-app browsers: keep sheets clear of notches and bottom toolbars. */
+.overlay {
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+.sheet, .report {
+  max-height: calc(100vh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+.report-rank {
+  margin: 6px 0 2px;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #7a5520;
+}
+.report-rank::before {
+  content: "";
+  display: inline-block;
+  width: 20px;
+  height: 18px;
+  margin-right: 6px;
+  vertical-align: -3px;
+  background: transparent url("../assets/v52/ico-crown.svg?v=v5.2") center / contain no-repeat;
+}
+/* 看這盤完整解析（YouTube）: the same matte walnut + champagne-gold CTA plaque as 一鍵複製戰績 */
+a.yt-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 8px;
+  padding: 0 10px;
+  border-style: solid;
+  border-width: 11px 20px 15px 18px;
+  border-image: url("../assets/v52/plaque-cta-walnut.svg?v=v5.2") 44 70 62 62 fill / 11px 20px 15px 18px / 0 stretch;
+  background: transparent;
+  color: var(--champagne);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: filter 0.15s ease, transform 0.12s ease;
+}
+a.yt-cta::before {
+  content: "";
+  flex: none;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 7px 0 7px 12px;
+  border-color: transparent transparent transparent currentColor;
+}
+a.yt-cta:hover { filter: brightness(1.08); transform: translateY(-1.5px); }
+a.yt-cta:active { filter: brightness(0.95); transform: translateY(0); }
+a.yt-cta:focus-visible, .follow-link:focus-visible { outline: 2px solid #e6c47e; outline-offset: 2px; }
+#copy-taunt { font-size: 17px; letter-spacing: 0.08em; }
+.share-manual {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(28, 20, 15, 0.3);
+  background: #fffdf8;
+  color: var(--paper-ink);
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+  resize: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+/* 關注古譜一殺 footer under the 古譜書庫 */
+.follow {
+  margin-top: 12px;
+  margin-bottom: env(safe-area-inset-bottom);
+  padding: 12px 12px 14px;
+  border-radius: 14px;
+  background: #1d120b;
+  border: 1px solid rgba(185, 138, 69, 0.28);
+  text-align: center;
+}
+.follow h2 {
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: 0.14em;
+  color: var(--champagne);
+}
+.follow-note { margin: 3px 0 10px; font-size: 12.5px; color: var(--ink-dim); }
+.follow-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.follow-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 7px 12px 11px 10px;
+  background: transparent url("../assets/v52/plaque-pill-walnut.svg?v=v5.2") center / 100% 100% no-repeat;
+  color: var(--champagne);
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.follow-link:hover { filter: brightness(1.1); }
+.follow-ico { font-size: 11px; opacity: 0.9; }
+#codex-modal a.yt-cta { margin-top: 4px; }

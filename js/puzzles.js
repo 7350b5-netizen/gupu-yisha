@@ -11,6 +11,8 @@ export const PUZZLES = {
     title: "七星聚會",
     tree: "./data/qixing_tree.json",
     keyMoveCn: "炮二平四",
+    // V5.4: 已發布的長片《七星聚會完整版》(2026-12-03 19:00 首播，頻道 RSS 核對過)
+    youtubeUrl: "https://www.youtube.com/watch?v=2ZbylGBSmGo",
     codex: CODEX_ENTRIES,
     unlock: codexUnlockedBy,
   },
@@ -20,12 +22,33 @@ export const PUZZLES = {
     title: "蚯蚓降龍",
     tree: "./data/qiuyin_tree.json",
     keyMoveCn: "兵一進一",
+    // 長片原定 12/20 才發布；發布後把網址填進 youtubeUrl，現在先導到頻道首頁。
+    youtubeUrl: "",
     codex: QIUYIN_CODEX_ENTRIES,
     unlock: qiuyinCodexUnlockedBy,
   },
 };
 
 export const DEFAULT_SLUG = "qixing";
+
+/** V5.4 channel funnel. */
+export const CHANNEL = {
+  youtube: "https://www.youtube.com/channel/UCfENJAS69bzh0CyrsihL-1g",
+  instagram: "https://www.instagram.com/gupu_yisha/",
+  threads: "https://www.threads.net/@gupu_yisha",
+};
+export const SITE_URL = "https://rayimagestudio.com/gupu-yisha/";
+
+/** The puzzle's own walkthrough video, or the channel when its long-form isn't out yet. */
+export function walkthroughOf(meta) {
+  if (meta && meta.youtubeUrl) return { url: meta.youtubeUrl, label: "看這盤完整解析（YouTube）", exact: true };
+  return { url: CHANNEL.youtube, label: "看古譜一殺解析（YouTube）", exact: false };
+}
+
+/** Clean canonical link that opens this exact puzzle (七星聚會 is the bare site URL). */
+export function puzzleUrl(slug) {
+  return slug && slug !== DEFAULT_SLUG ? SITE_URL + "?puzzle=" + slug : SITE_URL;
+}
 
 /** slug or id (any case, 前後空白) → slug; unknown → null. */
 export function slugOf(value) {
