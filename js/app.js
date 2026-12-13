@@ -1,7 +1,10 @@
 import { chooseMove } from "./fallback-ai.js";
 import { CODEX_ENTRIES, codexUnlockedBy } from "./codex.js";
 import {
+  DEFAULT_REGION,
+  cleanRegion,
   fetchStats,
+  formatPlayerLabel,
   readCodex,
   readProfile,
   retractResult,
@@ -47,6 +50,7 @@ const S = {
   pos: null,
   startKey: "",
   nickname: "",
+  region: "",
   muted: false,
   selected: null,
   legal: [],
@@ -463,7 +467,9 @@ function syncChrome() {
   call.textContent = S.callout;
   call.hidden = !S.callout;
   document.getElementById("fallback-badge").hidden = !S.fallback;
-  document.getElementById("nickname-chip").textContent = S.nickname || "匿名棋客";
+  const chipEl = document.getElementById("nickname-chip");
+  chipEl.textContent = myLabel();
+  chipEl.title = myLabel();
   const purity = document.getElementById("purity");
   const assisted = S.assisted || S.usedUndo;
   purity.textContent = assisted ? "已用輔助" : "純血挑戰中";
@@ -521,6 +527,12 @@ function renderCodex() {
   document.getElementById("codex-count").textContent = text;
 }
 
+const REGION_CHIPS = ["台北", "新北", "桃園", "台中", "台南", "高雄", "花蓮", "新竹", "基隆", "宜蘭", "苗栗", "彰化", "南投", "雲林", "嘉義", "屏東", "台東", "澎湖", "香港", "澳門", "新加坡", "馬來西亞", "江湖"];
+
+function myLabel() {
+  return formatPlayerLabel(S.region || DEFAULT_REGION, S.nickname || "匿名棋客");
+}
+
 async function refreshLeaderboard() {
   const stats = await fetchStats();
   document.getElementById("local-count").textContent = "本機已挑戰 " + stats.totalChallenges + " 局";
@@ -536,14 +548,14 @@ async function refreshLeaderboard() {
   for (const run of stats.leaderboard) {
     const li = document.createElement("li");
     const badge = run.pure ? "純血" : run.outcome === "black_win" ? "陣亡" : "輔助";
-    li.textContent = badge + " " + formatMs(run.elapsedMs) + " · " + run.nickname + " · " + run.moves + " 回合";
+    li.textContent = badge + " " + formatMs(run.elapsedMs) + " · " + formatPlayerLabel(run.region, run.nickname) + " · " + run.moves + " 回合";
     ol.append(li);
   }
 }
 
 function buildTaunt() {
   const url = location.href;
-  const nick = S.nickname || "匿名棋客";
+  const nick = myLabel();
   const time = formatMs(S.frozenMs);
   const n = S.redUcis.length;
   const move = S.decisiveCn || "那一步";
@@ -581,7 +593,7 @@ function fillResult() {
   } else {
     titleEl.textContent = title;
   }
-  document.getElementById("result-nick").textContent = S.nickname || "匿名棋客";
+  document.getElementById("result-nick").textContent = myLabel();
   document.getElementById("result-badge").textContent = badge;
   const seal = document.getElementById("pure-badge");
   seal.hidden = !pure;
@@ -630,6 +642,7 @@ async function finish(end, info, extra = {}) {
   S.taunt = buildTaunt();
   const rec = await submitResult({
     nickname: S.nickname || "匿名棋客",
+    region: S.region || DEFAULT_REGION,
     outcome: S.status,
     pure,
     assisted: S.assisted,
@@ -959,17 +972,52 @@ function onReset() {
   paint();
 }
 
+function currentRegionInput() {
+  return cleanRegion(document.getElementById("region-input").value);
+}
+
+function syncRegionUi() {
+  const region = currentRegionInput() || DEFAULT_REGION;
+  for (const b of document.querySelectorAll("#region-chips button")) {
+    const on = b.dataset.region === region;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+  const nick = document.getElementById("nick-input").value.trim() || "匿名棋客";
+  document.getElementById("nick-preview").textContent = "榜上顯示：" + formatPlayerLabel(region, nick);
+}
+
+function buildRegionChips() {
+  const box = document.getElementById("region-chips");
+  if (box.children.length) return;
+  for (const name of REGION_CHIPS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = name;
+    b.dataset.region = name;
+    b.addEventListener("click", () => {
+      document.getElementById("region-input").value = name;
+      syncRegionUi();
+    });
+    box.append(b);
+  }
+}
+
 function openNick() {
+  buildRegionChips();
   const input = document.getElementById("nick-input");
+  document.getElementById("region-input").value = S.region || "";
   input.value = S.nickname && S.nickname !== "匿名棋客" ? S.nickname : "";
+  syncRegionUi();
   document.getElementById("nick-start").textContent = S.clockOn ? "儲存稱呼" : "進入棋局";
   document.getElementById("nick-modal").hidden = false;
   input.focus();
 }
 
-function confirmNick(name) {
+function confirmNick(name, region) {
   S.nickname = (name || "").trim() || "匿名棋客";
-  writeProfile({ nickname: S.nickname });
+  S.region = cleanRegion(region != null ? region : S.region) || DEFAULT_REGION;
+  writeProfile({ nickname: S.nickname, region: S.region });
   document.getElementById("nick-modal").hidden = true;
   if (!S.clockOn) {
     S.startedAt = Date.now();
@@ -1082,9 +1130,11 @@ function wire() {
   document.getElementById("nickname-chip").addEventListener("click", openNick);
   document.getElementById("nick-form").addEventListener("submit", (event) => {
     event.preventDefault();
-    confirmNick(document.getElementById("nick-input").value);
+    confirmNick(document.getElementById("nick-input").value, currentRegionInput());
   });
-  document.getElementById("nick-skip").addEventListener("click", () => confirmNick(""));
+  document.getElementById("region-input").addEventListener("input", syncRegionUi);
+  document.getElementById("nick-input").addEventListener("input", syncRegionUi);
+  document.getElementById("nick-skip").addEventListener("click", () => confirmNick("", currentRegionInput()));
   document.getElementById("copy-taunt").addEventListener("click", onCopy);
   document.getElementById("rematch").addEventListener("click", onReset);
   document.getElementById("result-codex").addEventListener("click", openCodex);
@@ -1125,6 +1175,7 @@ async function main() {
   S.nodes = tree.nodes;
   const profile = readProfile();
   S.nickname = profile.nickname || "";
+  S.region = profile.region || DEFAULT_REGION;
   S.muted = profile.muted;
   setMuted(S.muted);
   S.codex = new Set(readCodex());

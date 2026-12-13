@@ -5,6 +5,7 @@
  *   POST   {API_BASE}/api/results
  *   GET    {API_BASE}/api/stats?puzzle=qixing-juhui
  *   DELETE {API_BASE}/api/results/{id}   (when a player undoes a finished run)
+ * Players show as 「地區・暱稱」 (region defaults to 江湖); legacy rows without a region show the nickname only.
  * Falls back to local stats if the network fails. On localhost the remote is
  * off (so tests don't pollute the real board) unless the URL has ?remote=1.
  */
@@ -21,6 +22,25 @@ const KEYS = {
   codex: "gupu-yisha:codex",
   profile: "gupu-yisha:profile",
 };
+
+export const DEFAULT_REGION = "江湖";
+export const REGION_MAX = 6;
+
+/** Clean a free-typed region: strip control chars, the 「・」 separator and angle brackets, trim, cap at 6 characters. */
+export function cleanRegion(value) {
+  const s = String(value == null ? "" : value)
+    .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029<>・]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return [...s].slice(0, REGION_MAX).join("").trim();
+}
+
+/** 「地區・暱稱」; a legacy row with an empty region is just the nickname. */
+export function formatPlayerLabel(region, nickname) {
+  const r = typeof region === "string" ? region.trim() : "";
+  const n = nickname == null ? "" : String(nickname);
+  return r ? r + "・" + n : n;
+}
 
 const memory = new Map();
 
@@ -95,6 +115,7 @@ export function readProfile() {
   const p = readJson(KEYS.profile, {});
   return {
     nickname: typeof p.nickname === "string" ? p.nickname : "",
+    region: typeof p.region === "string" ? cleanRegion(p.region) : "",
     muted: !!p.muted,
   };
 }
@@ -103,6 +124,7 @@ export function writeProfile(profile) {
   const prev = readProfile();
   writeRaw(KEYS.profile, {
     nickname: profile.nickname != null ? profile.nickname : prev.nickname,
+    region: profile.region != null ? cleanRegion(profile.region) : prev.region,
     muted: profile.muted != null ? !!profile.muted : prev.muted,
   });
 }
@@ -115,6 +137,7 @@ export async function submitResult(result) {
   const rec = {
     id: result.id || uid(),
     nickname: result.nickname || "匿名棋客",
+    region: cleanRegion(result.region != null ? result.region : DEFAULT_REGION) || DEFAULT_REGION,
     puzzleId: result.puzzleId || "qixing-juhui",
     outcome: result.outcome,
     pure: !!result.pure,

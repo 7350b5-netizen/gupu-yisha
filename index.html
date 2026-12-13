@@ -103,8 +103,13 @@
     <form class="sheet" id="nick-form">
       <p class="eyebrow">古譜一殺</p>
       <h2>怎麼稱呼這位棋客？</h2>
-      <p class="sheet-note">不填就以「匿名棋客」入場。稱呼只留在這臺裝置。</p>
-      <input id="nick-input" data-testid="nickname-input" maxlength="16" placeholder="匿名棋客" autocomplete="nickname" enterkeyhint="done" />
+      <p class="sheet-note">不填就以「匿名棋客」入場，地區不選就是「江湖」。稱呼與地區會顯示在排行榜上。</p>
+      <p class="field-label" id="region-label">來自哪裡</p>
+      <div class="region-chips" id="region-chips" role="group" aria-labelledby="region-label" data-testid="region-chips"></div>
+      <input id="region-input" data-testid="region-input" maxlength="6" placeholder="或自填地區（最多 6 字，預設江湖）" autocomplete="off" enterkeyhint="next" />
+      <p class="field-label" id="nick-label">暱稱</p>
+      <input id="nick-input" aria-labelledby="nick-label" data-testid="nickname-input" maxlength="16" placeholder="匿名棋客" autocomplete="nickname" enterkeyhint="done" />
+      <p id="nick-preview" class="nick-preview" data-testid="nickname-preview" aria-live="polite"></p>
       <button type="submit" id="nick-start" data-testid="nickname-start">進入棋局</button>
       <button type="button" id="nick-skip" data-testid="nickname-skip">先匿名試試</button>
     </form>

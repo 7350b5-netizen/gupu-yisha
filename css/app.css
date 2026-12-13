@@ -75,7 +75,7 @@ h1 {
 .sub { margin: 4px 0 0; font-size: 13px; }
 .chip {
   flex: none;
-  max-width: 42%;
+  max-width: 56%;
   background: #2a211b;
   border-color: #6b5038;
   color: var(--gold);
@@ -304,6 +304,7 @@ h1 {
 .sheet, .report {
   width: min(400px, 100%);
   max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
   overflow: auto;
   border-radius: 18px;
   padding: 18px 16px 16px;
@@ -325,6 +326,33 @@ h1 {
   color: var(--ink);
   margin-bottom: 10px;
 }
+.field-label { margin: 2px 0 6px; font-size: 13px; font-weight: 700; color: var(--gold); letter-spacing: 0.08em; }
+.region-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 8px;
+  max-height: min(200px, 28vh);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.sheet .region-chips button {
+  width: auto;
+  margin: 0;
+  min-height: 34px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.sheet .region-chips button.on {
+  background: linear-gradient(#d4533c, #a43328);
+  border-color: #e7b2a4;
+  color: #fffaf6;
+}
+.nick-preview { margin: 0 0 4px; font-size: 14px; color: var(--gold); overflow-wrap: anywhere; }
 .sheet button, .report button { width: 100%; margin-top: 8px; font-size: 16px; font-weight: 700; }
 #nick-start, #copy-taunt {
   background: linear-gradient(#d4533c, #a43328);
