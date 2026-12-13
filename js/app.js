@@ -47,16 +47,16 @@ const FRAME = 20; // V5: AI-generated rosewood frame (assets/v5/board-frame.svg)
 // V5 disc (assets/v5/piece-blank.svg, AI-generated boxwood blank cut out with its own baked
 // top-left light + lower-right contact shadow). Master 784×789 px, disc 715 px wide, centred at
 // (381.3, 380.1) px → rendered 47 units across.
-// V5.1 thick disc (assets/v51/piece-thick.svg): AI-generated boxwood blank seen from ~75° so its
-// turned side wall shows; master 795×772 px, disc 629 px wide, top-face (groove) centre at
-// (370, 290) px → the face centre sits on the grid point; the side wall + baked soft shadow fall below-right.
-const PIECE_PX = 47 / 629;
-const PIECE_W = 795 * PIECE_PX;
-const PIECE_H = 772 * PIECE_PX;
-const PIECE_OX = -370 * PIECE_PX;
-const PIECE_OY = -290 * PIECE_PX;
-const BODY_DY = (347 - 290) * PIECE_PX; // whole-disc centre (face + side wall) below the face centre
-const FACE_SY = 0.88; // top face is foreshortened (groove ellipse 218/258 ≈ 0.85) → squash the engraved glyph to sit on it
+// V5.2 matte disc (assets/v52/piece-matte.svg): Concept-3 style raw-sanded boxwood seen straight from
+// above (true circle, only a thin matte edge at the bottom); master 772×784 px, disc 616 px wide,
+// groove/face centre (360, 362) px. Thickness is conveyed by the soft lower-right shadow, not a tilt.
+const PIECE_PX = 47 / 616;
+const PIECE_W = 772 * PIECE_PX;
+const PIECE_H = 784 * PIECE_PX;
+const PIECE_OX = -360 * PIECE_PX;
+const PIECE_OY = -362 * PIECE_PX;
+const BODY_DY = (370 - 362) * PIECE_PX;
+const FACE_SY = 1; // true top-down circle → no squash
 const W = LEFT * 2 + 8 * CELL;
 const H = TOP + 9 * CELL + BOTTOM;
 const MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -276,10 +276,11 @@ function pieceNode(piece, extra) {
   // Top-left studio key light: velvety wide cast shadow + soft contact shadow, both falling bottom-right.
   // V5.1: the AI disc carries its own contact shadow; one extra wide, heavily feathered cast shadow
   // (top-left key light → falls lower-right) grounds the thick piece softly on the maple surface.
-  g.append(el("ellipse", { cx: 5, cy: BODY_DY + 8, rx: RAD - 1, ry: RAD - 4, class: "pshadow pshadow-cast51", filter: "url(#castShadow)" }));
+  g.append(el("ellipse", { cx: 6, cy: BODY_DY + 8.5, rx: RAD, ry: RAD - 2, class: "pshadow pshadow-cast51", filter: "url(#castShadow)" }));
+  g.append(el("ellipse", { cx: 2, cy: BODY_DY + 3, rx: RAD - 1.5, ry: RAD - 2, class: "pshadow pshadow-contact52", filter: "url(#contactShadow)" }));
   const lift = el("g", { class: "lift" });
   lift.append(el("image", {
-    href: "./assets/v51/piece-thick.svg?v=v5.1", // one shared AI-generated thick boxwood blank; only the glyph colour differs
+    href: "./assets/v52/piece-matte.svg?v=v5.2", // one shared AI-generated matte boxwood blank; only the glyph colour differs
     x: PIECE_OX,
     y: PIECE_OY,
     width: PIECE_W,
@@ -287,7 +288,7 @@ function pieceNode(piece, extra) {
     class: "disc-img",
   }));
   const glyph = GLYPH[piece] || piece;
-  const face = el("g", { class: "face", transform: "scale(1," + FACE_SY + ")" });
+  const face = el("g", { class: "face", transform: FACE_SY === 1 ? null : "scale(1," + FACE_SY + ")" });
   face.append(el("text", { x: "-0.55", y: "0.25", "text-anchor": "middle", "dominant-baseline": "central", class: "glyph-sh", text: glyph }));
   face.append(el("text", { x: "0.5", y: "1.55", "text-anchor": "middle", "dominant-baseline": "central", class: "glyph-hi", text: glyph }));
   face.append(el("text", { y: "0.9", "text-anchor": "middle", "dominant-baseline": "central", class: "glyph", text: glyph }));
@@ -623,8 +624,9 @@ async function refreshLeaderboard() {
     ol.append(li);
     return;
   }
-  for (const run of stats.leaderboard) {
+  for (const [rank, run] of stats.leaderboard.entries()) {
     const li = document.createElement("li");
+    if (rank === 0) li.className = "rank1";
     const badge = run.pure ? "純血" : run.outcome === "black_win" ? "陣亡" : "輔助";
     li.textContent = badge + " " + formatMs(run.elapsedMs) + " · " + formatPlayerLabel(run.region, run.nickname) + " · " + run.moves + " 回合";
     ol.append(li);
