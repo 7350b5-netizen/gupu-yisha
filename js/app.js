@@ -41,9 +41,9 @@ const FRAME = 22;
 // V3 photographic cutout pieces: the disc photo is slightly top-down, so its carved face centre
 // sits above the image centre (measured from the lacquered groove: 48.9% / 40.7%).
 const PIECE_SIZE = 44;
-const FACE_CX = 0.489;
-const FACE_CY = 0.407;
-const BODY_DY = 4; // centre of the whole disc silhouette (face + turned side) below the face centre
+const FACE_CX = 0.496;
+const FACE_CY = 0.434;
+const BODY_DY = 3; // centre of the whole disc silhouette (face + turned side) below the face centre
 const W = LEFT * 2 + 8 * CELL;
 const H = TOP + 9 * CELL + BOTTOM;
 const MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -259,10 +259,12 @@ let liftedSq = null;
 function pieceNode(piece, extra) {
   const red = pieceColor(piece) === "w";
   const g = el("g", { class: "piece " + (red ? "red" : "black") + (extra ? " " + extra : "") });
-  g.append(el("ellipse", { cx: 1.2, cy: BODY_DY + 5, rx: RAD - 0.5, ry: RAD - 3, class: "pshadow", filter: "url(#softShadow)" }));
+  // Top-left key light: wide feathered cast shadow + tight contact shadow, both falling bottom-right.
+  g.append(el("ellipse", { cx: 4.2, cy: BODY_DY + 6.5, rx: RAD + 0.5, ry: RAD - 1.5, class: "pshadow pshadow-wide", filter: "url(#castShadow)" }));
+  g.append(el("ellipse", { cx: 1.6, cy: BODY_DY + 3.2, rx: RAD - 1.2, ry: RAD - 2.6, class: "pshadow pshadow-contact", filter: "url(#contactShadow)" }));
   const lift = el("g", { class: "lift" });
   lift.append(el("image", {
-    href: red ? "./assets/piece-red.svg" : "./assets/piece-black.svg",
+    href: "./assets/piece-wood.svg", // one shared boxwood disc; only the glyph colour differs
     x: -FACE_CX * PIECE_SIZE,
     y: -FACE_CY * PIECE_SIZE,
     width: PIECE_SIZE,
@@ -270,8 +272,9 @@ function pieceNode(piece, extra) {
     class: "disc-img",
   }));
   const glyph = GLYPH[piece] || piece;
-  lift.append(el("text", { y: "1.9", "text-anchor": "middle", "dominant-baseline": "central", class: "glyph-hi", text: glyph }));
-  lift.append(el("text", { y: "1.1", "text-anchor": "middle", "dominant-baseline": "central", class: "glyph", text: glyph }));
+  lift.append(el("text", { x: "-0.55", y: "0.25", "text-anchor": "middle", "dominant-baseline": "central", class: "glyph-sh", text: glyph }));
+  lift.append(el("text", { x: "0.5", y: "1.55", "text-anchor": "middle", "dominant-baseline": "central", class: "glyph-hi", text: glyph }));
+  lift.append(el("text", { y: "0.9", "text-anchor": "middle", "dominant-baseline": "central", class: "glyph", text: glyph }));
   g.append(lift);
   if (extra && extra.includes("selected")) lift.append(el("ellipse", { cy: BODY_DY, rx: RAD + 2.4, ry: RAD + 2.2, class: "selected-ring", filter: "url(#goldGlow)" }));
   return g;
@@ -293,6 +296,10 @@ function renderBoard() {
   ]));
   const soft = el("filter", { id: "softShadow", x: "-50%", y: "-50%", width: "200%", height: "200%" });
   soft.append(el("feGaussianBlur", { stdDeviation: "1.9" }));
+  const cast = el("filter", { id: "castShadow", x: "-80%", y: "-80%", width: "260%", height: "260%" });
+  cast.append(el("feGaussianBlur", { stdDeviation: "3.6" }));
+  const contact = el("filter", { id: "contactShadow", x: "-60%", y: "-60%", width: "220%", height: "220%" });
+  contact.append(el("feGaussianBlur", { stdDeviation: "1.3" }));
   const glow = el("filter", { id: "goldGlow", x: "-50%", y: "-50%", width: "200%", height: "200%" });
   glow.append(el("feGaussianBlur", { in: "SourceGraphic", stdDeviation: "2.2", result: "b" }));
   const gm = el("feMerge");
