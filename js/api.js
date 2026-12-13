@@ -1,12 +1,20 @@
 /**
  * Leaderboard adapter.
  * Local storage is the source of truth today.
- * Set API_BASE to a Cloudflare Worker origin (no trailing slash) later:
- *   POST {API_BASE}/api/results
- *   GET  {API_BASE}/api/stats
- * No other call site needs to change.
+ * Global counter + leaderboard live on a Cloudflare Worker (D1):
+ *   POST   {API_BASE}/api/results
+ *   GET    {API_BASE}/api/stats?puzzle=qixing-juhui
+ *   DELETE {API_BASE}/api/results/{id}   (when a player undoes a finished run)
+ * Falls back to local stats if the network fails. On localhost the remote is
+ * off (so tests don't pollute the real board) unless the URL has ?remote=1.
  */
-export const API_BASE = "";
+const WORKER_URL = "https://gupu-yisha-api.7350b5.workers.dev";
+const PUZZLE_ID = "qixing-juhui";
+const IS_LOCAL =
+  typeof location !== "undefined" &&
+  /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) &&
+  !/[?&]remote=1\b/.test(location.search || "");
+export const API_BASE = IS_LOCAL ? "" : WORKER_URL;
 
 const KEYS = {
   runs: "gupu-yisha:runs",
@@ -17,6 +25,12 @@ const KEYS = {
 const memory = new Map();
 
 export const REMOTE_BANNER = "全服累計挑戰次數 & 公開積分榜即將接通";
+const OFFLINE_BANNER = "全服排行榜暫時連不上，先顯示本機戰績";
+
+function withTimeout(ms) {
+  if (typeof AbortSignal !== "undefined" && AbortSignal.timeout) return { signal: AbortSignal.timeout(ms) };
+  return {};
+}
 
 function readRaw(key) {
   try {
@@ -123,6 +137,7 @@ export async function submitResult(result) {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(rec),
+        ...withTimeout(8000),
       });
     } catch {
       /* remote leaderboard is optional */
@@ -134,6 +149,13 @@ export async function submitResult(result) {
 export function retractResult(id) {
   if (!id) return;
   writeRuns(readRuns().filter((r) => r.id !== id));
+  if (API_BASE) {
+    try {
+      fetch(API_BASE + "/api/results/" + encodeURIComponent(id), { method: "DELETE", ...withTimeout(8000) }).catch(() => {});
+    } catch {
+      /* remote is optional */
+    }
+  }
 }
 
 export async function fetchStats() {
@@ -142,23 +164,26 @@ export async function fetchStats() {
     source: "local",
     apiBase: API_BASE || null,
     totalChallenges: runs.length,
-    banner: REMOTE_BANNER,
+    banner: API_BASE ? OFFLINE_BANNER : REMOTE_BANNER,
     leaderboard: runs.slice().sort(compareRuns).slice(0, 10),
     remote: false,
   };
   if (!API_BASE) return local;
   try {
-    const res = await fetch(API_BASE + "/api/stats");
+    const res = await fetch(API_BASE + "/api/stats?puzzle=" + PUZZLE_ID, withTimeout(8000));
     if (!res.ok) return local;
     const data = await res.json();
+    if (!data || !Array.isArray(data.leaderboard) || !Number.isFinite(data.totalAttempts)) return local;
     return {
       ...local,
       ...data,
       remote: true,
       source: "remote",
-      banner: data.banner || local.banner,
-      leaderboard: Array.isArray(data.leaderboard) ? data.leaderboard : local.leaderboard,
-      totalChallenges: Number.isFinite(data.totalChallenges) ? data.totalChallenges : local.totalChallenges,
+      // totalChallenges stays the player's own count (「本機已挑戰」); the global count is in the banner.
+      globalChallenges: data.totalAttempts,
+      banner: data.banner || "全服累計挑戰 " + data.totalAttempts + " 局",
+      leaderboard: data.leaderboard,
+      totalChallenges: local.totalChallenges,
     };
   } catch {
     return local;
