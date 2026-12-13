@@ -969,3 +969,147 @@ h1#title {
 .report { box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42); }
 .toast { box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32); }
 
+
+
+/* ==========================================================================
+   V4 · 概念圖 ③ 1:1 質感版 (v4-concept3-craft)
+   Calm matte espresso studio, sunken honey board, chunky caramel discs, clean
+   carved walnut buttons with solid gold icons. One key light from the top-left;
+   every shadow falls bottom-right and is feathered (no zero-blur shadows).
+   ========================================================================== */
+.defs-v4 { position: absolute; width: 0; height: 0; overflow: hidden; }
+body { background: #20150d; }
+body::before {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.85 0 0 0 0 0.6 0 0 0 0.025 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E") repeat,
+    radial-gradient(90% 60% at 50% 44%, #33231a 0%, #2a1c12 45%, #20150d 100%),
+    #20150d;
+}
+
+/* Header: logo + sculpted gold title + carved plaque left, region pill right. */
+.top { margin-bottom: 10px; }
+h1#title { font-size: 34px; letter-spacing: 0.06em; }
+.brand-tag {
+  padding: 2px 12px 3px;
+  font-size: 13px;
+  border-radius: 7px;
+  border: 1px solid rgba(214, 160, 84, 0.6);
+  background: linear-gradient(180deg, #4a2e1a 0%, #33200f 55%, #26170b 100%);
+}
+.chip { border-radius: 999px; padding: 7px 14px 7px 11px; }
+
+/* Global counter pill with big gold numerals. */
+.global-top {
+  gap: 6px;
+  margin: 0 0 14px;
+  padding: 7px 14px;
+  border-radius: 16px;
+  font-size: 14px;
+  align-items: baseline;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+.global-top::before { align-self: center; }
+.global-top .gnum {
+  font-size: 25px;
+  font-weight: 900;
+  line-height: 1;
+  margin: 0 3px;
+  background: linear-gradient(180deg, #fff0c4 0%, #f0c46e 50%, #c08534 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(1px 2px 2.5px rgba(10, 4, 1, 0.55));
+}
+
+/* Board: full-bleed sunken honey surface in a walnut frame, soft studio shadow below-right. */
+.board-wrap { margin: 0 -9px; }
+#board {
+  background: #b07a42 url("../assets/board-frame-v4.svg") center / 100% 100% no-repeat;
+  border-radius: 7px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 170, 0.18),
+    2px 5px 12px rgba(10, 5, 1, 0.42),
+    7px 16px 32px rgba(10, 5, 1, 0.38),
+    12px 30px 60px rgba(8, 4, 1, 0.3);
+}
+.recess-key { fill: #2a1304; opacity: 0.78; }
+.recess-ambient { fill: #2a1304; opacity: 0.42; }
+.frame-lip { stroke: rgba(30, 14, 4, 0.35); stroke-width: 0.8; }
+.frame { stroke: rgba(82, 46, 18, 0.7); stroke-width: 1.5; }
+.grid { stroke: rgba(82, 46, 18, 0.62); stroke-width: 1.15; }
+.grid-hi { stroke: rgba(255, 236, 200, 0.22); stroke-width: 0.6; }
+.star { stroke: rgba(82, 46, 18, 0.62); stroke-width: 1.1; }
+.river, .river-hi { font-size: 26px; letter-spacing: 0.55em; font-weight: 700; }
+.river { fill: #6a3c19; fill-opacity: 0.74; }
+.river-hi { fill: rgba(255, 238, 205, 0.42); }
+.legend { fill: rgba(92, 56, 26, 0.75); font-size: 9.5px; }
+
+/* Chunky caramel discs: same wood for both sides, only the carved glyph colour differs. */
+.pshadow { fill: #120701; }
+.pshadow-wide { opacity: 0.58; }
+.pshadow-contact { opacity: 0.45; }
+.piece.selected .pshadow-wide { transform: translate(4px, 8px) scale(1.16); opacity: 0.4; }
+.piece.selected .pshadow-contact { transform: translate(2.5px, 4.5px) scale(1.08); opacity: 0.26; }
+.glyph, .glyph-hi, .glyph-sh { font-size: 26px; font-weight: 900; }
+.glyph-sh { fill: rgba(70, 30, 6, 0.32); }
+.glyph-hi { fill: rgba(255, 236, 196, 0.55); }
+.red .glyph { fill: #8a1610; }
+.black .glyph { fill: #17100a; }
+.selected-ring { stroke-width: 2.4; }
+
+/* Carved walnut buttons: clean tile, single warm rim, big solid gold icons. */
+.controls { gap: 11px; margin-top: 16px; }
+.controls button {
+  border: 0;
+  border-image: none;
+  border-radius: 16px;
+  min-height: 86px;
+  padding: 8px 4px 9px;
+  gap: 3px;
+  background: url("../assets/btn-wood-v4.svg") center / 100% 100% no-repeat;
+  box-shadow: none;
+  filter: drop-shadow(2px 4px 6px rgba(10, 4, 1, 0.45)) drop-shadow(5px 11px 16px rgba(10, 4, 1, 0.32));
+  font-size: 16px;
+}
+.controls button:active {
+  transform: translateY(2px);
+  filter: drop-shadow(1px 2px 4px rgba(10, 4, 1, 0.5)) brightness(0.95);
+}
+.controls .ico,
+.controls button .ico {
+  width: 42px;
+  height: 42px;
+  margin: -2px 0 -3px;
+  fill: url(#goldV4);
+  stroke: none;
+  filter: drop-shadow(-0.4px -0.4px 0 rgba(255, 238, 196, 0.45)) drop-shadow(1.2px 2px 2.6px rgba(12, 5, 1, 0.6));
+}
+.controls .ico .st {
+  fill: none;
+  stroke: url(#goldV4);
+  stroke-width: 3.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.controls .ico .st.ray { stroke-width: 2; }
+.controls button .btn-label {
+  font-size: 16px;
+  background: linear-gradient(180deg, #fff4d6 0%, #f3d79c 55%, #d9ae66 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(1px 1.6px 1.8px rgba(10, 4, 1, 0.6));
+}
+#sfx[aria-pressed="true"] .ico { opacity: 0.7; }
+
+/* Goal line lives under the buttons now (Concept 3 keeps the top clean). */
+.goal {
+  margin: 14px 0 0;
+  padding: 9px 14px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  border-radius: 12px;
+  border-left-width: 3px;
+}
+.status { margin-top: 10px; }

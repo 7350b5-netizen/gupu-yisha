@@ -32,18 +32,22 @@ import {
   unlockAudio,
 } from "./sfx.js";
 
-const CELL = 46;
-const LEFT = 46;
-const TOP = 46;
-const BOTTOM = 66;
-const RAD = 22;
-const FRAME = 22;
+// V4 (Concept 3 craft): thinner sculpted frame lip so the grid and pieces grow ~4% and the
+// turned-wood discs can be ~9% chunkier without touching each other.
+const CELL = 48;
+const LEFT = 41;
+const TOP = 41;
+const BOTTOM = 60;
+const RAD = 23;
+const FRAME = 17;
 // V3 photographic cutout pieces: the disc photo is slightly top-down, so its carved face centre
 // sits above the image centre (measured from the lacquered groove: 48.9% / 40.7%).
-const PIECE_SIZE = 44;
-const FACE_CX = 0.496;
-const FACE_CY = 0.434;
-const BODY_DY = 3; // centre of the whole disc silhouette (face + turned side) below the face centre
+// V4 disc (assets/piece-wood-v4.svg, rendered by work/v4gen/gen.py): 256px canvas = 56 units,
+// face radius 105px (23 units) centred at (128, 118), turned side wall 18px (4 units) below.
+const PIECE_SIZE = 56;
+const FACE_CX = 0.5;
+const FACE_CY = 118 / 256;
+const BODY_DY = 2; // centre of the whole disc silhouette (face + turned side) below the face centre
 const W = LEFT * 2 + 8 * CELL;
 const H = TOP + 9 * CELL + BOTTOM;
 const MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -260,11 +264,12 @@ function pieceNode(piece, extra) {
   const red = pieceColor(piece) === "w";
   const g = el("g", { class: "piece " + (red ? "red" : "black") + (extra ? " " + extra : "") });
   // Top-left key light: wide feathered cast shadow + tight contact shadow, both falling bottom-right.
-  g.append(el("ellipse", { cx: 4, cy: BODY_DY + 6, rx: RAD + 0.5, ry: RAD - 1.5, class: "pshadow pshadow-wide", filter: "url(#castShadow)" }));
-  g.append(el("ellipse", { cx: 1.5, cy: BODY_DY + 3, rx: RAD - 1.2, ry: RAD - 2.6, class: "pshadow pshadow-contact", filter: "url(#contactShadow)" }));
+  // Top-left studio key light: velvety wide cast shadow + soft contact shadow, both falling bottom-right.
+  g.append(el("ellipse", { cx: 4.5, cy: BODY_DY + 6.5, rx: RAD - 1, ry: RAD - 2, class: "pshadow pshadow-wide", filter: "url(#castShadow)" }));
+  g.append(el("ellipse", { cx: 1.6, cy: BODY_DY + 3, rx: RAD - 2, ry: RAD - 2.6, class: "pshadow pshadow-contact", filter: "url(#contactShadow)" }));
   const lift = el("g", { class: "lift" });
   lift.append(el("image", {
-    href: "./assets/piece-wood.svg", // one shared boxwood disc; only the glyph colour differs
+    href: "./assets/piece-wood-v4.svg", // one shared boxwood disc; only the glyph colour differs
     x: -FACE_CX * PIECE_SIZE,
     y: -FACE_CY * PIECE_SIZE,
     width: PIECE_SIZE,
@@ -297,9 +302,9 @@ function renderBoard() {
   const soft = el("filter", { id: "softShadow", x: "-50%", y: "-50%", width: "200%", height: "200%" });
   soft.append(el("feGaussianBlur", { stdDeviation: "1.9" }));
   const cast = el("filter", { id: "castShadow", x: "-120%", y: "-120%", width: "340%", height: "340%" });
-  cast.append(el("feGaussianBlur", { stdDeviation: "7" }));
+  cast.append(el("feGaussianBlur", { stdDeviation: "4.2" }));
   const contact = el("filter", { id: "contactShadow", x: "-120%", y: "-120%", width: "340%", height: "340%" });
-  contact.append(el("feGaussianBlur", { stdDeviation: "3" }));
+  contact.append(el("feGaussianBlur", { stdDeviation: "1.8" }));
   const glow = el("filter", { id: "goldGlow", x: "-50%", y: "-50%", width: "200%", height: "200%" });
   glow.append(el("feGaussianBlur", { in: "SourceGraphic", stdDeviation: "2.2", result: "b" }));
   const gm = el("feMerge");
@@ -314,12 +319,29 @@ function renderBoard() {
     orient: "auto",
   });
   marker.append(el("path", { d: "M0,0 L8,3 L0,6 Z", fill: "#c4372c" }));
-  defs.append(soft, glow, marker);
+  const recess = el("filter", { id: "recessShadow", x: "-10%", y: "-10%", width: "120%", height: "120%" });
+  recess.append(el("feGaussianBlur", { stdDeviation: "5" }));
+  const ambient = el("filter", { id: "recessAmbient", x: "-10%", y: "-10%", width: "120%", height: "120%" });
+  ambient.append(el("feGaussianBlur", { stdDeviation: "2.6" }));
+  const clip = el("clipPath", { id: "surfaceClip" });
+  clip.append(el("rect", { x: FRAME, y: FRAME, width: W - 2 * FRAME, height: H - 2 * FRAME }));
+  // (V3.1 created castShadow/contactShadow but never appended them, so piece shadows rendered unblurred.)
+  defs.append(soft, cast, contact, glow, recess, ambient, clip, marker);
 
   const root = el("g");
   const F = FRAME;
   // V3: the sculpted walnut frame + honey huali surface is a real photo (assets/board-frame.svg,
   // 9-sliced so its inner lip sits exactly at FRAME). Only a faint inner-lip line is drawn here.
+  // V4: the honey surface sits physically sunken inside the walnut frame — a deep soft shadow from the
+  // top/left lip (light from the top-left) plus gentle ambient darkening along every inner edge.
+  const iw = W - 2 * F;
+  const ih = H - 2 * F;
+  const ring = (ox, oy, inset) => "M" + (F - 40) + "," + (F - 40) + "h" + (iw + 80) + "v" + (ih + 80) + "h" + -(iw + 80) + "z" +
+    "M" + (F + ox + inset) + "," + (F + oy + inset) + "v" + (ih - 2 * inset) + "h" + (iw - 2 * inset) + "v" + -(ih - 2 * inset) + "z";
+  const sunk = el("g", { "clip-path": "url(#surfaceClip)", class: "recess" });
+  sunk.append(el("path", { d: ring(0, 0, 1.5), "fill-rule": "evenodd", class: "recess-ambient", filter: "url(#recessAmbient)" }));
+  sunk.append(el("path", { d: ring(5, 6, 0), "fill-rule": "evenodd", class: "recess-key", filter: "url(#recessShadow)" }));
+  root.append(sunk);
   root.append(el("rect", { x: F, y: F, width: W - 2 * F, height: H - 2 * F, class: "frame-lip" }));
 
   // Inlaid grid: dark line + faint highlight for a carved-in feel.
@@ -378,7 +400,8 @@ function renderBoard() {
 
   const checkedSide = pos.isCheck() ? pos.side : null;
   let selectedNode = null;
-  for (let y = 0; y < 10; y++) {
+  // Paint far rows first so a nearer (lower) disc overlaps the turned side wall of the one above it.
+  for (let y = 9; y >= 0; y--) {
     for (let x = 0; x < 9; x++) {
       const piece = pos.pieceAt(x, y);
       if (!piece) continue;
@@ -484,6 +507,9 @@ function syncChrome() {
   document.getElementById("comment").textContent = S.comment;
   const score = document.getElementById("score-chip");
   score.textContent = S.scoreText;
+  // V4: the goal line now sits under the buttons; hide the plaque while it would only repeat it.
+  const plaque = document.querySelector(".plaque");
+  if (plaque) plaque.hidden = !S.scoreText && !!S.puzzle && S.comment === S.puzzle.goal;
   const call = document.getElementById("callout");
   call.textContent = S.callout;
   call.hidden = !S.callout;
@@ -567,7 +593,10 @@ async function refreshLeaderboard() {
   if (top) {
     if (stats.remote && Number.isFinite(stats.globalChallenges)) {
       const rate = Number.isFinite(stats.clearRate) ? stats.clearRate : null;
-      top.textContent = "全球累計 " + stats.globalChallenges + " 人次挑戰" + (rate == null ? "" : "・破局率 " + rate + "%");
+      // Same textContent as before, but the two numbers get their own big gold spans (Concept 3).
+      const num = (t) => { const b = document.createElement("b"); b.className = "gnum"; b.textContent = t; return b; };
+      top.replaceChildren("全球累計 ", num(String(stats.globalChallenges)), " 人次挑戰");
+      if (rate != null) top.append("・破局率 ", num(rate + "%"));
       top.dataset.state = "live";
     } else {
       top.textContent = "全球累計人次・暫時連不上";
