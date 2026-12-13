@@ -4,3 +4,7 @@ playwright-report/
 blob-report/
 playwright/.cache/
 .DS_Store
+
+# V5.4: binary assets are committed as *.b64 text (GitHub connector pushes text only);
+# the Pages workflow decodes them into the real files before upload.
+assets/og-cover.jpg

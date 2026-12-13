@@ -115,7 +115,7 @@ test("board, holding line, pure-blood card, and copy", async ({ page }) => {
   await page.screenshot({ path: "/opt/cursor/artifacts/qixing-pure-blood.png" });
 
   await page.getByTestId("copy-taunt").click();
-  await expect(page.getByTestId("copy-taunt")).toHaveText("已複製");
+  await expect(page.getByTestId("copy-taunt")).toHaveText("已複製！");
   const taunt = await card.getAttribute("data-taunt");
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toBe(taunt);

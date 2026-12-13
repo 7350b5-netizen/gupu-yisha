@@ -86,6 +86,31 @@ export function unlockAudio() {
   startDecode(audio);
 }
 
+/** iPhone / iPad (incl. iPadOS desktop UA) without navigator.audioSession: the ring/silent switch mutes Web Audio. */
+export function needsMuteHint() {
+  try {
+    const ua = navigator.userAgent || "";
+    const ios = /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    return ios && !navigator.audioSession;
+  } catch (e) {
+    return false;
+  }
+}
+
+/** In-app browsers (IG / Threads / LINE) sometimes suspend the context when the app is backgrounded. */
+export function wireAudioUnlock() {
+  const once = () => unlockAudio();
+  try {
+    document.addEventListener("touchend", once, { passive: true });
+    document.addEventListener("keydown", once);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && ctx && ctx.state !== "running") {
+        try { ctx.resume().catch(() => {}); } catch (e) {}
+      }
+    });
+  } catch (e) {}
+}
+
 function ac() {
   if (muted) return null;
   unlockAudio();

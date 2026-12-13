@@ -5,6 +5,7 @@
  *   POST   {API_BASE}/api/results
  *   GET    {API_BASE}/api/stats?puzzle=qixing-juhui | qiuyin-xianglong (each puzzle has its own count/board)
  *   DELETE {API_BASE}/api/results/{id}   (when a player undoes a finished run)
+ *   GET    {API_BASE}/api/insights?puzzle=<id>   (V5.4: first-move stats + off-tree positions)
  * Players show as 「地區・暱稱」 (region defaults to 江湖); legacy rows without a region show the nickname only.
  * Falls back to local stats if the network fails. On localhost the remote is
  * off (so tests don't pollute the real board) unless the URL has ?remote=1.
@@ -127,6 +128,20 @@ export function unlockCodex(ids, puzzleId = DEFAULT_PUZZLE_ID) {
   return next;
 }
 
+/** V5.4: tiny one-time flags (e.g. the iOS mute-switch hint), safe in restricted in-app browsers. */
+export function readFlag(name) {
+  return readRaw("gupu-yisha:flag:" + name) === "1";
+}
+export function writeFlag(name) {
+  const key = "gupu-yisha:flag:" + name;
+  memory.set(key, "1");
+  try {
+    if (typeof localStorage !== "undefined") localStorage.setItem(key, "1");
+  } catch {
+    /* memory copy is enough */
+  }
+}
+
 export function readProfile() {
   const p = readJson(KEYS.profile, {});
   return {
@@ -166,6 +181,11 @@ export async function submitResult(result) {
     codexIds: result.codexIds || [],
     at: result.at || new Date().toISOString(),
     fallback: !!result.fallback,
+    // V5.4 telemetry: which first move was played and where (if ever) the game left the precomputed tree.
+    firstMove: result.firstMove ? String(result.firstMove).slice(0, 40) : "",
+    offTree: !!result.offTree,
+    offTreeFen: result.offTree && result.offTreeFen ? String(result.offTreeFen).slice(0, 120) : "",
+    offTreeMove: result.offTree && result.offTreeMove ? String(result.offTreeMove).slice(0, 80) : "",
   };
   const runs = readRuns();
   runs.push(rec);
@@ -194,6 +214,17 @@ export function retractResult(id) {
     } catch {
       /* remote is optional */
     }
+  }
+}
+
+/** V5.4: first-move distribution + off-tree positions (read-only; used by Koko's daily data check). */
+export async function fetchInsights(puzzleId = DEFAULT_PUZZLE_ID) {
+  if (!API_BASE) return null;
+  try {
+    const res = await fetch(API_BASE + "/api/insights?puzzle=" + encodeURIComponent(puzzleId), withTimeout(8000));
+    return res.ok ? await res.json() : null;
+  } catch {
+    return null;
   }
 }
 
