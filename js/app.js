@@ -260,8 +260,8 @@ function pieceNode(piece, extra) {
   const red = pieceColor(piece) === "w";
   const g = el("g", { class: "piece " + (red ? "red" : "black") + (extra ? " " + extra : "") });
   // Top-left key light: wide feathered cast shadow + tight contact shadow, both falling bottom-right.
-  g.append(el("ellipse", { cx: 4.2, cy: BODY_DY + 6.5, rx: RAD + 0.5, ry: RAD - 1.5, class: "pshadow pshadow-wide", filter: "url(#castShadow)" }));
-  g.append(el("ellipse", { cx: 1.6, cy: BODY_DY + 3.2, rx: RAD - 1.2, ry: RAD - 2.6, class: "pshadow pshadow-contact", filter: "url(#contactShadow)" }));
+  g.append(el("ellipse", { cx: 4, cy: BODY_DY + 6, rx: RAD + 0.5, ry: RAD - 1.5, class: "pshadow pshadow-wide", filter: "url(#castShadow)" }));
+  g.append(el("ellipse", { cx: 1.5, cy: BODY_DY + 3, rx: RAD - 1.2, ry: RAD - 2.6, class: "pshadow pshadow-contact", filter: "url(#contactShadow)" }));
   const lift = el("g", { class: "lift" });
   lift.append(el("image", {
     href: "./assets/piece-wood.svg", // one shared boxwood disc; only the glyph colour differs
@@ -296,10 +296,10 @@ function renderBoard() {
   ]));
   const soft = el("filter", { id: "softShadow", x: "-50%", y: "-50%", width: "200%", height: "200%" });
   soft.append(el("feGaussianBlur", { stdDeviation: "1.9" }));
-  const cast = el("filter", { id: "castShadow", x: "-80%", y: "-80%", width: "260%", height: "260%" });
-  cast.append(el("feGaussianBlur", { stdDeviation: "3.6" }));
-  const contact = el("filter", { id: "contactShadow", x: "-60%", y: "-60%", width: "220%", height: "220%" });
-  contact.append(el("feGaussianBlur", { stdDeviation: "1.3" }));
+  const cast = el("filter", { id: "castShadow", x: "-120%", y: "-120%", width: "340%", height: "340%" });
+  cast.append(el("feGaussianBlur", { stdDeviation: "7" }));
+  const contact = el("filter", { id: "contactShadow", x: "-120%", y: "-120%", width: "340%", height: "340%" });
+  contact.append(el("feGaussianBlur", { stdDeviation: "3" }));
   const glow = el("filter", { id: "goldGlow", x: "-50%", y: "-50%", width: "200%", height: "200%" });
   glow.append(el("feGaussianBlur", { in: "SourceGraphic", stdDeviation: "2.2", result: "b" }));
   const gm = el("feMerge");
