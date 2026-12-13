@@ -1,5 +1,5 @@
 import { chooseMove } from "./fallback-ai.js";
-import { CODEX_ENTRIES, codexUnlockedBy } from "./codex.js";
+import { DEFAULT_SLUG, PUZZLES, slugFromSearch } from "./puzzles.js?v=v5.3";
 import {
   DEFAULT_REGION,
   cleanRegion,
@@ -11,7 +11,7 @@ import {
   submitResult,
   unlockCodex,
   writeProfile,
-} from "./api.js";
+} from "./api.js?v=v5.3";
 import {
   GLYPH,
   Position,
@@ -65,6 +65,8 @@ const PAUSE_MS = MOTION ? 0 : 400;
 const SVGNS = "http://www.w3.org/2000/svg";
 
 const S = {
+  slug: DEFAULT_SLUG,
+  meta: PUZZLES[DEFAULT_SLUG],
   puzzle: null,
   nodes: null,
   pos: null,
@@ -537,7 +539,7 @@ function syncChrome() {
   (sfxLabel || sfx).textContent = S.muted ? "靜音" : "音效";
   sfx.setAttribute("aria-pressed", S.muted ? "true" : "false");
   document.getElementById("goal").textContent = S.puzzle ? S.puzzle.goal : "";
-  document.getElementById("title").textContent = S.puzzle ? S.puzzle.title : "七星聚會";
+  document.getElementById("title").textContent = S.puzzle ? S.puzzle.title : S.meta.title;
   document.getElementById("subtitle").textContent = S.puzzle ? S.puzzle.subtitle : "";
 
   const log = document.getElementById("log");
@@ -567,7 +569,7 @@ function paint() {
 function renderCodex() {
   const list = document.getElementById("codex-list");
   list.replaceChildren();
-  for (const entry of CODEX_ENTRIES) {
+  for (const entry of S.meta.codex) {
     const li = document.createElement("li");
     const on = S.codex.has(entry.id);
     li.dataset.codex = entry.id;
@@ -581,7 +583,11 @@ function renderCodex() {
     li.append(tag, title, detail);
     list.append(li);
   }
-  const text = "已解鎖 " + S.codex.size + "/6";
+  const total = S.meta.codex.length;
+  const have = S.meta.codex.filter((e) => S.codex.has(e.id)).length;
+  const text = "已解鎖 " + have + "/" + total;
+  const codexTitle = document.getElementById("codex-title");
+  if (codexTitle) codexTitle.textContent = "《" + S.meta.title + "》陷阱死法圖鑑";
   document.getElementById("codex-progress").textContent = text;
   document.getElementById("codex-count").textContent = text;
 }
@@ -592,8 +598,13 @@ function myLabel() {
   return formatPlayerLabel(S.region || DEFAULT_REGION, S.nickname || "匿名棋客");
 }
 
+let statsSeq = 0;
 async function refreshLeaderboard() {
-  const stats = await fetchStats();
+  const seq = ++statsSeq;
+  const puzzleId = S.meta.id;
+  const stats = await fetchStats(puzzleId);
+  // The player may have switched puzzles while this request was in flight: drop stale answers.
+  if (seq !== statsSeq || puzzleId !== S.meta.id) return;
   document.getElementById("local-count").textContent = "本機已挑戰 " + stats.totalChallenges + " 局";
   // Ray wants 「全球」 wording everywhere; the API banner still says 「全服」, so rewrite it here.
   // Global counter uses 「人次」 (Ray, 2026-12-13); 「本機已挑戰 X 局」 stays 局.
@@ -620,7 +631,7 @@ async function refreshLeaderboard() {
   ol.replaceChildren();
   if (!stats.leaderboard.length) {
     const li = document.createElement("li");
-    li.textContent = "還沒有戰績。先守和一局。";
+    li.textContent = "《" + S.meta.title + "》還沒有戰績，搶下第一名！";
     ol.append(li);
     return;
   }
@@ -633,30 +644,37 @@ async function refreshLeaderboard() {
   }
 }
 
+/** Clean share link that always opens this exact puzzle (no test/debug params). */
+function shareUrl(slug = S.slug) {
+  return location.origin + location.pathname + "?puzzle=" + slug;
+}
+
 function buildTaunt() {
-  const url = location.href;
+  const url = shareUrl();
+  const T = "《" + S.meta.title + "》";
+  const key = S.meta.keyMoveCn;
   const nick = myLabel();
   const time = formatMs(S.frozenMs);
   const n = S.redUcis.length;
   const move = S.decisiveCn || "那一步";
   if (S.treeEnd === "draw" && !S.assisted && !S.usedUndo) {
-    return "【古譜一殺】" + nick + " 無悔棋、沒偷看提示，" + time + "／" + n + " 回合，純血守和《七星聚會》！關鍵著「" + move + "」。棋盤還熱著，你敢來破局嗎？\n" + url;
+    return "【古譜一殺】" + nick + " 無悔棋、沒偷看提示，" + time + "／" + n + " 回合，純血守和" + T + "！關鍵著「" + move + "」。棋盤還熱著，你敢來破局嗎？\n" + url;
   }
   if (S.treeEnd === "draw" || S.status === "red_win") {
     const how = S.status === "red_win" ? "取勝" : "守和";
-    return "【古譜一殺】" + nick + " 用了 " + time + "、" + n + " 回合" + how + "《七星聚會》。關鍵著「" + move + "」。不靠提示，你也走得出來嗎？\n" + url;
+    return "【古譜一殺】" + nick + " 用了 " + time + "、" + n + " 回合" + how + T + "。關鍵著「" + move + "」。不靠提示，你也走得出來嗎？\n" + url;
   }
   if (S.status === "draw") {
-    return "【古譜一殺】" + nick + " 在《七星聚會》跟黑方纏成三次重複，" + time + "／" + n + " 回合作和。你來走那步炮二平四？\n" + url;
+    return "【古譜一殺】" + nick + " 在" + T + "跟黑方纏成三次重複，" + time + "／" + n + " 回合作和。你來走那步" + key + "？\n" + url;
   }
-  return "【古譜一殺】" + nick + " 挑戰《七星聚會》踩進陷阱，" + time + "／" + n + " 回合被黑方絕殺。敗著「" + move + "」。你能走出那步炮二平四嗎？\n" + url;
+  return "【古譜一殺】" + nick + " 挑戰" + T + "踩進陷阱，" + time + "／" + n + " 回合被黑方絕殺。敗著「" + move + "」。你能走出那步" + key + "嗎？\n" + url;
 }
 
 function fillResult() {
   const victory = S.status === "red_win" || S.treeEnd === "draw";
   const pure = victory && !S.assisted && !S.usedUndo;
   let title = "踩進陷阱！被黑方絕殺！";
-  if (S.treeEnd === "draw") title = "破局成功！成功守和《七星聚會》！";
+  if (S.treeEnd === "draw") title = "破局成功！成功守和《" + S.meta.title + "》！";
   else if (S.status === "draw") {
     title = S.reason === "limit" ? "下得夠長了，這局先算和。" : "三次重複，這局先算和。";
   } else if (S.status === "red_win") {
@@ -669,7 +687,7 @@ function fillResult() {
   const titleEl = document.getElementById("result-title");
   titleEl.replaceChildren();
   if (S.treeEnd === "draw") {
-    titleEl.append("破局成功！", document.createElement("br"), "成功守和《七星聚會》！");
+    titleEl.append("破局成功！", document.createElement("br"), "成功守和《" + S.meta.title + "》！");
   } else {
     titleEl.textContent = title;
   }
@@ -683,7 +701,7 @@ function fillResult() {
   const label = S.status === "black_win" ? "敗著" : "關鍵著";
   document.getElementById("result-move").textContent = S.decisiveCn ? label + "：" + S.decisiveCn : "";
   document.getElementById("result-explain").textContent = S.explain || "";
-  const names = CODEX_ENTRIES.filter((e) => S.freshCodex.includes(e.id)).map((e) => e.title);
+  const names = S.meta.codex.filter((e) => S.freshCodex.includes(e.id)).map((e) => e.title);
   document.getElementById("result-codex-note").textContent = names.length ? "圖鑑新解鎖：" + names.join("、") : "";
   const card = document.getElementById("result");
   card.dataset.taunt = S.taunt || "";
@@ -695,7 +713,10 @@ async function finish(end, info, extra = {}) {
   S.resultDismissed = false;
   S.reason = extra.reason || (info ? "tree" : "rules");
   if (info) {
-    S.decisiveCn = info.cn;
+    // A held draw is won by the puzzle's one key move (七星聚會 炮二平四 / 蚯蚓降龍 兵一進一), not by
+    // whatever quiet move happened to close the repetition; losses still name the losing move.
+    const firstCn = S.log.length ? S.log[0].cn : "";
+    S.decisiveCn = info.end === "draw" && firstCn === S.meta.keyMoveCn ? S.meta.keyMoveCn : info.cn;
     S.explain = info.comment || synthesize(info);
   } else if (!S.decisiveCn) {
     const lastRed = [...S.log].reverse().find((x) => x.side === "w");
@@ -708,19 +729,20 @@ async function finish(end, info, extra = {}) {
   S.clockOn = false;
   S.frozenMs = S.startedAt ? Date.now() - S.startedAt : S.frozenMs;
   S.busy = false;
-  const ids = codexUnlockedBy({
+  const ids = S.meta.unlock({
     redUcis: S.redUcis,
     replies: S.replies,
     end: S.status,
     firstCheck: S.firstCheck,
   });
   S.freshCodex = ids.filter((id) => !S.codex.has(id));
-  if (ids.length) S.codex = new Set(unlockCodex(ids));
+  if (ids.length) S.codex = new Set(unlockCodex(ids, S.meta.id));
   renderCodex();
   const victory = S.status === "red_win" || S.treeEnd === "draw";
   const pure = victory && !S.assisted && !S.usedUndo;
   S.taunt = buildTaunt();
   const rec = await submitResult({
+    puzzleId: S.meta.id,
     nickname: S.nickname || "匿名棋客",
     region: S.region || DEFAULT_REGION,
     outcome: S.status,
@@ -1231,35 +1253,122 @@ function wire() {
   document.addEventListener("pointerdown", () => unlockAudio());
 }
 
-async function main() {
-  wire();
+const treeCache = new Map();
+
+async function loadTree(meta) {
+  if (treeCache.has(meta.slug)) return treeCache.get(meta.slug);
+  const res = await fetch(new URL(meta.tree + "?v=v5.3", document.baseURI));
+  if (!res.ok) throw new Error(String(res.status));
+  const tree = await res.json();
+  treeCache.set(meta.slug, tree);
+  return tree;
+}
+
+/** Keep the address bar on the active puzzle so copying it shares that exact puzzle. */
+function syncUrl(slug, { initial = false } = {}) {
+  try {
+    const url = new URL(location.href);
+    // A bare URL means 《七星聚會》: keep it bare on first load, but be explicit after a switch.
+    if (initial && !url.searchParams.has("puzzle")) return;
+    if (url.searchParams.get("puzzle") === slug) return;
+    url.searchParams.set("puzzle", slug);
+    history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+  } catch {
+    /* file:// or sandboxed: the game still works, only the URL stays */
+  }
+}
+
+function syncLibrary() {
+  for (const card of document.querySelectorAll("[data-puzzle]")) {
+    const on = card.dataset.puzzle === S.slug;
+    card.classList.toggle("active", on);
+    card.setAttribute("aria-pressed", on ? "true" : "false");
+    const tag = card.querySelector("span");
+    if (tag) tag.textContent = on ? "挑戰中" : "點我挑戰";
+  }
+  document.title = "古譜一殺｜" + S.meta.title;
+  board.setAttribute("aria-label", S.meta.title + "棋盤");
+  const desc = document.querySelector('meta[name="description"]');
+  if (desc && S.puzzle) desc.setAttribute("content", "古譜一殺：" + S.meta.title + "互動殘局。" + S.puzzle.goal);
+}
+
+let switching = false;
+async function selectPuzzle(slug, { initial = false } = {}) {
+  const meta = PUZZLES[slug];
+  if (!meta || switching) return false;
+  if (!initial && slug === S.slug && S.puzzle) {
+    syncUrl(slug);
+    return true;
+  }
+  if (S.busy) {
+    toast("黑方還在想，等這手走完再換棋局。");
+    return false;
+  }
+  switching = true;
   let tree;
   try {
-    const res = await fetch(new URL("./data/qixing_tree.json", document.baseURI));
-    if (!res.ok) throw new Error(String(res.status));
-    tree = await res.json();
+    tree = await loadTree(meta);
   } catch {
-    document.getElementById("boot-error").hidden = false;
-    return;
+    switching = false;
+    if (initial) document.getElementById("boot-error").hidden = false;
+    else toast("《" + meta.title + "》棋譜載入失敗，請檢查網路再試一次。");
+    return false;
   }
+  const clockWasOn = S.clockOn || !initial;
+  S.slug = slug;
+  S.meta = meta;
   S.puzzle = tree.puzzle;
   S.nodes = tree.nodes;
+  S.codex = new Set(readCodex(meta.id));
+  resetPosition();
+  // 地區・暱稱 is shared by every puzzle (one profile in localStorage): never ask again on a switch.
+  if (!clockWasOn) {
+    S.clockOn = false;
+    S.startedAt = 0;
+  }
+  document.getElementById("codex-modal").hidden = true;
+  syncUrl(slug, { initial });
+  syncLibrary();
+  renderCodex();
+  paint();
+  switching = false;
+  // Clear the old puzzle's numbers right away so nobody reads 七星聚會 stats under 蚯蚓降龍.
+  const top = document.getElementById("global-top");
+  if (top && !initial) {
+    top.textContent = "全球累計人次挑戰・載入中…";
+    top.dataset.state = "loading";
+  }
+  refreshLeaderboard();
+  return true;
+}
+
+async function main() {
+  wire();
+  for (const card of document.querySelectorAll("[data-puzzle]")) {
+    card.addEventListener("click", async () => {
+      unlockAudio();
+      const ok = await selectPuzzle(card.dataset.puzzle);
+      if (ok) document.querySelector(".board-wrap").scrollIntoView({ behavior: MOTION ? "auto" : "smooth", block: "center" });
+    });
+  }
+  for (const card of document.querySelectorAll(".card.locked")) {
+    card.addEventListener("click", () => toast("《" + card.querySelector("h3").textContent + "》還在打譜中，即將開放！"));
+  }
   const profile = readProfile();
   S.nickname = profile.nickname || "";
   S.region = profile.region || DEFAULT_REGION;
   S.muted = profile.muted;
   setMuted(S.muted);
-  S.codex = new Set(readCodex());
-  resetPosition();
+  S.clockOn = true;
+  const ok = await selectPuzzle(slugFromSearch(location.search), { initial: true });
+  if (!ok) return;
   if (!profile.nickname) {
     S.clockOn = false;
     S.startedAt = 0;
     document.getElementById("timer").textContent = "00:00";
     openNick();
   }
-  renderCodex();
   paint();
-  refreshLeaderboard();
   window.setInterval(() => {
     if (!S.clockOn) return;
     document.getElementById("timer").textContent = formatMs(Date.now() - S.startedAt);

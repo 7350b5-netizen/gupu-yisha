@@ -3,14 +3,14 @@
  * Local storage is the source of truth today.
  * Global counter + leaderboard live on a Cloudflare Worker (D1):
  *   POST   {API_BASE}/api/results
- *   GET    {API_BASE}/api/stats?puzzle=qixing-juhui
+ *   GET    {API_BASE}/api/stats?puzzle=qixing-juhui | qiuyin-xianglong (each puzzle has its own count/board)
  *   DELETE {API_BASE}/api/results/{id}   (when a player undoes a finished run)
  * Players show as 「地區・暱稱」 (region defaults to 江湖); legacy rows without a region show the nickname only.
  * Falls back to local stats if the network fails. On localhost the remote is
  * off (so tests don't pollute the real board) unless the URL has ?remote=1.
  */
 const WORKER_URL = "https://gupu-yisha-api.7350b5.workers.dev";
-const PUZZLE_ID = "qixing-juhui";
+export const DEFAULT_PUZZLE_ID = "qixing-juhui";
 const IS_LOCAL =
   typeof location !== "undefined" &&
   /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) &&
@@ -85,6 +85,12 @@ export function compareRuns(a, b) {
   const tier = (r) => (r.pure ? 0 : r.outcome === "draw" || r.outcome === "red_win" ? 1 : 2);
   const d = tier(a) - tier(b);
   if (d) return d;
+  // Loss tier (black_win): surviving more moves ranks higher, then faster (same as the Worker's SQL).
+  if (tier(a) === 2) {
+    const sa = a.outcome === "black_win" ? -(a.moves || 0) : 0;
+    const sb = b.outcome === "black_win" ? -(b.moves || 0) : 0;
+    if (sa !== sb) return sa - sb;
+  }
   if ((a.elapsedMs || 0) !== (b.elapsedMs || 0)) return (a.elapsedMs || 0) - (b.elapsedMs || 0);
   return (a.moves || 0) - (b.moves || 0);
 }
@@ -94,20 +100,30 @@ export function readRuns() {
   return Array.isArray(runs) ? runs : [];
 }
 
+/** Runs of one puzzle (legacy rows saved before V5.3 have no puzzleId and belong to 七星聚會). */
+export function readPuzzleRuns(puzzleId = DEFAULT_PUZZLE_ID) {
+  return readRuns().filter((r) => (r.puzzleId || DEFAULT_PUZZLE_ID) === puzzleId);
+}
+
+/** 七星聚會 keeps the original key so existing unlocks survive; other puzzles get their own key. */
+function codexKey(puzzleId) {
+  return !puzzleId || puzzleId === DEFAULT_PUZZLE_ID ? KEYS.codex : KEYS.codex + ":" + puzzleId;
+}
+
 function writeRuns(runs) {
   writeRaw(KEYS.runs, runs);
 }
 
-export function readCodex() {
-  const ids = readJson(KEYS.codex, []);
+export function readCodex(puzzleId = DEFAULT_PUZZLE_ID) {
+  const ids = readJson(codexKey(puzzleId), []);
   return Array.isArray(ids) ? ids : [];
 }
 
-export function unlockCodex(ids) {
-  const have = new Set(readCodex());
+export function unlockCodex(ids, puzzleId = DEFAULT_PUZZLE_ID) {
+  const have = new Set(readCodex(puzzleId));
   for (const id of ids) have.add(id);
   const next = [...have];
-  writeRaw(KEYS.codex, next);
+  writeRaw(codexKey(puzzleId), next);
   return next;
 }
 
@@ -138,7 +154,7 @@ export async function submitResult(result) {
     id: result.id || uid(),
     nickname: result.nickname || "匿名棋客",
     region: cleanRegion(result.region != null ? result.region : DEFAULT_REGION) || DEFAULT_REGION,
-    puzzleId: result.puzzleId || "qixing-juhui",
+    puzzleId: result.puzzleId || DEFAULT_PUZZLE_ID,
     outcome: result.outcome,
     pure: !!result.pure,
     assisted: !!result.assisted,
@@ -181,11 +197,12 @@ export function retractResult(id) {
   }
 }
 
-export async function fetchStats() {
-  const runs = readRuns();
+export async function fetchStats(puzzleId = DEFAULT_PUZZLE_ID) {
+  const runs = readPuzzleRuns(puzzleId);
   const local = {
     source: "local",
     apiBase: API_BASE || null,
+    puzzleId,
     totalChallenges: runs.length,
     banner: API_BASE ? OFFLINE_BANNER : REMOTE_BANNER,
     leaderboard: runs.slice().sort(compareRuns).slice(0, 10),
@@ -193,10 +210,11 @@ export async function fetchStats() {
   };
   if (!API_BASE) return local;
   try {
-    const res = await fetch(API_BASE + "/api/stats?puzzle=" + PUZZLE_ID, withTimeout(8000));
+    const res = await fetch(API_BASE + "/api/stats?puzzle=" + encodeURIComponent(puzzleId), withTimeout(8000));
     if (!res.ok) return local;
     const data = await res.json();
     if (!data || !Array.isArray(data.leaderboard) || !Number.isFinite(data.totalAttempts)) return local;
+    if (data.puzzle && data.puzzle !== puzzleId) return local;
     return {
       ...local,
       ...data,
@@ -207,6 +225,7 @@ export async function fetchStats() {
       banner: data.banner || "全服累計挑戰 " + data.totalAttempts + " 局",
       leaderboard: data.leaderboard,
       totalChallenges: local.totalChallenges,
+      puzzleId,
     };
   } catch {
     return local;

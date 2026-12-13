@@ -234,4 +234,48 @@ test("codex patterns and leaderboard ordering", () => {
   assert.equal(ranked[1].elapsedMs, 5000);
   assert.equal(ranked[2].outcome, "draw");
   assert.equal(ranked[3].outcome, "black_win");
+
+  // Loss tier: surviving more moves ranks higher; equal moves → faster first. Clear tiers stay fastest-first.
+  const losses = [
+    { pure: false, outcome: "black_win", elapsedMs: 25000, moves: 1 },
+    { pure: false, outcome: "black_win", elapsedMs: 44000, moves: 3 },
+    { pure: false, outcome: "black_win", elapsedMs: 47000, moves: 4 },
+    { pure: false, outcome: "black_win", elapsedMs: 46000, moves: 4 },
+    { pure: false, outcome: "draw", elapsedMs: 90000, moves: 30 },
+    { pure: false, outcome: "draw", elapsedMs: 60000, moves: 40 },
+  ].sort(compareRuns);
+  assert.deepEqual(losses.map((r) => r.outcome + ":" + r.moves + ":" + r.elapsedMs), [
+    "draw:40:60000",
+    "draw:30:90000",
+    "black_win:4:46000",
+    "black_win:4:47000",
+    "black_win:3:44000",
+    "black_win:1:25000",
+  ]);
+});
+
+test("蚯蚓降龍 tree: 21 first moves, only 兵一進一 survives, 12 mate-in-1, codex unlocks", async () => {
+  const { qiuyinCodexUnlockedBy, QIUYIN_CODEX_ENTRIES } = await import("../js/codex.js");
+  const qy = JSON.parse(readFileSync(new URL("../data/qiuyin_tree.json", import.meta.url), "utf8"));
+  assert.equal(qy.puzzle.id, "qiuyin-xianglong");
+  assert.equal(qy.puzzle.startFen, "3ak4/4a4/4b4/9/2p6/5R2P/9/9/4p1p2/5K2R w - - 0 1");
+  const start = new Position(qy.puzzle.startFen);
+  const root = qy.nodes[start.key()];
+  assert.equal(root.moves.length, 21);
+  assert.equal(new Set(start.legalMoves().map((m) => m.uci)).size, 21);
+  const alive = root.moves.filter((m) => !/^mate -/.test(m.score));
+  assert.deepEqual(alive.map((m) => m.cn), ["兵一進一"]);
+  assert.equal(root.best, "i4i5");
+  assert.equal(root.moves.filter((m) => m.score === "mate -1" && m.end === "black_win").length, 12);
+  assert.deepEqual(root.moves.filter((m) => m.score === "mate -2").map((m) => m.uci).sort(), ["f4f7", "f4f9"]);
+  assert.deepEqual(root.moves.filter((m) => m.score === "mate -6").map((m) => m.uci), ["f4f8"]);
+  assert.deepEqual(root.moves.filter((m) => m.score === "mate -9").map((m) => m.uci).sort(), ["f4f2", "f4f3", "f4f5", "f4f6", "i0h0"]);
+  for (const m of root.moves) assert.equal(start.notation(m.uci), m.cn);
+  assert.equal(QIUYIN_CODEX_ENTRIES.length, 6);
+  assert.deepEqual(qiuyinCodexUnlockedBy({ redUcis: ["f4c4"], end: "black_win" }), ["instant"]);
+  assert.deepEqual(qiuyinCodexUnlockedBy({ redUcis: ["f4f7", "x"], end: "black_win" }), ["sacrifice"]);
+  assert.deepEqual(qiuyinCodexUnlockedBy({ redUcis: ["f4f8", "x"], end: "black_win" }), ["dive"]);
+  assert.deepEqual(qiuyinCodexUnlockedBy({ redUcis: ["i0h0", "x"], end: "black_win" }), ["slow"]);
+  assert.deepEqual(qiuyinCodexUnlockedBy({ redUcis: ["i4i5", "i5i6", "x"], end: "black_win" }), ["rush"]);
+  assert.deepEqual(qiuyinCodexUnlockedBy({ redUcis: ["i4i5", "i5h5"], end: "draw" }), ["hold"]);
 });
