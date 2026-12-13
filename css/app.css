@@ -1379,7 +1379,6 @@ body::before {
   -webkit-mask: none;
   mask: none;
 }
-.board-list li.rank1 { list-style: none; margin-left: -1.2em; }
 .board-list li.rank1::before {
   content: "";
   display: inline-block;
