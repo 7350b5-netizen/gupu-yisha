@@ -1113,3 +1113,105 @@ h1#title { font-size: 34px; letter-spacing: 0.06em; }
   border-left-width: 3px;
 }
 .status { margin-top: 10px; }
+
+
+/* ==========================================================================
+   V5 · AI 生圖去背元件版 (v5-ai-cutout-ui)
+   Every tactile element is a real AI-generated illustration (assets/v5/*.webp, cut out from a
+   chroma backdrop with its own top-left key light, bevel and lower-right contact shadow baked in).
+   CSS never fakes a 3D body: image-backed elements get box-shadow:none / border:none and only
+   brightness + translate for states. All text stays live Traditional Chinese on top.
+   ========================================================================== */
+body { background: #1d130d; }
+body::before {
+  background: #1d130d url("../assets/v5/bg-espresso.svg?v=v5") center top / cover no-repeat;
+}
+
+/* Board: AI-generated carved rosewood frame + sunken honey maple surface (recess painted in). */
+#board {
+  background: transparent url("../assets/v5/board-frame.svg?v=v5") center / 100% 100% no-repeat;
+  border-radius: 3px;
+  /* only an ambient resting shadow onto the backdrop; the frame's bevel/recess are in the art */
+  box-shadow: 3px 8px 22px rgba(8, 4, 1, 0.5), 10px 24px 48px rgba(8, 4, 1, 0.28);
+}
+.frame { stroke: rgba(78, 42, 16, 0.72); stroke-width: 1.5; }
+.grid { stroke: rgba(78, 42, 16, 0.66); stroke-width: 1.15; }
+.grid-hi { stroke: rgba(255, 238, 205, 0.26); stroke-width: 0.6; }
+.star { stroke: rgba(78, 42, 16, 0.66); }
+.river { fill: #6a3816; fill-opacity: 0.78; }
+.legend { fill: rgba(88, 50, 22, 0.78); }
+
+/* Pieces: one shared AI boxwood blank; live engraved glyphs. */
+.disc-img { pointer-events: none; }
+.glyph, .glyph-hi, .glyph-sh { font-size: 25px; font-weight: 900; }
+.glyph-sh { fill: rgba(60, 26, 4, 0.36); }
+.glyph-hi { fill: rgba(255, 240, 205, 0.6); }
+.red .glyph { fill: #8c1712; }
+.black .glyph { fill: #1a110a; }
+.piece .lift { transition: transform 0.2s ease-out, filter 0.2s ease-out; }
+/* lifted state is the one place a CSS drop-shadow is allowed (the piece leaves its baked shadow) */
+.piece.selected .lift { transform: translateY(-5px) scale(1.05); filter: drop-shadow(3px 7px 5px rgba(12, 5, 1, 0.38)); }
+
+/* Toolbar: AI rosewood tile + AI sculpted gold emblems; no CSS 3D. */
+.controls { gap: 11px; margin-top: 16px; }
+.controls button {
+  border: none;
+  border-image: none;
+  border-radius: 0;
+  min-height: 88px;
+  padding: 9px 4px 12px;
+  gap: 4px;
+  background: transparent url("../assets/v5/btn-tile.svg?v=v5") center / 100% 100% no-repeat;
+  background-color: transparent;
+  box-shadow: none;
+  filter: none;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+.controls button:hover { filter: brightness(1.08); transform: translateY(-1.5px); }
+.controls button:active { filter: brightness(0.95); transform: translateY(0); box-shadow: none; }
+.controls .ico,
+.controls button .ico {
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  object-fit: contain;
+  fill: none;
+  stroke: none;
+  filter: none;
+  pointer-events: none;
+  user-select: none;
+}
+#sfx .ico-off { display: none; }
+#sfx[aria-pressed="true"] .ico-on { display: none; }
+#sfx[aria-pressed="true"] .ico-off { display: block; opacity: 1; }
+.controls button .btn-label {
+  font-size: 16px;
+  letter-spacing: 0.08em;
+  background: linear-gradient(180deg, #fff4d6 0%, #f3d79c 55%, #d9ae66 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(1px 1.4px 1.2px rgba(10, 4, 1, 0.7));
+}
+
+/* Wide rosewood plaque (9-slice) for primary actions. */
+#nick-start, #copy-taunt, #rematch, #codex-open {
+  border-style: solid;
+  border-width: 14px 22px;
+  border-image: url("../assets/v5/btn-wide.svg?v=v5") 70 110 fill / 14px 22px / 0 stretch;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #f6dfa8;
+  text-shadow: 1px 1.5px 1.5px rgba(10, 4, 1, 0.7);
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+#nick-start, #copy-taunt, #rematch { padding: 0 10px; min-height: 52px; }
+#codex-open { padding: 0 6px; }
+#codex-open span { color: #e8c98a; }
+#nick-start:hover, #copy-taunt:hover, #rematch:hover, #codex-open:hover { filter: brightness(1.08); transform: translateY(-1.5px); }
+#nick-start:active, #copy-taunt:active, #rematch:active, #codex-open:active { filter: brightness(0.95); transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+  .controls button:hover, .controls button:active { transform: none; }
+  .piece .lift { transition: none; }
+}
