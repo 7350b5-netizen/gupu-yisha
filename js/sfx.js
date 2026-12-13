@@ -1,6 +1,14 @@
-/** Synthesized wooden clicks. No audio files. */
+/** 《策馬入城》 board SFX: 落子「喀嚓」 + fierce voice 「吃！」/「將軍！」. Falls back to synthesized tones until decoded. */
+import { MOVE_MP3_B64, CAPTURE_MP3_B64, CHECK_MP3_B64 } from "./sfx-assets.js";
+
 let ctx = null;
 let muted = false;
+const buffers = { move: null, capture: null, check: null };
+let decodeStarted = false;
+let unlockedOnce = false;
+let lastMoveAt = -Infinity;
+const VOICE_DELAY = 0.09; // voice call starts ~90 ms after the wood snap
+const MASTER_GAIN = 1.0;
 
 export function setMuted(next) {
   muted = !!next;
@@ -10,18 +18,96 @@ export function isMuted() {
   return muted;
 }
 
-export function unlockAudio() {
-  if (muted) return;
+function b64ToBytes(b64) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+function decodeOne(audio, b64, key) {
+  try {
+    const bytes = b64ToBytes(b64);
+    // Copy into a fresh ArrayBuffer: iOS Safari may detach/reject reused buffers.
+    const ab = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+    const ok = (buf) => { if (buf) buffers[key] = buf; };
+    const fail = () => {};
+    const p = audio.decodeAudioData(ab.slice(0), ok, fail);
+    if (p && typeof p.then === "function") p.then(ok, fail);
+  } catch (e) {
+    /* keep synthesized fallback */
+  }
+}
+
+function startDecode(audio) {
+  if (decodeStarted || !audio) return;
+  decodeStarted = true;
+  decodeOne(audio, MOVE_MP3_B64, "move");
+  decodeOne(audio, CAPTURE_MP3_B64, "capture");
+  decodeOne(audio, CHECK_MP3_B64, "check");
+}
+
+function ensureCtx() {
   const AC = window.AudioContext || window.webkitAudioContext;
-  if (!AC) return;
-  if (!ctx) ctx = new AC();
-  if (ctx.state === "suspended") ctx.resume().catch(() => {});
+  if (!AC) return null;
+  if (!ctx) {
+    try { ctx = new AC(); } catch (e) { return null; }
+  }
+  return ctx;
+}
+
+function playSilent(audio) {
+  // iOS Safari: starting any source inside the user gesture unlocks output.
+  try {
+    const b = audio.createBuffer(1, 1, audio.sampleRate || 22050);
+    const s = audio.createBufferSource();
+    s.buffer = b;
+    s.connect(audio.destination);
+    s.start(0);
+  } catch (e) {}
+}
+
+export function unlockAudio() {
+  const audio = ensureCtx();
+  if (!audio) return;
+  if (audio.state === "suspended" || audio.state === "interrupted") {
+    try { audio.resume().catch(() => {}); } catch (e) {}
+  }
+  if (!unlockedOnce) {
+    unlockedOnce = true;
+    playSilent(audio);
+    // iOS 16.4+: let Web Audio play even when the ring/silent switch is on silent.
+    try {
+      if (navigator.audioSession && navigator.audioSession.type !== "playback") {
+        navigator.audioSession.type = "playback";
+      }
+    } catch (e) {}
+  }
+  startDecode(audio);
 }
 
 function ac() {
   if (muted) return null;
   unlockAudio();
   return ctx;
+}
+
+function playSample(audio, buf, delay, gain) {
+  const src = audio.createBufferSource();
+  src.buffer = buf;
+  const g = audio.createGain();
+  g.gain.value = gain == null ? MASTER_GAIN : gain;
+  src.connect(g);
+  g.connect(audio.destination);
+  src.start(audio.currentTime + (delay || 0));
+}
+
+/** Play the 喀嚓 wood snap once (deduped if capture+check fire in the same instant). */
+function playMoveSample(audio) {
+  const now = performance.now();
+  if (now - lastMoveAt < 30) return;
+  lastMoveAt = now;
+  playSample(audio, buffers.move, 0);
 }
 
 function envGain(audio, start, peak, dur) {
@@ -66,28 +152,55 @@ function tone(audio, freq, dur, type, peak) {
   o.stop(audio.currentTime + dur + 0.02);
 }
 
-export function playClick() {
-  const audio = ac();
-  if (!audio) return;
+function synthClick(audio) {
   noiseBurst(audio, 0.045, 1400, 0.22);
   tone(audio, 210, 0.07, "sine", 0.12);
 }
 
-export function playCapture() {
-  const audio = ac();
-  if (!audio) return;
+function synthCapture(audio) {
   noiseBurst(audio, 0.09, 420, 0.32);
   tone(audio, 120, 0.12, "triangle", 0.16);
 }
 
-export function playCheck() {
-  const audio = ac();
-  if (!audio) return;
+function synthCheck(audio) {
   tone(audio, 740, 0.12, "sine", 0.1);
   window.setTimeout(() => {
     const live = ac();
     if (live) tone(live, 990, 0.16, "sine", 0.09);
   }, 90);
+}
+
+export function playClick() {
+  const audio = ac();
+  if (!audio) return;
+  if (buffers.move) playMoveSample(audio);
+  else synthClick(audio);
+}
+
+export function playCapture() {
+  const audio = ac();
+  if (!audio) return;
+  if (buffers.move && buffers.capture) {
+    playMoveSample(audio);
+    playSample(audio, buffers.capture, VOICE_DELAY);
+  } else if (buffers.move) {
+    playMoveSample(audio);
+  } else {
+    synthCapture(audio);
+  }
+}
+
+export function playCheck() {
+  const audio = ac();
+  if (!audio) return;
+  if (buffers.move && buffers.check) {
+    playMoveSample(audio);
+    playSample(audio, buffers.check, VOICE_DELAY);
+  } else if (buffers.move) {
+    playMoveSample(audio);
+  } else {
+    synthCheck(audio);
+  }
 }
 
 export function playWin() {
