@@ -1,0 +1,1125 @@
+import { chooseMove } from "./fallback-ai.js";
+import { CODEX_ENTRIES, codexUnlockedBy } from "./codex.js";
+import {
+  fetchStats,
+  readCodex,
+  readProfile,
+  retractResult,
+  submitResult,
+  unlockCodex,
+  writeProfile,
+} from "./api.js";
+import {
+  GLYPH,
+  Position,
+  isBeyondBlocker,
+  parseSq,
+  pieceColor,
+  sameDirection,
+  sqName,
+} from "./xiangqi.js";
+import {
+  isMuted,
+  playCapture,
+  playCheck,
+  playClick,
+  playLoss,
+  playWin,
+  setMuted,
+  unlockAudio,
+} from "./sfx.js";
+
+const CELL = 46;
+const LEFT = 28;
+const TOP = 24;
+const BOTTOM = 54;
+const RAD = 19;
+const W = LEFT * 2 + 8 * CELL;
+const H = TOP + 9 * CELL + BOTTOM;
+const MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ANIM_MS = MOTION ? 0 : 180;
+const PAUSE_MS = MOTION ? 0 : 400;
+const SVGNS = "http://www.w3.org/2000/svg";
+
+const S = {
+  puzzle: null,
+  nodes: null,
+  pos: null,
+  startKey: "",
+  nickname: "",
+  muted: false,
+  selected: null,
+  legal: [],
+  last: null,
+  hint: null,
+  log: [],
+  redUcis: [],
+  replies: [],
+  firstCheck: false,
+  assisted: false,
+  usedUndo: false,
+  fallback: false,
+  status: "playing",
+  reason: "",
+  treeEnd: null,
+  busy: false,
+  clockOn: false,
+  startedAt: 0,
+  frozenMs: 0,
+  history: [],
+  comment: "",
+  scoreText: "",
+  callout: "",
+  decisiveCn: "",
+  explain: "",
+  taunt: "",
+  runId: null,
+  seen: new Map(),
+  codex: new Set(),
+  freshCodex: [],
+};
+
+const board = document.getElementById("board");
+let ptr = null;
+let ghost = null;
+let toastTimer = 0;
+
+function X(x) {
+  return LEFT + x * CELL;
+}
+function Y(y) {
+  return TOP + (9 - y) * CELL;
+}
+
+function el(name, attrs = {}) {
+  const node = document.createElementNS(SVGNS, name);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null) continue;
+    if (k === "text") node.textContent = String(v);
+    else node.setAttribute(k, String(v));
+  }
+  return node;
+}
+
+function formatMs(ms) {
+  const s = Math.max(0, Math.floor((ms || 0) / 1000));
+  const m = Math.floor(s / 60);
+  return String(m).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+}
+
+function scoreLabel(score) {
+  if (!score) return "";
+  if (score.startsWith("cp")) {
+    const n = Number(score.slice(2).trim());
+    if (n === 0) return "引擎：均勢";
+    return "引擎：紅方 " + (n > 0 ? "+" : "") + n;
+  }
+  const mate = /^mate\s+(-?\d+)/.exec(score);
+  if (!mate) return "";
+  const n = Number(mate[1]);
+  if (n < 0) return "黑方 " + -n + " 步殺";
+  if (n > 0) return "紅方 " + n + " 步殺";
+  return "";
+}
+
+function synthesize(info) {
+  const mate = /^mate\s+(-?\d+)/.exec(info.score || "");
+  if (info.end === "black_win") return info.cn + "，黑方" + info.replyCn + "，這一步就輸了。";
+  if (info.end === "draw") return info.cn + "，局面重複，和棋收場。";
+  if (info.end === "red_win") return info.cn + "，紅方勝。";
+  if (mate && Number(mate[1]) < 0) {
+    return info.cn + "，黑方應" + info.replyCn + "。之後紅方最多再撐 " + -Number(mate[1]) + " 回合。";
+  }
+  if (info.replyCn) return info.cn + "，黑方應" + info.replyCn + "。";
+  return info.cn + "。";
+}
+
+function toast(text) {
+  const node = document.getElementById("toast");
+  node.textContent = text;
+  node.hidden = false;
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => {
+    node.hidden = true;
+  }, 4200);
+}
+
+function snapshot() {
+  return {
+    fen: S.pos.fen(),
+    redUcis: S.redUcis.slice(),
+    replies: S.replies.slice(),
+    log: S.log.map((x) => ({ ...x })),
+    assisted: S.assisted,
+    fallback: S.fallback,
+    comment: S.comment,
+    scoreText: S.scoreText,
+    callout: S.callout,
+    startedAt: S.startedAt,
+    clockOn: S.clockOn,
+    frozenMs: S.frozenMs,
+    last: S.last ? { ...S.last } : null,
+    firstCheck: S.firstCheck,
+    seen: new Map(S.seen),
+    treeEnd: S.treeEnd,
+    decisiveCn: S.decisiveCn,
+    explain: S.explain,
+  };
+}
+
+function restore(snap) {
+  S.pos = new Position(snap.fen);
+  S.redUcis = snap.redUcis.slice();
+  S.replies = snap.replies.slice();
+  S.log = snap.log.map((x) => ({ ...x }));
+  S.assisted = snap.assisted;
+  S.fallback = snap.fallback;
+  S.comment = snap.comment;
+  S.scoreText = snap.scoreText;
+  S.callout = snap.callout;
+  S.startedAt = snap.startedAt;
+  S.clockOn = snap.clockOn;
+  S.frozenMs = snap.frozenMs;
+  S.last = snap.last ? { ...snap.last } : null;
+  S.firstCheck = snap.firstCheck;
+  S.seen = new Map(snap.seen);
+  S.treeEnd = snap.treeEnd;
+  S.decisiveCn = snap.decisiveCn;
+  S.explain = snap.explain;
+  S.hint = null;
+  S.selected = null;
+  S.legal = [];
+  S.status = "playing";
+  S.reason = "";
+}
+
+function bump() {
+  const key = S.pos.key();
+  const n = (S.seen.get(key) || 0) + 1;
+  S.seen.set(key, n);
+  return n;
+}
+
+function moveGivesCheck(uci) {
+  S.pos.make(uci);
+  const yes = S.pos.isCheck();
+  S.pos.unmake();
+  return yes;
+}
+
+function resetPosition() {
+  S.pos = new Position(S.puzzle.startFen);
+  S.startKey = S.pos.key();
+  S.seen = new Map([[S.pos.key(), 1]]);
+  S.redUcis = [];
+  S.replies = [];
+  S.log = [];
+  S.firstCheck = false;
+  S.assisted = false;
+  S.usedUndo = false;
+  S.fallback = false;
+  S.status = "playing";
+  S.reason = "";
+  S.treeEnd = null;
+  S.history = [];
+  S.last = null;
+  S.hint = null;
+  S.selected = null;
+  S.legal = [];
+  S.callout = "";
+  S.scoreText = "";
+  S.decisiveCn = "";
+  S.explain = "";
+  S.taunt = "";
+  S.runId = null;
+  S.freshCodex = [];
+  S.comment = S.puzzle.goal;
+  S.startedAt = Date.now();
+  S.clockOn = true;
+  S.frozenMs = 0;
+  S.busy = false;
+}
+
+function renderBoard() {
+  const pos = S.pos;
+  board.setAttribute("viewBox", "0 0 " + W + " " + H);
+  const defs = el("defs");
+  const wood = el("linearGradient", { id: "boardWood", x1: "0", y1: "0", x2: "0", y2: "1" });
+  wood.append(el("stop", { offset: "0%", "stop-color": "#f0d7a4" }));
+  wood.append(el("stop", { offset: "48%", "stop-color": "#e4c07e" }));
+  wood.append(el("stop", { offset: "100%", "stop-color": "#d7a85c" }));
+  const face = el("radialGradient", { id: "woodFace", cx: "35%", cy: "32%", r: "75%" });
+  face.append(el("stop", { offset: "0%", "stop-color": "#f8e7c4" }));
+  face.append(el("stop", { offset: "58%", "stop-color": "#e7c48a" }));
+  face.append(el("stop", { offset: "100%", "stop-color": "#c9965a" }));
+  const shadow = el("filter", { id: "shadow", x: "-40%", y: "-40%", width: "180%", height: "180%" });
+  shadow.append(el("feDropShadow", {
+    dx: "0",
+    dy: "1.4",
+    stdDeviation: "1.15",
+    "flood-color": "#2a1a10",
+    "flood-opacity": "0.5",
+  }));
+  const marker = el("marker", {
+    id: "arrowHead",
+    markerWidth: "8",
+    markerHeight: "8",
+    refX: "6.5",
+    refY: "3",
+    orient: "auto",
+  });
+  marker.append(el("path", { d: "M0,0 L8,3 L0,6 Z", fill: "#c4372c" }));
+  defs.append(wood, face, shadow, marker);
+
+  const root = el("g");
+  root.append(el("rect", { width: W, height: H, rx: "16", fill: "url(#boardWood)" }));
+  root.append(el("rect", {
+    x: X(0),
+    y: Y(9),
+    width: 8 * CELL,
+    height: 9 * CELL,
+    class: "frame",
+  }));
+  for (let x = 0; x < 9; x++) {
+    root.append(el("line", { x1: X(x), y1: Y(0), x2: X(x), y2: Y(9), class: "grid" }));
+  }
+  for (let y = 0; y < 10; y++) {
+    root.append(el("line", { x1: X(0), y1: Y(y), x2: X(8), y2: Y(y), class: "grid" }));
+  }
+  root.append(el("line", { x1: X(3), y1: Y(0), x2: X(5), y2: Y(2), class: "grid" }));
+  root.append(el("line", { x1: X(5), y1: Y(0), x2: X(3), y2: Y(2), class: "grid" }));
+  root.append(el("line", { x1: X(3), y1: Y(9), x2: X(5), y2: Y(7), class: "grid" }));
+  root.append(el("line", { x1: X(5), y1: Y(9), x2: X(3), y2: Y(7), class: "grid" }));
+
+  const stars = [
+    [1, 2], [7, 2], [1, 7], [7, 7],
+    [0, 3], [2, 3], [4, 3], [6, 3], [8, 3],
+    [0, 6], [2, 6], [4, 6], [6, 6], [8, 6],
+  ];
+  for (const [sx, sy] of stars) {
+    for (const [dx, dy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+      if (sx + dx < 0 || sx + dx > 8 || sy + dy < 0 || sy + dy > 9) continue;
+      const cx = X(sx);
+      const cy = Y(sy);
+      root.append(el("line", {
+        x1: cx + dx * 4.5,
+        y1: cy - dy * 4.5,
+        x2: cx + dx * 9,
+        y2: cy - dy * 9,
+        class: "star",
+      }));
+    }
+  }
+
+  const midY = (Y(5) + Y(4)) / 2;
+  root.append(el("text", {
+    x: X(1.55),
+    y: midY,
+    class: "river",
+    "text-anchor": "middle",
+    "dominant-baseline": "central",
+    text: "楚河",
+  }));
+  root.append(el("text", {
+    x: X(6.45),
+    y: midY,
+    class: "river",
+    "text-anchor": "middle",
+    "dominant-baseline": "central",
+    text: "漢界",
+  }));
+  root.append(el("text", {
+    x: W / 2,
+    y: H - 18,
+    class: "legend",
+    "text-anchor": "middle",
+    "dominant-baseline": "central",
+    text: "紅 帥仕相傌俥炮兵 · 黑 將士象馬車包卒",
+  }));
+
+  if (S.last) {
+    for (const sq of [S.last.from, S.last.to]) {
+      const p = parseSq(sq);
+      root.append(el("circle", { cx: X(p.x), cy: Y(p.y), r: CELL * 0.46, class: "last" }));
+    }
+  }
+
+  const checkedSide = pos.isCheck() ? pos.side : null;
+  for (let y = 0; y < 10; y++) {
+    for (let x = 0; x < 9; x++) {
+      const piece = pos.pieceAt(x, y);
+      if (!piece) continue;
+      const sq = sqName(x, y);
+      const g = el("g", {
+        class: "piece " + (pieceColor(piece) === "w" ? "red" : "black"),
+        "data-piece-sq": sq,
+      });
+      g.style.transform = "translate(" + X(x) + "px, " + Y(y) + "px)";
+      g.append(el("circle", { r: RAD, class: "disc", fill: "url(#woodFace)", filter: "url(#shadow)" }));
+      g.append(el("circle", { r: RAD - 2.4, class: "rim" }));
+      g.append(el("text", {
+        y: "1",
+        "text-anchor": "middle",
+        "dominant-baseline": "central",
+        class: "glyph",
+        text: GLYPH[piece] || piece,
+      }));
+      if (sq === S.selected) g.append(el("circle", { r: RAD + 3, class: "selected-ring" }));
+      const kingHere = (piece === "K" && checkedSide === "w") || (piece === "k" && checkedSide === "b");
+      if (kingHere) g.append(el("circle", { r: RAD + 5, class: "check-ring" }));
+      root.append(g);
+    }
+  }
+
+  for (const m of S.legal) {
+    const p = parseSq(m.to);
+    if (m.captured) {
+      root.append(el("circle", { cx: X(p.x), cy: Y(p.y), r: RAD + 3, class: "capture-ring" }));
+    } else {
+      root.append(el("circle", { cx: X(p.x), cy: Y(p.y), r: 5.5, class: "dot" }));
+    }
+  }
+
+  if (S.hint) {
+    const a = parseSq(S.hint.from);
+    const b = parseSq(S.hint.to);
+    const x1 = X(a.x);
+    const y1 = Y(a.y);
+    const x2 = X(b.x);
+    const y2 = Y(b.y);
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len;
+    const uy = dy / len;
+    const px = -uy;
+    const py = ux;
+    const shaft = 5;
+    const head = 16;
+    const hw = 11;
+    const sx = x2 - ux * head;
+    const sy = y2 - uy * head;
+    const d = [
+      "M", x1 + px * shaft, y1 + py * shaft,
+      "L", sx + px * shaft, sy + py * shaft,
+      "L", sx + px * hw, sy + py * hw,
+      "L", x2, y2,
+      "L", sx - px * hw, sy - py * hw,
+      "L", sx - px * shaft, sy - py * shaft,
+      "L", x1 - px * shaft, y1 - py * shaft,
+      "Z",
+    ].join(" ");
+    const halo = [
+      "M", x1 + px * (shaft + 2.2), y1 + py * (shaft + 2.2),
+      "L", sx + px * (shaft + 2.2), sy + py * (shaft + 2.2),
+      "L", sx + px * (hw + 2.2), sy + py * (hw + 2.2),
+      "L", x2 + ux * 2, y2 + uy * 2,
+      "L", sx - px * (hw + 2.2), sy - py * (hw + 2.2),
+      "L", sx - px * (shaft + 2.2), sy - py * (shaft + 2.2),
+      "L", x1 - px * (shaft + 2.2), y1 - py * (shaft + 2.2),
+      "Z",
+    ].join(" ");
+    const g = el("g", { class: "hint-arrow" });
+    g.append(el("path", { d: halo, fill: "#fff8ee" }));
+    g.append(el("path", { d, fill: "#c4372c", "data-testid": "hint-arrow" }));
+    root.append(g);
+  }
+
+  for (let y = 0; y < 10; y++) {
+    for (let x = 0; x < 9; x++) {
+      const sq = sqName(x, y);
+      const piece = pos.pieceAt(x, y);
+      const label = piece
+        ? (pieceColor(piece) === "w" ? "紅" : "黑") + (GLYPH[piece] || piece)
+        : "空位";
+      root.append(el("circle", {
+        cx: X(x),
+        cy: Y(y),
+        r: CELL * 0.46,
+        class: "hit",
+        "data-testid": "sq-" + sq,
+        "data-sq": sq,
+        "data-piece": piece || "",
+        "aria-label": label + " " + sq,
+      }));
+    }
+  }
+
+  board.replaceChildren(defs, root);
+}
+
+function syncChrome() {
+  const game = document.getElementById("game");
+  game.dataset.busy = S.busy ? "1" : "0";
+  game.dataset.status = S.status;
+  game.dataset.turn = String(S.redUcis.length);
+  game.dataset.fallback = S.fallback ? "1" : "0";
+  document.getElementById("comment").textContent = S.comment;
+  const score = document.getElementById("score-chip");
+  score.textContent = S.scoreText;
+  const call = document.getElementById("callout");
+  call.textContent = S.callout;
+  call.hidden = !S.callout;
+  document.getElementById("fallback-badge").hidden = !S.fallback;
+  document.getElementById("nickname-chip").textContent = S.nickname || "匿名棋客";
+  const purity = document.getElementById("purity");
+  const assisted = S.assisted || S.usedUndo;
+  purity.textContent = assisted ? "已用輔助" : "純血挑戰中";
+  purity.classList.toggle("assisted", assisted);
+  const sfx = document.getElementById("sfx");
+  sfx.textContent = S.muted ? "靜音" : "音效";
+  sfx.setAttribute("aria-pressed", S.muted ? "true" : "false");
+  document.getElementById("goal").textContent = S.puzzle ? S.puzzle.goal : "";
+  document.getElementById("title").textContent = S.puzzle ? S.puzzle.title : "七星聚會";
+  document.getElementById("subtitle").textContent = S.puzzle ? S.puzzle.subtitle : "";
+
+  const log = document.getElementById("log");
+  log.replaceChildren();
+  for (let i = 0; i < S.log.length; i += 2) {
+    const red = S.log[i];
+    const black = S.log[i + 1];
+    const li = document.createElement("li");
+    let text = i / 2 + 1 + ". " + red.cn;
+    if (black) text += "　" + black.cn + (black.callout ? " " + black.callout.replace(/\n/g, "") : "");
+    li.textContent = text;
+    log.append(li);
+  }
+
+  const result = document.getElementById("result");
+  result.hidden = S.status === "playing";
+  if (S.status !== "playing") fillResult();
+  const ms = S.clockOn ? Date.now() - S.startedAt : S.frozenMs;
+  document.getElementById("timer").textContent = formatMs(ms);
+}
+
+function paint() {
+  if (S.pos) renderBoard();
+  syncChrome();
+}
+
+function renderCodex() {
+  const list = document.getElementById("codex-list");
+  list.replaceChildren();
+  for (const entry of CODEX_ENTRIES) {
+    const li = document.createElement("li");
+    const on = S.codex.has(entry.id);
+    li.dataset.codex = entry.id;
+    li.dataset.unlocked = on ? "1" : "0";
+    const tag = document.createElement("span");
+    tag.textContent = on ? "已解鎖" : "未解鎖";
+    const title = document.createElement("strong");
+    title.textContent = entry.title;
+    const detail = document.createElement("p");
+    detail.textContent = entry.detail;
+    li.append(tag, title, detail);
+    list.append(li);
+  }
+  const text = "已解鎖 " + S.codex.size + "/6";
+  document.getElementById("codex-progress").textContent = text;
+  document.getElementById("codex-count").textContent = text;
+}
+
+async function refreshLeaderboard() {
+  const stats = await fetchStats();
+  document.getElementById("local-count").textContent = "本機已挑戰 " + stats.totalChallenges + " 局";
+  document.getElementById("remote-banner").textContent = stats.banner;
+  const ol = document.getElementById("leaderboard");
+  ol.replaceChildren();
+  if (!stats.leaderboard.length) {
+    const li = document.createElement("li");
+    li.textContent = "還沒有戰績。先守和一局。";
+    ol.append(li);
+    return;
+  }
+  for (const run of stats.leaderboard) {
+    const li = document.createElement("li");
+    const badge = run.pure ? "純血" : run.outcome === "black_win" ? "陣亡" : "輔助";
+    li.textContent = badge + " " + formatMs(run.elapsedMs) + " · " + run.nickname + " · " + run.moves + " 回合";
+    ol.append(li);
+  }
+}
+
+function buildTaunt() {
+  const url = location.href;
+  const nick = S.nickname || "匿名棋客";
+  const time = formatMs(S.frozenMs);
+  const n = S.redUcis.length;
+  const move = S.decisiveCn || "那一步";
+  if (S.treeEnd === "draw" && !S.assisted && !S.usedUndo) {
+    return "【古譜一殺】" + nick + " 無悔棋、沒偷看提示，" + time + "／" + n + " 回合，純血守和《七星聚會》！關鍵著「" + move + "」。棋盤還熱著，你敢來破局嗎？\n" + url;
+  }
+  if (S.treeEnd === "draw" || S.status === "red_win") {
+    const how = S.status === "red_win" ? "取勝" : "守和";
+    return "【古譜一殺】" + nick + " 用了 " + time + "、" + n + " 回合" + how + "《七星聚會》。關鍵著「" + move + "」。不靠提示，你也走得出來嗎？\n" + url;
+  }
+  if (S.status === "draw") {
+    return "【古譜一殺】" + nick + " 在《七星聚會》跟黑方纏成三次重複，" + time + "／" + n + " 回合作和。你來走那步炮二平四？\n" + url;
+  }
+  return "【古譜一殺】" + nick + " 挑戰《七星聚會》踩進陷阱，" + time + "／" + n + " 回合被黑方絕殺。敗著「" + move + "」。你能走出那步炮二平四嗎？\n" + url;
+}
+
+function fillResult() {
+  const victory = S.status === "red_win" || S.treeEnd === "draw";
+  const pure = victory && !S.assisted && !S.usedUndo;
+  let title = "踩進陷阱！被黑方絕殺！";
+  if (S.treeEnd === "draw") title = "破局成功！成功守和《七星聚會》！";
+  else if (S.status === "draw") {
+    title = S.reason === "limit" ? "下得夠長了，這局先算和。" : "三次重複，這局先算和。";
+  } else if (S.status === "red_win") {
+    title = S.reason === "stalemate" ? "勝利！黑方困斃，無子可走！" : "勝利！你將死了黑方！";
+  }
+  let badge = "踩坑陣亡";
+  if (pure) badge = "無悔棋・純血破局";
+  else if (victory) badge = "輔助破局";
+  else if (S.status === "draw") badge = "長局作和";
+  const titleEl = document.getElementById("result-title");
+  titleEl.replaceChildren();
+  if (S.treeEnd === "draw") {
+    titleEl.append("破局成功！", document.createElement("br"), "成功守和《七星聚會》！");
+  } else {
+    titleEl.textContent = title;
+  }
+  document.getElementById("result-nick").textContent = S.nickname || "匿名棋客";
+  document.getElementById("result-badge").textContent = badge;
+  const seal = document.getElementById("pure-badge");
+  seal.hidden = !pure;
+  seal.textContent = "無悔棋・純血破局";
+  document.getElementById("result-time").textContent = formatMs(S.frozenMs);
+  document.getElementById("result-moves").textContent = S.redUcis.length + " 回合";
+  const label = S.status === "black_win" ? "敗著" : "關鍵著";
+  document.getElementById("result-move").textContent = S.decisiveCn ? label + "：" + S.decisiveCn : "";
+  document.getElementById("result-explain").textContent = S.explain || "";
+  const names = CODEX_ENTRIES.filter((e) => S.freshCodex.includes(e.id)).map((e) => e.title);
+  document.getElementById("result-codex-note").textContent = names.length ? "圖鑑新解鎖：" + names.join("、") : "";
+  const card = document.getElementById("result");
+  card.dataset.taunt = S.taunt || "";
+}
+
+async function finish(end, info, extra = {}) {
+  S.treeEnd = info && info.end ? info.end : S.treeEnd;
+  S.status = end;
+  S.reason = extra.reason || (info ? "tree" : "rules");
+  if (info) {
+    S.decisiveCn = info.cn;
+    S.explain = info.comment || synthesize(info);
+  } else if (!S.decisiveCn) {
+    const lastRed = [...S.log].reverse().find((x) => x.side === "w");
+    S.decisiveCn = lastRed ? lastRed.cn : "";
+    S.explain = extra.reason === "stalemate" ? "困斃，無子可走。" : "將軍，無子可解。";
+  }
+  if (S.reason === "stalemate" && S.status === "black_win" && !String(S.explain).includes("困斃")) {
+    S.explain = "困斃，無子可走。" + S.explain;
+  }
+  S.clockOn = false;
+  S.frozenMs = S.startedAt ? Date.now() - S.startedAt : S.frozenMs;
+  S.busy = false;
+  const ids = codexUnlockedBy({
+    redUcis: S.redUcis,
+    replies: S.replies,
+    end: S.status,
+    firstCheck: S.firstCheck,
+  });
+  S.freshCodex = ids.filter((id) => !S.codex.has(id));
+  if (ids.length) S.codex = new Set(unlockCodex(ids));
+  renderCodex();
+  const victory = S.status === "red_win" || S.treeEnd === "draw";
+  const pure = victory && !S.assisted && !S.usedUndo;
+  S.taunt = buildTaunt();
+  const rec = await submitResult({
+    nickname: S.nickname || "匿名棋客",
+    outcome: S.status,
+    pure,
+    assisted: S.assisted,
+    usedUndo: S.usedUndo,
+    elapsedMs: S.frozenMs,
+    moves: S.redUcis.length,
+    decisive: S.decisiveCn,
+    explanation: S.explain,
+    codexIds: ids,
+    fallback: S.fallback,
+  });
+  S.runId = rec.id;
+  await refreshLeaderboard();
+  if (S.status === "black_win") playLoss();
+  else playWin();
+  paint();
+}
+
+function aiMove() {
+  try {
+    const m = chooseMove(S.pos, { maxDepth: 4, minDepth: 3, budgetMs: 180, nodeLimit: 40000 });
+    if (m && S.pos.legalMoves().some((x) => x.uci === m.uci)) return m;
+  } catch {
+    /* use the first legal move */
+  }
+  const moves = S.pos.legalMoves();
+  if (!moves.length) return null;
+  return { uci: moves[0].uci, cn: S.pos.notation(moves[0].uci), score: 0, depth: 0 };
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => window.setTimeout(resolve, ms));
+}
+
+async function animateMove(uci) {
+  renderBoard();
+  if (!ANIM_MS) return;
+  const from = uci.slice(0, 2);
+  const to = uci.slice(2, 4);
+  const node = board.querySelector('[data-piece-sq="' + from + '"]');
+  if (!node) return;
+  const firstHit = board.querySelector(".hit");
+  if (firstHit) firstHit.parentNode.insertBefore(node, firstHit);
+  const a = parseSq(from);
+  const b = parseSq(to);
+  const anim = node.animate(
+    [
+      { transform: "translate(" + X(a.x) + "px, " + Y(a.y) + "px)" },
+      { transform: "translate(" + X(b.x) + "px, " + Y(b.y) + "px)" },
+    ],
+    { duration: ANIM_MS, easing: "ease-out", fill: "forwards" }
+  );
+  try {
+    await anim.finished;
+  } catch {
+    /* node replaced */
+  }
+}
+
+async function runTurn(uci) {
+  S.history.push(snapshot());
+  S.callout = "";
+  S.hint = null;
+  S.selected = null;
+  S.legal = [];
+  const key = S.pos.key();
+  const node = S.nodes[key];
+  const info = node ? node.moves.find((m) => m.uci === uci) : null;
+  const cn = info ? info.cn : S.pos.notation(uci);
+  const gives = info ? !!info.isCheck : moveGivesCheck(uci);
+  const caps = info ? !!info.isCapture : !!S.pos.pieceAtSq(uci.slice(2, 4));
+  if (S.redUcis.length === 0) S.firstCheck = gives;
+
+  const preview = S.pos.clone();
+  preview.make(uci);
+  let nextKey = preview.key();
+  if (info) {
+    preview.make(info.replyUci);
+    nextKey = preview.key();
+  }
+  const terminal = info && (info.end === "draw" || info.end === "black_win" || info.end === "red_win");
+  const leaving = !terminal && (!info || info.end === "ongoing" || !S.nodes[nextKey]);
+  let text = info ? (info.comment || synthesize(info)) : "你走出" + cn + "。這步不在古譜應著裡，本地 AI 接手續弈。";
+  if (leaving && info) text += " 古譜樹到此為止，接下來由本地 AI 續弈。";
+  S.comment = text;
+  S.scoreText = info ? scoreLabel(info.score) : "";
+  if (leaving) S.fallback = true;
+  S.redUcis.push(uci);
+  S.log.push({ side: "w", uci, cn, callout: "" });
+  S.last = { from: uci.slice(0, 2), to: uci.slice(2, 4) };
+  syncChrome();
+  if (caps) playCapture();
+  else playClick();
+  if (gives) playCheck();
+  await animateMove(uci);
+  S.pos.make(uci);
+  bump();
+
+  if (!S.pos.legalMoves().length) {
+    await finish("red_win", null, { reason: S.pos.isCheck() ? "checkmate" : "stalemate" });
+    return;
+  }
+
+  const aiPromise = info ? null : Promise.resolve().then(() => aiMove());
+  await sleep(PAUSE_MS);
+  let reply = info ? info.replyUci : null;
+  let replyCn = info ? info.replyCn : "";
+  if (!info) {
+    const ai = await aiPromise;
+    if (!ai) {
+      await finish("red_win", null, { reason: S.pos.isCheck() ? "checkmate" : "stalemate" });
+      return;
+    }
+    reply = ai.uci;
+    replyCn = ai.cn || S.pos.notation(reply);
+  }
+
+  const parts = [];
+  const replyCaps = info ? !!info.replyIsCapture : !!S.pos.pieceAtSq(reply.slice(2, 4));
+  const replyDisc = info ? !!info.replyDiscovered : false;
+  const replyCheck = info ? !!info.replyIsCheck : moveGivesCheck(reply);
+  if (replyCaps) parts.push("吃！");
+  if (replyDisc) parts.push("閃將！");
+  else if (replyCheck) parts.push("將軍！");
+  S.callout = parts.join("\n");
+  S.replies.push(reply);
+  S.log.push({ side: "b", uci: reply, cn: replyCn, callout: S.callout });
+  S.last = { from: reply.slice(0, 2), to: reply.slice(2, 4) };
+  syncChrome();
+  if (replyCaps) playCapture();
+  else playClick();
+  if (replyDisc || replyCheck) playCheck();
+  await animateMove(reply);
+  S.pos.make(reply);
+  const repeats = bump();
+
+  if (terminal) {
+    await finish(info.end === "red_win" ? "red_win" : info.end, info);
+    return;
+  }
+  if (leaving) S.fallback = true;
+  if (S.fallback && repeats >= 3) {
+    await finish("draw", null, { reason: "repeat" });
+    return;
+  }
+  const outcome = S.pos.outcome();
+  if (outcome) {
+    await finish(outcome.end, null, { reason: outcome.reason });
+    return;
+  }
+  if (S.fallback && S.redUcis.length >= 80) {
+    await finish("draw", null, { reason: "limit" });
+    return;
+  }
+  S.busy = false;
+  paint();
+}
+
+async function playerMove(uci) {
+  if (S.busy || S.status !== "playing" || !S.pos || S.pos.side !== "w") return;
+  S.busy = true;
+  syncChrome();
+  try {
+    await runTurn(uci);
+  } catch {
+    S.busy = false;
+    S.status = "playing";
+    toast("這步沒走成，請悔棋或重開。");
+    paint();
+  }
+}
+
+function explainIllegal(from, to) {
+  if (S.pos.key() === S.startKey) {
+    for (const blocked of S.puzzle.blocked || []) {
+      const bf = blocked.uci.slice(0, 2);
+      const bt = blocked.uci.slice(2, 4);
+      if (bf === from && sameDirection(from, bt, to) && isBeyondBlocker(S.pos, from, to)) {
+        toast(blocked.reason);
+        return;
+      }
+    }
+  }
+  toast("這一步走不到。");
+}
+
+function handleTap(sq) {
+  if (S.busy || S.status !== "playing" || S.pos.side !== "w") return;
+  const piece = S.pos.pieceAtSq(sq);
+  const mine = piece && pieceColor(piece) === "w";
+  if (S.selected) {
+    const mv = S.legal.find((m) => m.to === sq);
+    if (mv) {
+      playerMove(mv.uci);
+      return;
+    }
+    if (sq === S.selected) {
+      S.selected = null;
+      S.legal = [];
+      paint();
+      return;
+    }
+    if (!mine) {
+      explainIllegal(S.selected, sq);
+      return;
+    }
+  }
+  if (mine) {
+    S.selected = sq;
+    S.legal = S.pos.legalMoves().filter((m) => m.from === sq);
+    paint();
+  }
+}
+
+function tryMove(from, to) {
+  const mv = S.pos.legalMoves().find((m) => m.from === from && m.to === to);
+  if (!mv) {
+    explainIllegal(from, to);
+    S.selected = from;
+    S.legal = S.pos.legalMoves().filter((m) => m.from === from);
+    paint();
+    return;
+  }
+  playerMove(mv.uci);
+}
+
+function clientPoint(clientX, clientY) {
+  const pt = board.createSVGPoint();
+  pt.x = clientX;
+  pt.y = clientY;
+  const ctm = board.getScreenCTM();
+  if (!ctm) return null;
+  return pt.matrixTransform(ctm.inverse());
+}
+
+function clientToSquare(clientX, clientY) {
+  const p = clientPoint(clientX, clientY);
+  if (!p) return null;
+  let best = null;
+  let bestD = Infinity;
+  for (let y = 0; y < 10; y++) {
+    for (let x = 0; x < 9; x++) {
+      const dx = p.x - X(x);
+      const dy = p.y - Y(y);
+      const d = dx * dx + dy * dy;
+      if (d < bestD) {
+        bestD = d;
+        best = sqName(x, y);
+      }
+    }
+  }
+  if (bestD > (CELL * 0.55) ** 2) return null;
+  return best;
+}
+
+function clearGhost() {
+  if (ghost) ghost.remove();
+  ghost = null;
+}
+
+function showGhost(sq, clientX, clientY) {
+  clearGhost();
+  const piece = S.pos.pieceAtSq(sq);
+  if (!piece) return;
+  ghost = el("g", { class: "piece " + (pieceColor(piece) === "w" ? "red" : "black") });
+  ghost.style.pointerEvents = "none";
+  ghost.append(el("circle", { r: RAD, class: "disc", fill: "url(#woodFace)", filter: "url(#shadow)" }));
+  ghost.append(el("circle", { r: RAD - 2.4, class: "rim" }));
+  ghost.append(el("text", {
+    y: "1",
+    "text-anchor": "middle",
+    "dominant-baseline": "central",
+    class: "glyph",
+    text: GLYPH[piece] || piece,
+  }));
+  board.appendChild(ghost);
+  const origin = board.querySelector('[data-piece-sq="' + sq + '"]');
+  if (origin) origin.style.opacity = "0.35";
+  const p = clientPoint(clientX, clientY);
+  if (p) ghost.style.transform = "translate(" + p.x + "px, " + p.y + "px)";
+}
+
+function onHint() {
+  if (S.busy || S.status !== "playing") return;
+  unlockAudio();
+  S.assisted = true;
+  const node = S.nodes[S.pos.key()];
+  if (node) {
+    const best = node.moves.find((m) => m.uci === node.best) || node.moves[0];
+    S.hint = { from: best.uci.slice(0, 2), to: best.uci.slice(2, 4) };
+    S.comment = "提示：" + best.cn + "。" + (best.comment || synthesize(best));
+    S.scoreText = scoreLabel(best.score);
+  } else {
+    const ai = chooseMove(S.pos, { maxDepth: 4, minDepth: 3, budgetMs: 180 });
+    if (!ai) return;
+    S.hint = { from: ai.uci.slice(0, 2), to: ai.uci.slice(2, 4) };
+    S.comment = "提示（本地 AI）：" + ai.cn + "。古譜沒有這一步的應著。";
+    S.scoreText = "";
+    S.fallback = true;
+  }
+  S.callout = "";
+  paint();
+}
+
+function onUndo() {
+  if (S.busy) return;
+  if (!S.history.length) {
+    toast("沒有可悔的棋。");
+    return;
+  }
+  const snap = S.history.pop();
+  const assisted = S.assisted;
+  restore(snap);
+  S.assisted = assisted || S.assisted;
+  S.usedUndo = true;
+  if (S.runId) {
+    retractResult(S.runId);
+    S.runId = null;
+    refreshLeaderboard();
+  }
+  paint();
+}
+
+function onReset() {
+  if (S.busy) return;
+  resetPosition();
+  paint();
+}
+
+function openNick() {
+  const input = document.getElementById("nick-input");
+  input.value = S.nickname && S.nickname !== "匿名棋客" ? S.nickname : "";
+  document.getElementById("nick-start").textContent = S.clockOn ? "儲存稱呼" : "進入棋局";
+  document.getElementById("nick-modal").hidden = false;
+  input.focus();
+}
+
+function confirmNick(name) {
+  S.nickname = (name || "").trim() || "匿名棋客";
+  writeProfile({ nickname: S.nickname });
+  document.getElementById("nick-modal").hidden = true;
+  if (!S.clockOn) {
+    S.startedAt = Date.now();
+    S.clockOn = true;
+  }
+  paint();
+}
+
+function openCodex() {
+  renderCodex();
+  document.getElementById("codex-modal").hidden = false;
+}
+
+async function onCopy() {
+  const text = S.taunt || buildTaunt();
+  let ok = false;
+  try {
+    await navigator.clipboard.writeText(text);
+    ok = true;
+  } catch {
+    try {
+      const area = document.createElement("textarea");
+      area.value = text;
+      document.body.appendChild(area);
+      area.select();
+      ok = document.execCommand("copy");
+      area.remove();
+    } catch {
+      ok = false;
+    }
+  }
+  const btn = document.getElementById("copy-taunt");
+  btn.textContent = ok ? "已複製" : "複製沒成功，請再試一次";
+  window.setTimeout(() => {
+    btn.textContent = "複製戰績嘴砲文案";
+  }, 1600);
+}
+
+function wire() {
+  board.addEventListener("pointerdown", (event) => {
+    if (S.busy || S.status !== "playing") return;
+    const hit = event.target.closest ? event.target.closest("[data-sq]") : null;
+    if (!hit) return;
+    event.preventDefault();
+    unlockAudio();
+    const sq = hit.dataset.sq;
+    const piece = S.pos.pieceAtSq(sq);
+    ptr = {
+      id: event.pointerId,
+      sq,
+      x: event.clientX,
+      y: event.clientY,
+      mine: !!(piece && pieceColor(piece) === "w" && S.pos.side === "w"),
+      dragging: false,
+    };
+    board.setPointerCapture(event.pointerId);
+  });
+  board.addEventListener("pointermove", (event) => {
+    if (!ptr || event.pointerId !== ptr.id || !ptr.mine) return;
+    const dist = Math.hypot(event.clientX - ptr.x, event.clientY - ptr.y);
+    if (!ptr.dragging && dist > 8) {
+      ptr.dragging = true;
+      if (S.selected !== ptr.sq) {
+        S.selected = ptr.sq;
+        S.legal = S.pos.legalMoves().filter((m) => m.from === ptr.sq);
+        renderBoard();
+      }
+      showGhost(ptr.sq, event.clientX, event.clientY);
+    } else if (ptr.dragging) {
+      const p = clientPoint(event.clientX, event.clientY);
+      if (ghost && p) ghost.style.transform = "translate(" + p.x + "px, " + p.y + "px)";
+    }
+  });
+  board.addEventListener("pointerup", (event) => {
+    if (!ptr || event.pointerId !== ptr.id) return;
+    const start = ptr.sq;
+    const dragging = ptr.dragging;
+    ptr = null;
+    clearGhost();
+    if (dragging) {
+      const dest = clientToSquare(event.clientX, event.clientY);
+      if (dest) tryMove(start, dest);
+      else paint();
+      return;
+    }
+    handleTap(start);
+  });
+  board.addEventListener("pointercancel", () => {
+    ptr = null;
+    clearGhost();
+    paint();
+  });
+
+  document.getElementById("undo").addEventListener("click", onUndo);
+  document.getElementById("reset").addEventListener("click", onReset);
+  document.getElementById("hint").addEventListener("click", onHint);
+  document.getElementById("sfx").addEventListener("click", () => {
+    S.muted = !S.muted;
+    setMuted(S.muted);
+    writeProfile({ muted: S.muted });
+    paint();
+  });
+  document.getElementById("codex-open").addEventListener("click", openCodex);
+  document.getElementById("codex-close").addEventListener("click", () => {
+    document.getElementById("codex-modal").hidden = true;
+  });
+  document.getElementById("codex-modal").addEventListener("click", (event) => {
+    if (event.target.id === "codex-modal") document.getElementById("codex-modal").hidden = true;
+  });
+  document.getElementById("nickname-chip").addEventListener("click", openNick);
+  document.getElementById("nick-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    confirmNick(document.getElementById("nick-input").value);
+  });
+  document.getElementById("nick-skip").addEventListener("click", () => confirmNick(""));
+  document.getElementById("copy-taunt").addEventListener("click", onCopy);
+  document.getElementById("rematch").addEventListener("click", onReset);
+  document.getElementById("result-codex").addEventListener("click", openCodex);
+  document.addEventListener("pointerdown", () => unlockAudio());
+}
+
+async function main() {
+  wire();
+  let tree;
+  try {
+    const res = await fetch(new URL("./data/qixing_tree.json", document.baseURI));
+    if (!res.ok) throw new Error(String(res.status));
+    tree = await res.json();
+  } catch {
+    document.getElementById("boot-error").hidden = false;
+    return;
+  }
+  S.puzzle = tree.puzzle;
+  S.nodes = tree.nodes;
+  const profile = readProfile();
+  S.nickname = profile.nickname || "";
+  S.muted = profile.muted;
+  setMuted(S.muted);
+  S.codex = new Set(readCodex());
+  resetPosition();
+  if (!profile.nickname) {
+    S.clockOn = false;
+    S.startedAt = 0;
+    document.getElementById("timer").textContent = "00:00";
+    openNick();
+  }
+  renderCodex();
+  paint();
+  refreshLeaderboard();
+  window.setInterval(() => {
+    if (!S.clockOn) return;
+    document.getElementById("timer").textContent = formatMs(Date.now() - S.startedAt);
+  }, 250);
+}
+
+main();

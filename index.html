@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#14110f" />
+  <meta name="description" content="古譜一殺：七星聚會互動殘局。紅先，走出唯一和棋活路。" />
+  <title>古譜一殺｜七星聚會</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="./favicon.ico" sizes="16x16" />
+  <link rel="stylesheet" href="./css/app.css" />
+</head>
+<body>
+  <div id="game" class="shell" data-busy="0" data-status="playing" data-turn="0" data-fallback="0">
+    <main class="main">
+      <header class="top">
+        <div>
+          <p class="eyebrow">古譜一殺</p>
+          <h1 id="title">七星聚會</h1>
+          <p id="subtitle" class="sub">江湖四大名局・紅先和</p>
+        </div>
+        <button type="button" id="nickname-chip" class="chip" data-testid="nickname-chip">匿名棋客</button>
+      </header>
+
+      <p id="goal" class="goal" data-testid="goal">紅先，不將軍幾乎一步被殺。你能走出唯一和棋活路嗎？</p>
+
+      <div class="board-wrap">
+        <svg id="board" data-testid="board" viewBox="0 0 424 492" aria-label="七星聚會棋盤"></svg>
+        <div id="callout" class="callout" data-testid="callout" hidden></div>
+      </div>
+
+      <div class="controls" role="toolbar" aria-label="對局操作">
+        <button type="button" id="undo" data-testid="undo">悔棋</button>
+        <button type="button" id="reset" data-testid="reset">重開</button>
+        <button type="button" id="hint" data-testid="hint">提示</button>
+        <button type="button" id="sfx" data-testid="sfx-toggle" aria-pressed="false">音效</button>
+      </div>
+
+      <div class="status">
+        <span class="timer" data-testid="timer" id="timer">00:00</span>
+        <span class="purity" data-testid="purity" id="purity">純血挑戰中</span>
+        <button type="button" id="codex-open" data-testid="codex-open">
+          陷阱圖鑑
+          <span data-testid="codex-count" id="codex-count">已解鎖 0/6</span>
+        </button>
+      </div>
+
+      <section class="plaque" aria-live="polite">
+        <p id="score-chip" class="score" data-testid="score-chip"></p>
+        <p id="comment" class="comment" data-testid="comment"></p>
+      </section>
+
+      <ol id="log" class="log" data-testid="move-log"></ol>
+      <p id="boot-error" class="boot-error" hidden>棋譜沒有載入。請確認 data/qixing_tree.json 與本頁在同一站點。</p>
+    </main>
+
+    <aside class="side">
+      <p id="fallback-badge" class="fallback" data-testid="fallback-badge" hidden>古譜已盡 · 本地 AI 續弈</p>
+
+      <section class="panel">
+        <h2>本機戰績</h2>
+        <p id="local-count" data-testid="local-count">本機已挑戰 0 局</p>
+        <p id="remote-banner" class="banner" data-testid="remote-banner">全服累計挑戰次數 &amp; 公開積分榜即將接通</p>
+        <ol id="leaderboard" class="board-list" data-testid="leaderboard"></ol>
+      </section>
+
+      <details class="library" open>
+        <summary>古譜書庫</summary>
+        <div class="cards">
+          <article class="card open">
+            <h3>七星聚會</h3>
+            <p>江湖四大名局・紅先和</p>
+            <span>免費挑戰中</span>
+          </article>
+          <article class="card locked">
+            <h3>野馬操田</h3>
+            <p>四大名局</p>
+            <span>即將開放</span>
+          </article>
+          <article class="card locked">
+            <h3>千里獨行</h3>
+            <p>四大名局</p>
+            <span>即將開放</span>
+          </article>
+          <article class="card locked">
+            <h3>蚯蚓降龍</h3>
+            <p>四大名局</p>
+            <span>即將開放</span>
+          </article>
+          <article class="card locked">
+            <h3>街頭騙局系列</h3>
+            <p>入門殺著</p>
+            <span>即將開放</span>
+          </article>
+        </div>
+      </details>
+    </aside>
+  </div>
+
+  <div id="toast" class="toast" data-testid="toast" role="status" hidden></div>
+
+  <div id="nick-modal" class="overlay" data-testid="nickname-modal" hidden>
+    <form class="sheet" id="nick-form">
+      <p class="eyebrow">古譜一殺</p>
+      <h2>怎麼稱呼這位棋客？</h2>
+      <p class="sheet-note">不填就以「匿名棋客」入場。稱呼只留在這臺裝置。</p>
+      <input id="nick-input" data-testid="nickname-input" maxlength="16" placeholder="匿名棋客" autocomplete="nickname" enterkeyhint="done" />
+      <button type="submit" id="nick-start" data-testid="nickname-start">進入棋局</button>
+      <button type="button" id="nick-skip" data-testid="nickname-skip">先匿名試試</button>
+    </form>
+  </div>
+
+  <div id="codex-modal" class="overlay" data-testid="codex-modal" hidden>
+    <div class="sheet sheet-tall" role="dialog" aria-modal="true" aria-labelledby="codex-title">
+      <p class="eyebrow">古譜一殺</p>
+      <h2 id="codex-title">陷阱死法圖鑑</h2>
+      <p id="codex-progress" data-testid="codex-progress">已解鎖 0/6</p>
+      <ol id="codex-list" class="codex-list"></ol>
+      <button type="button" id="codex-close" data-testid="codex-close">關閉</button>
+    </div>
+  </div>
+
+  <div id="result" class="overlay" data-testid="result-card" hidden>
+    <div class="report" role="dialog" aria-modal="true" aria-labelledby="result-title">
+      <p class="eyebrow">古譜一殺 · 戰報</p>
+      <h2 id="result-title" data-testid="result-title"></h2>
+      <div class="report-row">
+        <div>
+          <p id="result-nick" class="report-nick" data-testid="result-nick"></p>
+          <p id="result-badge" class="report-badge" data-testid="result-badge"></p>
+          <p class="report-meta"><span id="result-time" data-testid="result-time"></span> · <span id="result-moves" data-testid="result-moves"></span></p>
+        </div>
+        <p id="pure-badge" class="seal" data-testid="pure-badge" hidden>無悔棋・純血破局</p>
+      </div>
+      <p id="result-move" class="report-move" data-testid="result-move"></p>
+      <p id="result-explain" class="report-explain" data-testid="result-explain"></p>
+      <p id="result-codex-note" class="report-note" data-testid="result-codex-note"></p>
+      <div class="report-actions">
+        <button type="button" id="copy-taunt" data-testid="copy-taunt">複製戰績嘴砲文案</button>
+        <button type="button" id="rematch" data-testid="rematch">不服，再戰一次</button>
+        <button type="button" id="result-codex" data-testid="result-codex">查看陷阱圖鑑</button>
+      </div>
+    </div>
+  </div>
+
+  <noscript><p class="boot-error">請開啟 JavaScript，才能擺上《七星聚會》。</p></noscript>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
