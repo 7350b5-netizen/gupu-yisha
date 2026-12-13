@@ -1,0 +1,12 @@
+{
+  "name": "gupu-yisha",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/xiangqi.test.mjs",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.1"
+  }
+}

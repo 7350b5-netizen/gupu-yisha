@@ -1,0 +1,237 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { chooseMove } from "../js/fallback-ai.js";
+import { compareRuns } from "../js/api.js";
+import { codexUnlockedBy } from "../js/codex.js";
+import { Position, isBeyondBlocker, sameDirection } from "../js/xiangqi.js";
+
+const tree = JSON.parse(readFileSync(new URL("../data/qixing_tree.json", import.meta.url), "utf8"));
+const nodes = tree.nodes;
+
+function diff(got, exp) {
+  const missing = [...exp].filter((u) => !got.has(u));
+  const extra = [...got].filter((u) => !exp.has(u));
+  return { missing, extra };
+}
+
+test("every node key round-trips and legal moves match the tree", () => {
+  const keys = Object.keys(nodes);
+  assert.equal(keys.length, 221);
+  let moves = 0;
+  const problems = [];
+  for (const key of keys) {
+    const node = nodes[key];
+    const pos = new Position(key);
+    assert.equal(pos.key(), key, "key round-trip\n" + pos.dump());
+    const got = new Set(pos.legalMoves().map((m) => m.uci));
+    const exp = new Set(node.moves.map((m) => m.uci));
+    moves += exp.size;
+    if (got.size !== exp.size || [...exp].some((u) => !got.has(u))) {
+      const d = diff(got, exp);
+      problems.push(
+        `ply ${node.ply} ${key}\n missing ${d.missing.join(" ")}\n extra ${d.extra.join(" ")}\n${pos.dump()}`
+      );
+      if (problems.length >= 6) break;
+    }
+  }
+  assert.equal(problems.length, 0, problems.join("\n\n"));
+  assert.equal(moves, 1852);
+});
+
+test("notation matches every red move and every black reply", () => {
+  const bad = [];
+  for (const [key, node] of Object.entries(nodes)) {
+    const pos = new Position(key);
+    for (const m of node.moves) {
+      const cn = pos.notation(m.uci);
+      if (cn !== m.cn) {
+        bad.push(`red ${m.uci} got ${cn} want ${m.cn}\n${pos.dump()}`);
+      }
+      pos.make(m.uci);
+      const reply = pos.notation(m.replyUci);
+      const legal = pos.legalMoves().some((x) => x.uci === m.replyUci);
+      if (!legal || reply !== m.replyCn) {
+        bad.push(
+          `reply ${m.uci}->${m.replyUci} legal=${legal} got ${reply} want ${m.replyCn}\n${pos.dump()}`
+        );
+      }
+      pos.unmake();
+      if (bad.length >= 8) break;
+    }
+    if (bad.length >= 8) break;
+  }
+  assert.equal(bad.length, 0, bad.join("\n\n"));
+});
+
+test("continuations, mates, and draws agree with the engine", () => {
+  let mates = 0;
+  let cont = 0;
+  for (const [key, node] of Object.entries(nodes)) {
+    for (const m of node.moves) {
+      const pos = new Position(key);
+      pos.make(m.uci);
+      pos.make(m.replyUci);
+      const next = pos.key();
+      if (!m.end) {
+        cont++;
+        assert.ok(nodes[next], "missing continuation " + m.uci + " -> " + next);
+      }
+      if (m.end === "black_win") {
+        mates++;
+        const outcome = pos.outcome();
+        assert.ok(outcome, "black_win but engine says play continues\n" + pos.dump());
+        assert.equal(outcome.end, "black_win");
+        assert.equal(outcome.reason, "checkmate");
+      }
+      if (m.end === "draw") {
+        assert.equal(pos.outcome(), null);
+      }
+    }
+  }
+  assert.equal(mates, 1284);
+  assert.ok(cont > 0);
+});
+
+test("root geometry: cannon screen, rook block, 31 legal moves", () => {
+  const key = Object.keys(nodes).find((k) => nodes[k].ply === 0);
+  const pos = new Position(key);
+  const ucis = new Set(pos.legalMoves().map((m) => m.uci));
+  assert.equal(ucis.size, 31);
+  assert.ok(ucis.has("h2f2"));
+  assert.ok(ucis.has("h2b2"));
+  assert.ok(!ucis.has("h0h9"));
+  assert.ok(!ucis.has("h2e2"));
+  assert.equal(pos.notation("h2f2"), "炮二平四");
+  assert.equal(pos.notation("g0g9"), "車三進九");
+  assert.ok(isBeyondBlocker(pos, "h0", "h9"));
+  assert.ok(isBeyondBlocker(pos, "h0", "h5"));
+  assert.ok(isBeyondBlocker(pos, "h0", "h2"));
+  assert.equal(isBeyondBlocker(pos, "h0", "h1"), false);
+  assert.ok(sameDirection("h0", "h9", "h5"));
+  assert.equal(sameDirection("h0", "h9", "i0"), false);
+});
+
+test("flying general, horse leg, elephant eye, advisor palace", () => {
+  const face = new Position("4k4/9/9/9/9/9/9/9/9/4K4 w");
+  assert.equal(face.isCheck(), true);
+  assert.deepEqual(
+    face.legalMoves().map((m) => m.uci).sort(),
+    ["e0d0", "e0f0"]
+  );
+
+  const blocked = new Position("4k4/9/9/9/4P4/9/9/9/9/4K4 w");
+  const pawns = new Set(blocked.legalMoves().map((m) => m.uci));
+  assert.ok(pawns.has("e5e6"));
+  assert.ok(pawns.has("e0e1"));
+  assert.ok(!pawns.has("e5d5"));
+  assert.ok(!pawns.has("e5f5"));
+
+  const horse = new Position("3k5/9/9/9/9/9/9/1p7/1N7/4K4 w");
+  const hops = new Set(horse.legalMoves().filter((m) => m.piece === "N").map((m) => m.uci));
+  assert.ok(!hops.has("b1a3"));
+  assert.ok(!hops.has("b1c3"));
+  assert.ok(hops.has("b1d2"));
+
+  const elephant = new Position("3k5/9/9/9/9/9/9/9/3p5/2B1K4 w");
+  const steps = new Set(elephant.legalMoves().filter((m) => m.piece === "B").map((m) => m.uci));
+  assert.ok(steps.has("c0a2"));
+  assert.ok(!steps.has("c0e2"));
+
+  const river = new Position("3k5/9/9/9/9/4B4/9/9/9/4K4 w");
+  const cross = river.legalMoves().filter((m) => m.piece === "B").map((m) => m.uci);
+  assert.ok(cross.includes("e4c2"));
+  assert.ok(cross.includes("e4g2"));
+  assert.ok(!cross.includes("e4c6"));
+  assert.ok(!cross.includes("e4g6"));
+
+  const pinned = new Position("4k4/9/9/9/9/9/9/9/4A4/4K4 w");
+  assert.equal(pinned.kingsFace(), false);
+  assert.deepEqual(pinned.legalMoves().filter((m) => m.piece === "A"), []);
+
+  const advisor = new Position("3k5/9/9/9/9/9/9/9/4A4/4K4 w");
+  const adv = advisor.legalMoves().filter((m) => m.piece === "A").map((m) => m.uci).sort();
+  assert.deepEqual(adv, ["e1d0", "e1d2", "e1f0", "e1f2"]);
+});
+
+test("checkmate and 困斃", () => {
+  const mate = new Position("3k5/9/9/9/9/9/9/9/3p1p3/r3K4 w");
+  assert.equal(mate.isCheckmate(), true);
+  assert.equal(mate.outcome().end, "black_win");
+  assert.equal(mate.outcome().reason, "checkmate");
+
+  const stale = new Position("4k4/9/9/9/9/9/9/4p4/3p1p3/4K4 w");
+  assert.equal(stale.isCheck(), false);
+  assert.equal(stale.isStalemate(), true);
+  assert.equal(stale.outcome().reason, "stalemate");
+  assert.equal(stale.outcome().end, "black_win");
+});
+
+test("make/unmake restores the key", () => {
+  const key = Object.keys(nodes).find((k) => nodes[k].ply === 0);
+  const pos = new Position(key);
+  const before = pos.fen();
+  for (const m of pos.legalMoves()) {
+    pos.make(m.uci);
+    pos.unmake();
+  }
+  assert.equal(pos.fen(), before);
+});
+
+test("fallback AI returns a legal move and finds mate in one", () => {
+  const key = Object.keys(nodes).find((k) => nodes[k].ply === 0);
+  const pos = new Position(key);
+  const choice = chooseMove(pos, { maxDepth: 2, minDepth: 2, budgetMs: 2000, nodeLimit: 80000 });
+  assert.ok(choice);
+  assert.ok(pos.legalMoves().some((m) => m.uci === choice.uci));
+
+  let mateFen = null;
+  let mateUci = null;
+  for (const [k, node] of Object.entries(nodes)) {
+    const m = node.moves.find((x) => x.end === "black_win");
+    if (!m) continue;
+    const p = new Position(k);
+    p.make(m.uci);
+    mateFen = p.fen();
+    mateUci = m.replyUci;
+    break;
+  }
+  const black = new Position(mateFen);
+  const hit = chooseMove(black, { maxDepth: 2, minDepth: 1, budgetMs: 2000, nodeLimit: 20000 });
+  assert.equal(hit.uci, mateUci);
+  black.make(hit.uci);
+  assert.equal(black.isCheckmate(), true);
+});
+
+test("codex patterns and leaderboard ordering", () => {
+  assert.deepEqual(
+    codexUnlockedBy({ redUcis: ["d8c8"], replies: ["e2e1"], end: "black_win", firstCheck: false }),
+    ["instant"]
+  );
+  assert.deepEqual(
+    codexUnlockedBy({
+      redUcis: ["h2f2", "f7f8", "g0g8", "h0h9", "g0g1"],
+      replies: [],
+      end: "black_win",
+    }),
+    ["discover"]
+  );
+  assert.deepEqual(codexUnlockedBy({ redUcis: ["g0g9"], replies: ["e7g9"], end: "black_win" }), ["sacrifice"]);
+  assert.deepEqual(codexUnlockedBy({ redUcis: ["f7f8"], replies: ["f9f8"], end: "black_win", firstCheck: true }), [
+    "pawn",
+  ]);
+  assert.deepEqual(codexUnlockedBy({ redUcis: ["h2h1"], replies: ["e9a9"], end: "black_win" }), ["cannon"]);
+  assert.deepEqual(codexUnlockedBy({ redUcis: ["h2f2", "f7f8"], replies: [], end: "draw" }), ["hold"]);
+  assert.deepEqual(codexUnlockedBy({ redUcis: ["h2f2", "f7f8"], replies: [], end: "black_win" }), []);
+
+  const ranked = [
+    { pure: false, outcome: "draw", elapsedMs: 1000, moves: 9 },
+    { pure: true, outcome: "draw", elapsedMs: 5000, moves: 9 },
+    { pure: false, outcome: "black_win", elapsedMs: 100, moves: 1 },
+    { pure: true, outcome: "draw", elapsedMs: 2000, moves: 9 },
+  ].sort(compareRuns);
+  assert.equal(ranked[0].elapsedMs, 2000);
+  assert.equal(ranked[1].elapsedMs, 5000);
+  assert.equal(ranked[2].outcome, "draw");
+  assert.equal(ranked[3].outcome, "black_win");
+});
