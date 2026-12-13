@@ -39,15 +39,20 @@ const LEFT = 41;
 const TOP = 41;
 const BOTTOM = 60;
 const RAD = 23;
-const FRAME = 17;
+const FRAME = 20; // V5: AI-generated rosewood frame (assets/v5/board-frame.svg) has a 20-unit lip
 // V3 photographic cutout pieces: the disc photo is slightly top-down, so its carved face centre
 // sits above the image centre (measured from the lacquered groove: 48.9% / 40.7%).
 // V4 disc (assets/piece-wood-v4.svg, rendered by work/v4gen/gen.py): 256px canvas = 56 units,
 // face radius 105px (23 units) centred at (128, 118), turned side wall 18px (4 units) below.
-const PIECE_SIZE = 56;
-const FACE_CX = 0.5;
-const FACE_CY = 118 / 256;
-const BODY_DY = 2; // centre of the whole disc silhouette (face + turned side) below the face centre
+// V5 disc (assets/v5/piece-blank.svg, AI-generated boxwood blank cut out with its own baked
+// top-left light + lower-right contact shadow). Master 784×789 px, disc 715 px wide, centred at
+// (381.3, 380.1) px → rendered 47 units across.
+const PIECE_PX = 47 / 715;
+const PIECE_W = 784 * PIECE_PX;
+const PIECE_H = 789 * PIECE_PX;
+const PIECE_OX = -381.3 * PIECE_PX;
+const PIECE_OY = -380.1 * PIECE_PX;
+const BODY_DY = 0;
 const W = LEFT * 2 + 8 * CELL;
 const H = TOP + 9 * CELL + BOTTOM;
 const MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -265,15 +270,14 @@ function pieceNode(piece, extra) {
   const g = el("g", { class: "piece " + (red ? "red" : "black") + (extra ? " " + extra : "") });
   // Top-left key light: wide feathered cast shadow + tight contact shadow, both falling bottom-right.
   // Top-left studio key light: velvety wide cast shadow + soft contact shadow, both falling bottom-right.
-  g.append(el("ellipse", { cx: 4.5, cy: BODY_DY + 6.5, rx: RAD - 1, ry: RAD - 2, class: "pshadow pshadow-wide", filter: "url(#castShadow)" }));
-  g.append(el("ellipse", { cx: 1.6, cy: BODY_DY + 3, rx: RAD - 2, ry: RAD - 2.6, class: "pshadow pshadow-contact", filter: "url(#contactShadow)" }));
+  // V5: contact shadow is painted into the AI-generated disc itself (no SVG shadow ellipses).
   const lift = el("g", { class: "lift" });
   lift.append(el("image", {
-    href: "./assets/piece-wood-v4.svg", // one shared boxwood disc; only the glyph colour differs
-    x: -FACE_CX * PIECE_SIZE,
-    y: -FACE_CY * PIECE_SIZE,
-    width: PIECE_SIZE,
-    height: PIECE_SIZE,
+    href: "./assets/v5/piece-blank.svg?v=v5", // one shared AI-generated boxwood blank; only the glyph colour differs
+    x: PIECE_OX,
+    y: PIECE_OY,
+    width: PIECE_W,
+    height: PIECE_H,
     class: "disc-img",
   }));
   const glyph = GLYPH[piece] || piece;
@@ -339,10 +343,8 @@ function renderBoard() {
   const ring = (ox, oy, inset) => "M" + (F - 40) + "," + (F - 40) + "h" + (iw + 80) + "v" + (ih + 80) + "h" + -(iw + 80) + "z" +
     "M" + (F + ox + inset) + "," + (F + oy + inset) + "v" + (ih - 2 * inset) + "h" + (iw - 2 * inset) + "v" + -(ih - 2 * inset) + "z";
   const sunk = el("g", { "clip-path": "url(#surfaceClip)", class: "recess" });
-  sunk.append(el("path", { d: ring(0, 0, 1.5), "fill-rule": "evenodd", class: "recess-ambient", filter: "url(#recessAmbient)" }));
-  sunk.append(el("path", { d: ring(5, 6, 0), "fill-rule": "evenodd", class: "recess-key", filter: "url(#recessShadow)" }));
-  root.append(sunk);
-  root.append(el("rect", { x: F, y: F, width: W - 2 * F, height: H - 2 * F, class: "frame-lip" }));
+  // V5: the sunken recess and inner lip are painted into the AI-generated frame art itself.
+  void sunk;
 
   // Inlaid grid: dark line + faint highlight for a carved-in feel.
   const gx0 = X(0);
