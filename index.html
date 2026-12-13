@@ -4,14 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#1a120c" />
-  <meta name="description" content="古譜一殺：七星聚會互動殘局。紅先，走出唯一和棋活路。" />
+  <meta name="description" content="古譜一殺：江湖四大名局互動殘局（七星聚會、蚯蚓降龍）。紅先，走出唯一和棋活路。" />
   <title>古譜一殺｜七星聚會</title>
   <link rel="icon" href="./assets/logo.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./assets/logo.svg" />
   <link rel="preload" href="./assets/v5/board-frame.svg?v=v5.2" as="image" type="image/svg+xml" />
   <link rel="preload" href="./assets/v52/piece-matte.svg?v=v5.2" as="image" type="image/svg+xml" />
   <link rel="preload" href="./assets/v52/btn-tile-walnut.svg?v=v5.2" as="image" type="image/svg+xml" />
-  <link rel="stylesheet" href="./css/app.css?v=v5.2" />
+  <link rel="stylesheet" href="./css/app.css?v=v5.3" />
 </head>
 <body>
   <svg class="defs-v4" width="0" height="0" aria-hidden="true" focusable="false">
@@ -71,7 +71,7 @@
       </section>
 
       <ol id="log" class="log" data-testid="move-log"></ol>
-      <p id="boot-error" class="boot-error" hidden>棋譜沒有載入。請確認 data/qixing_tree.json 與本頁在同一站點。</p>
+      <p id="boot-error" class="boot-error" hidden>棋譜沒有載入。請重新整理頁面再試一次。</p>
     </main>
 
     <aside class="side">
@@ -86,33 +86,33 @@
       </section>
 
       <details class="library" open>
-        <summary>古譜書庫</summary>
-        <div class="cards">
-          <article class="card open">
+        <summary>古譜書庫・點棋局切換</summary>
+        <div class="cards" data-testid="puzzle-cards">
+          <button type="button" class="card open active" data-puzzle="qixing" data-testid="card-qixing" aria-pressed="true">
             <h3>七星聚會</h3>
             <p>江湖四大名局・紅先和</p>
-            <span>免費挑戰中</span>
-          </article>
-          <article class="card locked">
+            <span>挑戰中</span>
+          </button>
+          <button type="button" class="card open" data-puzzle="qiuyin" data-testid="card-qiuyin" aria-pressed="false">
+            <h3>蚯蚓降龍</h3>
+            <p>江湖四大名局・紅先和</p>
+            <span>點我挑戰</span>
+          </button>
+          <button type="button" class="card locked" aria-disabled="true">
             <h3>野馬操田</h3>
             <p>四大名局</p>
             <span>即將開放</span>
-          </article>
-          <article class="card locked">
+          </button>
+          <button type="button" class="card locked" aria-disabled="true">
             <h3>千里獨行</h3>
             <p>四大名局</p>
             <span>即將開放</span>
-          </article>
-          <article class="card locked">
-            <h3>蚯蚓降龍</h3>
-            <p>四大名局</p>
-            <span>即將開放</span>
-          </article>
-          <article class="card locked">
+          </button>
+          <button type="button" class="card locked" aria-disabled="true">
             <h3>街頭騙局系列</h3>
             <p>入門殺著</p>
             <span>即將開放</span>
-          </article>
+          </button>
         </div>
       </details>
     </aside>
@@ -171,7 +171,7 @@
     </div>
   </div>
 
-  <noscript><p class="boot-error">請開啟 JavaScript，才能擺上《七星聚會》。</p></noscript>
-  <script type="module" src="./js/app.js?v=v5.2"></script>
+  <noscript><p class="boot-error">請開啟 JavaScript，才能擺上古譜殘局。</p></noscript>
+  <script type="module" src="./js/app.js?v=v5.3"></script>
 </body>
 </html>

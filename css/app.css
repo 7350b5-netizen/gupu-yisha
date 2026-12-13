@@ -1388,3 +1388,28 @@ body::before {
   vertical-align: -4px;
   background: transparent url("../assets/v52/ico-crown.svg?v=v5.2") center / contain no-repeat;
 }
+
+/* V5.3 古譜書庫 switcher: the open cards are real buttons (tap to switch puzzle). */
+button.card {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+}
+button.card.open:hover { border-color: #c9a25e; }
+button.card.open:active { transform: translateY(1px); }
+button.card:focus-visible { outline: 2px solid #e6c47e; outline-offset: 2px; }
+button.card.active {
+  border-color: #d8b16a;
+  box-shadow: inset 0 0 0 1px rgba(232, 196, 126, 0.45), 0 2px 8px rgba(0, 0, 0, 0.35);
+  background: #2a1a10;
+}
+button.card.active span { background: #e2c07d; color: #2a1608; font-weight: 700; }
+button.card.locked { cursor: default; }
+/* V5.3 fix: the piece-wall rule ".side { pointer-events: none }" (SVG) also matched <aside class="side">,
+   so the 古譜書庫 cards and the <details> toggle could never be tapped. Re-enable the sidebar. */
+aside.side { pointer-events: auto; }
