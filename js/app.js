@@ -614,7 +614,8 @@ async function refreshLeaderboard() {
   const top = document.getElementById("global-top");
   if (top) {
     if (stats.remote && Number.isFinite(stats.globalChallenges)) {
-      const rate = Number.isFinite(stats.clearRate) ? stats.clearRate : null;
+      // The API's clearRate is a fraction (0.1 = 10%); show it as a percentage with at most one decimal.
+      const rate = Number.isFinite(stats.clearRate) ? Math.round(stats.clearRate * 1000) / 10 : null;
       // Same textContent as before, but the two numbers get their own big gold spans (Concept 3).
       const num = (t) => { const b = document.createElement("b"); b.className = "gnum"; b.textContent = t; return b; };
       top.replaceChildren("全球累計 ", num(String(stats.globalChallenges)), " 人次挑戰");
