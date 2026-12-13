@@ -537,7 +537,21 @@ async function refreshLeaderboard() {
   const stats = await fetchStats();
   document.getElementById("local-count").textContent = "本機已挑戰 " + stats.totalChallenges + " 局";
   // Ray wants 「全球」 wording everywhere; the API banner still says 「全服」, so rewrite it here.
-  document.getElementById("remote-banner").textContent = String(stats.banner || "").replace(/全服/g, "全球").replace(/公開積分榜/g, "全球排行榜");
+  // Global counter uses 「人次」 (Ray, 2026-12-13); 「本機已挑戰 X 局」 stays 局.
+  const bannerText = String(stats.banner || "").replace(/全服/g, "全球").replace(/公開積分榜/g, "全球排行榜")
+    .replace(/(全球累計挑戰\s*[\d,]+\s*)局/g, "$1人次");
+  document.getElementById("remote-banner").textContent = bannerText;
+  const top = document.getElementById("global-top");
+  if (top) {
+    if (stats.remote && Number.isFinite(stats.globalChallenges)) {
+      const rate = Number.isFinite(stats.clearRate) ? stats.clearRate : null;
+      top.textContent = "全球累計 " + stats.globalChallenges + " 人次挑戰" + (rate == null ? "" : "・破局率 " + rate + "%");
+      top.dataset.state = "live";
+    } else {
+      top.textContent = "全球累計人次・暫時連不上";
+      top.dataset.state = "offline";
+    }
+  }
   const scope = document.getElementById("global-board-scope");
   if (scope) scope.textContent = stats.remote ? "各地棋客同榜較勁" : "暫時顯示本機戰績";
   const ol = document.getElementById("leaderboard");
