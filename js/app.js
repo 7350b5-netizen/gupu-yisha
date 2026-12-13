@@ -33,10 +33,11 @@ import {
 } from "./sfx.js";
 
 const CELL = 46;
-const LEFT = 28;
-const TOP = 24;
-const BOTTOM = 54;
-const RAD = 19;
+const LEFT = 29;
+const TOP = 29;
+const BOTTOM = 56;
+const RAD = 19.5;
+const FRAME = 9;
 const W = LEFT * 2 + 8 * CELL;
 const H = TOP + 9 * CELL + BOTTOM;
 const MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -246,26 +247,70 @@ function resetPosition() {
   S.busy = false;
 }
 
+let liftedSq = null;
+
+/** One sculpted, turned-wood round piece (programmatic SVG; glyph from GLYPH). */
+function pieceNode(piece, extra) {
+  const red = pieceColor(piece) === "w";
+  const g = el("g", { class: "piece " + (red ? "red" : "black") + (extra ? " " + extra : "") });
+  g.append(el("ellipse", { cx: 0.8, cy: 4.2, rx: RAD + 0.6, ry: RAD - 1.4, class: "pshadow", filter: "url(#softShadow)" }));
+  const lift = el("g", { class: "lift" });
+  lift.append(el("circle", { cy: 3, r: RAD, class: "side", fill: "url(#pieceSide)" }));
+  lift.append(el("circle", { r: RAD, class: "disc", fill: "url(#pieceTop)" }));
+  lift.append(el("circle", { r: RAD - 0.6, class: "edge-hi" }));
+  lift.append(el("circle", { r: RAD - 2.6, class: "groove" }));
+  lift.append(el("circle", { r: RAD - 2.6, class: "groove-hi", transform: "translate(0.5 0.6)" }));
+  lift.append(el("circle", { r: RAD - 4.6, class: "rim" }));
+  lift.append(el("circle", { r: RAD - 0.4, fill: "url(#pieceGloss)", class: "gloss" }));
+  const glyph = GLYPH[piece] || piece;
+  lift.append(el("text", { y: "1.9", "text-anchor": "middle", "dominant-baseline": "central", class: "glyph-hi", text: glyph }));
+  lift.append(el("text", { y: "1.2", "text-anchor": "middle", "dominant-baseline": "central", class: "glyph", text: glyph }));
+  g.append(lift);
+  if (extra && extra.includes("selected")) lift.append(el("circle", { r: RAD + 2.6, class: "selected-ring", filter: "url(#goldGlow)" }));
+  return g;
+}
+
 function renderBoard() {
   const pos = S.pos;
   board.setAttribute("viewBox", "0 0 " + W + " " + H);
   const defs = el("defs");
-  const wood = el("linearGradient", { id: "boardWood", x1: "0", y1: "0", x2: "0", y2: "1" });
-  wood.append(el("stop", { offset: "0%", "stop-color": "#f0d7a4" }));
-  wood.append(el("stop", { offset: "48%", "stop-color": "#e4c07e" }));
-  wood.append(el("stop", { offset: "100%", "stop-color": "#d7a85c" }));
-  const face = el("radialGradient", { id: "woodFace", cx: "35%", cy: "32%", r: "75%" });
-  face.append(el("stop", { offset: "0%", "stop-color": "#f8e7c4" }));
-  face.append(el("stop", { offset: "58%", "stop-color": "#e7c48a" }));
-  face.append(el("stop", { offset: "100%", "stop-color": "#c9965a" }));
-  const shadow = el("filter", { id: "shadow", x: "-40%", y: "-40%", width: "180%", height: "180%" });
-  shadow.append(el("feDropShadow", {
-    dx: "0",
-    dy: "1.4",
-    stdDeviation: "1.15",
-    "flood-color": "#2a1a10",
-    "flood-opacity": "0.5",
-  }));
+  const grad = (tag, attrs, stops) => {
+    const g = el(tag, attrs);
+    for (const [off, color, op] of stops) {
+      g.append(el("stop", { offset: off, "stop-color": color, "stop-opacity": op == null ? 1 : op }));
+    }
+    return g;
+  };
+  // Sculpted walnut frame (semi-opaque so the real wood grain beneath still reads through).
+  defs.append(grad("linearGradient", { id: "walnut", x1: "0", y1: "0", x2: "1", y2: "1" }, [
+    ["0%", "#5e3720", 0.96], ["45%", "#40230f", 0.97], ["100%", "#26140a", 0.98],
+  ]));
+  defs.append(grad("linearGradient", { id: "bevelLight", x1: "0", y1: "0", x2: "0", y2: "1" }, [
+    ["0%", "#f4cf96", 0.55], ["100%", "#f4cf96", 0],
+  ]));
+  defs.append(grad("linearGradient", { id: "woodSheen", x1: "0", y1: "0", x2: "1", y2: "1" }, [
+    ["0%", "#fff4dc", 0.2], ["50%", "#fff4dc", 0], ["100%", "#5a3416", 0.16],
+  ]));
+  // Turned maple/ivory piece: warm radial top face, darker turned side, glossy specular.
+  defs.append(grad("radialGradient", { id: "pieceTop", cx: "38%", cy: "32%", r: "78%" }, [
+    ["0%", "#fcecc8"], ["40%", "#f0d39d"], ["80%", "#d9ae70"], ["100%", "#b78549"],
+  ]));
+  defs.append(grad("linearGradient", { id: "pieceSide", x1: "0", y1: "0", x2: "0", y2: "1" }, [
+    ["0%", "#a8723c"], ["55%", "#82532a"], ["100%", "#5a3518"],
+  ]));
+  defs.append(grad("radialGradient", { id: "pieceGloss", cx: "32%", cy: "24%", r: "52%" }, [
+    ["0%", "#ffffff", 0.75], ["55%", "#ffffff", 0.12], ["100%", "#ffffff", 0],
+  ]));
+  defs.append(grad("radialGradient", { id: "lastGlow", cx: "50%", cy: "50%", r: "50%" }, [
+    ["0%", "#ffd77a", 0.62], ["62%", "#f2b544", 0.3], ["100%", "#f2b544", 0],
+  ]));
+  const soft = el("filter", { id: "softShadow", x: "-50%", y: "-50%", width: "200%", height: "200%" });
+  soft.append(el("feGaussianBlur", { stdDeviation: "1.9" }));
+  const glow = el("filter", { id: "goldGlow", x: "-50%", y: "-50%", width: "200%", height: "200%" });
+  glow.append(el("feGaussianBlur", { in: "SourceGraphic", stdDeviation: "2.2", result: "b" }));
+  const gm = el("feMerge");
+  gm.append(el("feMergeNode", { in: "b" }), el("feMergeNode", { in: "SourceGraphic" }));
+  glow.append(gm);
   const marker = el("marker", {
     id: "arrowHead",
     markerWidth: "8",
@@ -275,27 +320,41 @@ function renderBoard() {
     orient: "auto",
   });
   marker.append(el("path", { d: "M0,0 L8,3 L0,6 Z", fill: "#c4372c" }));
-  defs.append(wood, face, shadow, marker);
+  defs.append(soft, glow, marker);
 
   const root = el("g");
-  root.append(el("rect", { width: W, height: H, rx: "16", fill: "url(#boardWood)" }));
-  root.append(el("rect", {
-    x: X(0),
-    y: Y(9),
-    width: 8 * CELL,
-    height: 9 * CELL,
-    class: "frame",
+  const F = FRAME;
+  // Satin sheen over the inner board + sculpted frame with bevel.
+  root.append(el("rect", { x: F, y: F, width: W - 2 * F, height: H - 2 * F, fill: "url(#woodSheen)" }));
+  root.append(el("path", {
+    d: "M0,14 Q0,0 14,0 H" + (W - 14) + " Q" + W + ",0 " + W + ",14 V" + (H - 14) + " Q" + W + "," + H + " " + (W - 14) + "," + H +
+      " H14 Q0," + H + " 0," + (H - 14) + " Z M" + F + "," + F + " V" + (H - F) + " H" + (W - F) + " V" + F + " Z",
+    fill: "url(#walnut)",
+    "fill-rule": "evenodd",
+    class: "frame-wood",
   }));
+  root.append(el("rect", { x: 1, y: 1, width: W - 2, height: H - 2, rx: 13, class: "frame-hi" }));
+  root.append(el("rect", { x: F - 0.6, y: F - 0.6, width: W - 2 * F + 1.2, height: H - 2 * F + 1.2, class: "frame-lip" }));
+  root.append(el("rect", { x: F + 0.8, y: F + 0.8, width: W - 2 * F - 1.6, height: H - 2 * F - 1.6, class: "frame-inner-shadow" }));
+  root.append(el("rect", { x: 2, y: 2, width: W - 4, height: 6, rx: 3, fill: "url(#bevelLight)" }));
+  root.append(el("rect", { x: F - 3, y: F - 3, width: W - 2 * F + 6, height: H - 2 * F + 6, rx: 2, class: "frame-inlay" }));
+
+  // Inlaid grid: dark line + faint highlight for a carved-in feel.
+  const gx0 = X(0);
+  const gy0 = Y(9);
+  root.append(el("rect", { x: gx0 - 4, y: gy0 - 4, width: 8 * CELL + 8, height: 9 * CELL + 8, class: "frame" }));
+  const lines = [];
   for (let x = 0; x < 9; x++) {
-    root.append(el("line", { x1: X(x), y1: Y(0), x2: X(x), y2: Y(9), class: "grid" }));
+    if (x === 0 || x === 8) lines.push([X(x), Y(0), X(x), Y(9)]);
+    else {
+      lines.push([X(x), Y(0), X(x), Y(4)]);
+      lines.push([X(x), Y(5), X(x), Y(9)]);
+    }
   }
-  for (let y = 0; y < 10; y++) {
-    root.append(el("line", { x1: X(0), y1: Y(y), x2: X(8), y2: Y(y), class: "grid" }));
-  }
-  root.append(el("line", { x1: X(3), y1: Y(0), x2: X(5), y2: Y(2), class: "grid" }));
-  root.append(el("line", { x1: X(5), y1: Y(0), x2: X(3), y2: Y(2), class: "grid" }));
-  root.append(el("line", { x1: X(3), y1: Y(9), x2: X(5), y2: Y(7), class: "grid" }));
-  root.append(el("line", { x1: X(5), y1: Y(9), x2: X(3), y2: Y(7), class: "grid" }));
+  for (let y = 0; y < 10; y++) lines.push([X(0), Y(y), X(8), Y(y)]);
+  lines.push([X(3), Y(0), X(5), Y(2)], [X(5), Y(0), X(3), Y(2)], [X(3), Y(9), X(5), Y(7)], [X(5), Y(9), X(3), Y(7)]);
+  for (const [x1, y1, x2, y2] of lines) root.append(el("line", { x1: x1 + 0.7, y1: y1 + 0.7, x2: x2 + 0.7, y2: y2 + 0.7, class: "grid-hi" }));
+  for (const [x1, y1, x2, y2] of lines) root.append(el("line", { x1, y1, x2, y2, class: "grid" }));
 
   const stars = [
     [1, 2], [7, 2], [1, 7], [7, 7],
@@ -305,38 +364,20 @@ function renderBoard() {
   for (const [sx, sy] of stars) {
     for (const [dx, dy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
       if (sx + dx < 0 || sx + dx > 8 || sy + dy < 0 || sy + dy > 9) continue;
-      const cx = X(sx);
-      const cy = Y(sy);
-      root.append(el("line", {
-        x1: cx + dx * 4.5,
-        y1: cy - dy * 4.5,
-        x2: cx + dx * 9,
-        y2: cy - dy * 9,
-        class: "star",
-      }));
+      const cx = X(sx) + dx * 4;
+      const cy = Y(sy) - dy * 4;
+      root.append(el("path", { d: "M" + (cx + dx * 5) + "," + cy + " H" + cx + " V" + (cy - dy * 5), class: "star" }));
     }
   }
 
   const midY = (Y(5) + Y(4)) / 2;
-  root.append(el("text", {
-    x: X(1.55),
-    y: midY,
-    class: "river",
-    "text-anchor": "middle",
-    "dominant-baseline": "central",
-    text: "楚河",
-  }));
-  root.append(el("text", {
-    x: X(6.45),
-    y: midY,
-    class: "river",
-    "text-anchor": "middle",
-    "dominant-baseline": "central",
-    text: "漢界",
-  }));
+  for (const [tx, word] of [[X(1.75), "楚河"], [X(6.25), "漢界"]]) {
+    root.append(el("text", { x: tx, y: midY + 0.9, class: "river-hi", "text-anchor": "middle", "dominant-baseline": "central", text: word }));
+    root.append(el("text", { x: tx, y: midY, class: "river", "text-anchor": "middle", "dominant-baseline": "central", text: word }));
+  }
   root.append(el("text", {
     x: W / 2,
-    y: H - 18,
+    y: H - F - 14,
     class: "legend",
     "text-anchor": "middle",
     "dominant-baseline": "central",
@@ -346,45 +387,42 @@ function renderBoard() {
   if (S.last) {
     for (const sq of [S.last.from, S.last.to]) {
       const p = parseSq(sq);
-      root.append(el("circle", { cx: X(p.x), cy: Y(p.y), r: CELL * 0.46, class: "last" }));
+      root.append(el("circle", { cx: X(p.x), cy: Y(p.y), r: CELL * 0.5, class: "last", fill: "url(#lastGlow)" }));
     }
+    const pf = parseSq(S.last.from);
+    root.append(el("circle", { cx: X(pf.x), cy: Y(pf.y), r: 7, class: "last-from" }));
   }
 
   const checkedSide = pos.isCheck() ? pos.side : null;
+  let selectedNode = null;
   for (let y = 0; y < 10; y++) {
     for (let x = 0; x < 9; x++) {
       const piece = pos.pieceAt(x, y);
       if (!piece) continue;
       const sq = sqName(x, y);
-      const g = el("g", {
-        class: "piece " + (pieceColor(piece) === "w" ? "red" : "black"),
-        "data-piece-sq": sq,
-      });
+      const sel = sq === S.selected;
+      const g = pieceNode(piece, sel ? (liftedSq === sq ? "selected settled" : "selected") : "");
+      g.setAttribute("data-piece-sq", sq);
       g.style.transform = "translate(" + X(x) + "px, " + Y(y) + "px)";
-      g.append(el("circle", { r: RAD, class: "disc", fill: "url(#woodFace)", filter: "url(#shadow)" }));
-      g.append(el("circle", { r: RAD - 2.4, class: "rim" }));
-      g.append(el("text", {
-        y: "1",
-        "text-anchor": "middle",
-        "dominant-baseline": "central",
-        class: "glyph",
-        text: GLYPH[piece] || piece,
-      }));
-      if (sq === S.selected) g.append(el("circle", { r: RAD + 3, class: "selected-ring" }));
       const kingHere = (piece === "K" && checkedSide === "w") || (piece === "k" && checkedSide === "b");
-      if (kingHere) g.append(el("circle", { r: RAD + 5, class: "check-ring" }));
-      root.append(g);
+      if (kingHere) g.querySelector(".lift").append(el("circle", { r: RAD + 4.5, class: "check-ring" }));
+      if (sel) selectedNode = g;
+      else root.append(g);
     }
   }
+  liftedSq = S.selected || null;
 
   for (const m of S.legal) {
     const p = parseSq(m.to);
     if (m.captured) {
-      root.append(el("circle", { cx: X(p.x), cy: Y(p.y), r: RAD + 3, class: "capture-ring" }));
+      root.append(el("circle", { cx: X(p.x), cy: Y(p.y), r: RAD + 3.2, class: "capture-ring" }));
     } else {
-      root.append(el("circle", { cx: X(p.x), cy: Y(p.y), r: 5.5, class: "dot" }));
+      root.append(el("circle", { cx: X(p.x), cy: Y(p.y), r: 9, class: "dot-halo" }));
+      root.append(el("circle", { cx: X(p.x), cy: Y(p.y), r: 5.2, class: "dot" }));
     }
   }
+  // The lifted piece floats above neighbours and legal marks.
+  if (selectedNode) root.append(selectedNode);
 
   if (S.hint) {
     const a = parseSq(S.hint.from);
@@ -475,7 +513,8 @@ function syncChrome() {
   purity.textContent = assisted ? "已用輔助" : "純血挑戰中";
   purity.classList.toggle("assisted", assisted);
   const sfx = document.getElementById("sfx");
-  sfx.textContent = S.muted ? "靜音" : "音效";
+  const sfxLabel = sfx.querySelector(".btn-label");
+  (sfxLabel || sfx).textContent = S.muted ? "靜音" : "音效";
   sfx.setAttribute("aria-pressed", S.muted ? "true" : "false");
   document.getElementById("goal").textContent = S.puzzle ? S.puzzle.goal : "";
   document.getElementById("title").textContent = S.puzzle ? S.puzzle.title : "七星聚會";
@@ -924,17 +963,8 @@ function showGhost(sq, clientX, clientY) {
   clearGhost();
   const piece = S.pos.pieceAtSq(sq);
   if (!piece) return;
-  ghost = el("g", { class: "piece " + (pieceColor(piece) === "w" ? "red" : "black") });
+  ghost = pieceNode(piece, "ghost");
   ghost.style.pointerEvents = "none";
-  ghost.append(el("circle", { r: RAD, class: "disc", fill: "url(#woodFace)", filter: "url(#shadow)" }));
-  ghost.append(el("circle", { r: RAD - 2.4, class: "rim" }));
-  ghost.append(el("text", {
-    y: "1",
-    "text-anchor": "middle",
-    "dominant-baseline": "central",
-    class: "glyph",
-    text: GLYPH[piece] || piece,
-  }));
   board.appendChild(ghost);
   const origin = board.querySelector('[data-piece-sq="' + sq + '"]');
   if (origin) origin.style.opacity = "0.35";
