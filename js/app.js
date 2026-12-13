@@ -77,6 +77,7 @@ const S = {
   seen: new Map(),
   codex: new Set(),
   freshCodex: [],
+  resultDismissed: false,
 };
 
 const board = document.getElementById("board");
@@ -233,6 +234,7 @@ function resetPosition() {
   S.taunt = "";
   S.runId = null;
   S.freshCodex = [];
+  S.resultDismissed = false;
   S.comment = S.puzzle.goal;
   S.startedAt = Date.now();
   S.clockOn = true;
@@ -486,7 +488,7 @@ function syncChrome() {
   }
 
   const result = document.getElementById("result");
-  result.hidden = S.status === "playing";
+  result.hidden = S.status === "playing" || S.resultDismissed;
   if (S.status !== "playing") fillResult();
   const ms = S.clockOn ? Date.now() - S.startedAt : S.frozenMs;
   document.getElementById("timer").textContent = formatMs(ms);
@@ -598,6 +600,7 @@ function fillResult() {
 async function finish(end, info, extra = {}) {
   S.treeEnd = info && info.end ? info.end : S.treeEnd;
   S.status = end;
+  S.resultDismissed = false;
   S.reason = extra.reason || (info ? "tree" : "rules");
   if (info) {
     S.decisiveCn = info.cn;
@@ -1085,6 +1088,25 @@ function wire() {
   document.getElementById("copy-taunt").addEventListener("click", onCopy);
   document.getElementById("rematch").addEventListener("click", onReset);
   document.getElementById("result-codex").addEventListener("click", openCodex);
+  const dismissResult = () => {
+    S.resultDismissed = true;
+    document.getElementById("result").hidden = true;
+  };
+  document.getElementById("result-close").addEventListener("click", dismissResult);
+  document.getElementById("result-review").addEventListener("click", dismissResult);
+  document.getElementById("result").addEventListener("click", (event) => {
+    if (event.target.id === "result") dismissResult();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    if (!document.getElementById("codex-modal").hidden) {
+      document.getElementById("codex-modal").hidden = true;
+    } else if (!document.getElementById("result").hidden) {
+      dismissResult();
+    } else if (!document.getElementById("nick-modal").hidden) {
+      confirmNick("");
+    }
+  });
   document.addEventListener("pointerdown", () => unlockAudio());
 }
 
