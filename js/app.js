@@ -33,11 +33,17 @@ import {
 } from "./sfx.js";
 
 const CELL = 46;
-const LEFT = 29;
-const TOP = 29;
-const BOTTOM = 56;
-const RAD = 19.5;
-const FRAME = 9;
+const LEFT = 46;
+const TOP = 46;
+const BOTTOM = 66;
+const RAD = 22;
+const FRAME = 22;
+// V3 photographic cutout pieces: the disc photo is slightly top-down, so its carved face centre
+// sits above the image centre (measured from the lacquered groove: 48.9% / 40.7%).
+const PIECE_SIZE = 44;
+const FACE_CX = 0.489;
+const FACE_CY = 0.407;
+const BODY_DY = 4; // centre of the whole disc silhouette (face + turned side) below the face centre
 const W = LEFT * 2 + 8 * CELL;
 const H = TOP + 9 * CELL + BOTTOM;
 const MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -249,24 +255,25 @@ function resetPosition() {
 
 let liftedSq = null;
 
-/** One sculpted, turned-wood round piece (programmatic SVG; glyph from GLYPH). */
+/** One photographic turned-wood disc (blank cutout image) with crisp programmatic engraved glyph. */
 function pieceNode(piece, extra) {
   const red = pieceColor(piece) === "w";
   const g = el("g", { class: "piece " + (red ? "red" : "black") + (extra ? " " + extra : "") });
-  g.append(el("ellipse", { cx: 0.8, cy: 4.2, rx: RAD + 0.6, ry: RAD - 1.4, class: "pshadow", filter: "url(#softShadow)" }));
+  g.append(el("ellipse", { cx: 1.2, cy: BODY_DY + 5, rx: RAD - 0.5, ry: RAD - 3, class: "pshadow", filter: "url(#softShadow)" }));
   const lift = el("g", { class: "lift" });
-  lift.append(el("circle", { cy: 3, r: RAD, class: "side", fill: "url(#pieceSide)" }));
-  lift.append(el("circle", { r: RAD, class: "disc", fill: "url(#pieceTop)" }));
-  lift.append(el("circle", { r: RAD - 0.6, class: "edge-hi" }));
-  lift.append(el("circle", { r: RAD - 2.6, class: "groove" }));
-  lift.append(el("circle", { r: RAD - 2.6, class: "groove-hi", transform: "translate(0.5 0.6)" }));
-  lift.append(el("circle", { r: RAD - 4.6, class: "rim" }));
-  lift.append(el("circle", { r: RAD - 0.4, fill: "url(#pieceGloss)", class: "gloss" }));
+  lift.append(el("image", {
+    href: red ? "./assets/piece-red.svg" : "./assets/piece-black.svg",
+    x: -FACE_CX * PIECE_SIZE,
+    y: -FACE_CY * PIECE_SIZE,
+    width: PIECE_SIZE,
+    height: PIECE_SIZE,
+    class: "disc-img",
+  }));
   const glyph = GLYPH[piece] || piece;
   lift.append(el("text", { y: "1.9", "text-anchor": "middle", "dominant-baseline": "central", class: "glyph-hi", text: glyph }));
-  lift.append(el("text", { y: "1.2", "text-anchor": "middle", "dominant-baseline": "central", class: "glyph", text: glyph }));
+  lift.append(el("text", { y: "1.1", "text-anchor": "middle", "dominant-baseline": "central", class: "glyph", text: glyph }));
   g.append(lift);
-  if (extra && extra.includes("selected")) lift.append(el("circle", { r: RAD + 2.6, class: "selected-ring", filter: "url(#goldGlow)" }));
+  if (extra && extra.includes("selected")) lift.append(el("ellipse", { cy: BODY_DY, rx: RAD + 2.4, ry: RAD + 2.2, class: "selected-ring", filter: "url(#goldGlow)" }));
   return g;
 }
 
@@ -281,26 +288,6 @@ function renderBoard() {
     }
     return g;
   };
-  // Sculpted walnut frame (semi-opaque so the real wood grain beneath still reads through).
-  defs.append(grad("linearGradient", { id: "walnut", x1: "0", y1: "0", x2: "1", y2: "1" }, [
-    ["0%", "#5e3720", 0.96], ["45%", "#40230f", 0.97], ["100%", "#26140a", 0.98],
-  ]));
-  defs.append(grad("linearGradient", { id: "bevelLight", x1: "0", y1: "0", x2: "0", y2: "1" }, [
-    ["0%", "#f4cf96", 0.55], ["100%", "#f4cf96", 0],
-  ]));
-  defs.append(grad("linearGradient", { id: "woodSheen", x1: "0", y1: "0", x2: "1", y2: "1" }, [
-    ["0%", "#fff4dc", 0.2], ["50%", "#fff4dc", 0], ["100%", "#5a3416", 0.16],
-  ]));
-  // Turned maple/ivory piece: warm radial top face, darker turned side, glossy specular.
-  defs.append(grad("radialGradient", { id: "pieceTop", cx: "38%", cy: "32%", r: "78%" }, [
-    ["0%", "#fcecc8"], ["40%", "#f0d39d"], ["80%", "#d9ae70"], ["100%", "#b78549"],
-  ]));
-  defs.append(grad("linearGradient", { id: "pieceSide", x1: "0", y1: "0", x2: "0", y2: "1" }, [
-    ["0%", "#a8723c"], ["55%", "#82532a"], ["100%", "#5a3518"],
-  ]));
-  defs.append(grad("radialGradient", { id: "pieceGloss", cx: "32%", cy: "24%", r: "52%" }, [
-    ["0%", "#ffffff", 0.75], ["55%", "#ffffff", 0.12], ["100%", "#ffffff", 0],
-  ]));
   defs.append(grad("radialGradient", { id: "lastGlow", cx: "50%", cy: "50%", r: "50%" }, [
     ["0%", "#ffd77a", 0.62], ["62%", "#f2b544", 0.3], ["100%", "#f2b544", 0],
   ]));
@@ -324,20 +311,9 @@ function renderBoard() {
 
   const root = el("g");
   const F = FRAME;
-  // Satin sheen over the inner board + sculpted frame with bevel.
-  root.append(el("rect", { x: F, y: F, width: W - 2 * F, height: H - 2 * F, fill: "url(#woodSheen)" }));
-  root.append(el("path", {
-    d: "M0,14 Q0,0 14,0 H" + (W - 14) + " Q" + W + ",0 " + W + ",14 V" + (H - 14) + " Q" + W + "," + H + " " + (W - 14) + "," + H +
-      " H14 Q0," + H + " 0," + (H - 14) + " Z M" + F + "," + F + " V" + (H - F) + " H" + (W - F) + " V" + F + " Z",
-    fill: "url(#walnut)",
-    "fill-rule": "evenodd",
-    class: "frame-wood",
-  }));
-  root.append(el("rect", { x: 1, y: 1, width: W - 2, height: H - 2, rx: 13, class: "frame-hi" }));
-  root.append(el("rect", { x: F - 0.6, y: F - 0.6, width: W - 2 * F + 1.2, height: H - 2 * F + 1.2, class: "frame-lip" }));
-  root.append(el("rect", { x: F + 0.8, y: F + 0.8, width: W - 2 * F - 1.6, height: H - 2 * F - 1.6, class: "frame-inner-shadow" }));
-  root.append(el("rect", { x: 2, y: 2, width: W - 4, height: 6, rx: 3, fill: "url(#bevelLight)" }));
-  root.append(el("rect", { x: F - 3, y: F - 3, width: W - 2 * F + 6, height: H - 2 * F + 6, rx: 2, class: "frame-inlay" }));
+  // V3: the sculpted walnut frame + honey huali surface is a real photo (assets/board-frame.svg,
+  // 9-sliced so its inner lip sits exactly at FRAME). Only a faint inner-lip line is drawn here.
+  root.append(el("rect", { x: F, y: F, width: W - 2 * F, height: H - 2 * F, class: "frame-lip" }));
 
   // Inlaid grid: dark line + faint highlight for a carved-in feel.
   const gx0 = X(0);
@@ -377,7 +353,7 @@ function renderBoard() {
   }
   root.append(el("text", {
     x: W / 2,
-    y: H - F - 14,
+    y: H - F - 9,
     class: "legend",
     "text-anchor": "middle",
     "dominant-baseline": "central",
@@ -405,7 +381,7 @@ function renderBoard() {
       g.setAttribute("data-piece-sq", sq);
       g.style.transform = "translate(" + X(x) + "px, " + Y(y) + "px)";
       const kingHere = (piece === "K" && checkedSide === "w") || (piece === "k" && checkedSide === "b");
-      if (kingHere) g.querySelector(".lift").append(el("circle", { r: RAD + 4.5, class: "check-ring" }));
+      if (kingHere) g.querySelector(".lift").append(el("ellipse", { cy: BODY_DY, rx: RAD + 4.5, ry: RAD + 4.2, class: "check-ring" }));
       if (sel) selectedNode = g;
       else root.append(g);
     }
@@ -415,7 +391,7 @@ function renderBoard() {
   for (const m of S.legal) {
     const p = parseSq(m.to);
     if (m.captured) {
-      root.append(el("circle", { cx: X(p.x), cy: Y(p.y), r: RAD + 3.2, class: "capture-ring" }));
+      root.append(el("ellipse", { cx: X(p.x), cy: Y(p.y) + BODY_DY, rx: RAD + 3, ry: RAD + 2.8, class: "capture-ring" }));
     } else {
       root.append(el("circle", { cx: X(p.x), cy: Y(p.y), r: 9, class: "dot-halo" }));
       root.append(el("circle", { cx: X(p.x), cy: Y(p.y), r: 5.2, class: "dot" }));

@@ -744,3 +744,82 @@ h1#title {
   .piece.selected .lift, .piece.selected .pshadow { animation: none; }
   .controls button:active { transform: none; }
 }
+
+
+/* ==========================================================================
+   V3 · 實景木雕版: photographic, text-free cutout assets (SVG-wrapped WebP)
+   board-frame.svg (walnut frame + honey huali), piece-red/black.svg (blank turned
+   discs), btn-wood.svg (rosewood tile with brass inlay), bg-table.svg (espresso table).
+   Every glyph, grid line and river label stays programmatic.
+   ========================================================================== */
+body { background: #120b07; }
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(70% 45% at 50% 42%, rgba(255, 190, 110, 0.10) 0%, rgba(0, 0, 0, 0) 70%),
+    url("../assets/bg-table.svg") center top / cover no-repeat,
+    #120b07;
+}
+.board-wrap { margin: 0 -10px; }
+#board {
+  background: #b98a4a url("../assets/board-frame.svg") center / 100% 100% no-repeat;
+  border-radius: 6px;
+  box-shadow:
+    0 3px 0 rgba(10, 5, 2, 0.9),
+    0 16px 30px rgba(0, 0, 0, 0.6),
+    0 34px 70px rgba(0, 0, 0, 0.4);
+}
+.frame-lip { fill: none; stroke: rgba(28, 14, 6, 0.55); stroke-width: 1; }
+.frame { stroke: #3a200e; stroke-width: 1.7; fill: none; }
+.grid { stroke: #45260f; stroke-width: 1.25; stroke-linecap: square; }
+.grid-hi { stroke: rgba(255, 236, 196, 0.32); stroke-width: 0.7; }
+.star { stroke: #4a2a12; stroke-width: 1.2; }
+.river { fill: #5e3214; fill-opacity: 0.82; }
+.river-hi { fill: rgba(255, 236, 200, 0.5); }
+.legend { fill: #5c3a1d; font-size: 10px; }
+
+.disc-img { pointer-events: none; }
+.pshadow { fill: #160a03; opacity: 0.6; }
+.glyph, .glyph-hi { font-size: 25px; font-weight: 900; }
+.glyph-hi { fill: rgba(255, 249, 232, 0.8); }
+.red .glyph { fill: #8f1111; }
+.black .glyph { fill: #14110f; }
+.selected-ring { fill: none; stroke: #ffcf6a; stroke-width: 2.4; }
+.piece.selected .lift { transform: translateY(-4px) scale(1.04); animation: piece-lift-v3 0.2s ease-out; }
+.piece.selected .pshadow { transform: translate(2px, 5px) scale(1.16); opacity: 0.38; animation: piece-lift-shadow-v3 0.2s ease-out; }
+.piece.selected.settled .lift, .piece.selected.settled .pshadow { animation: none; }
+@keyframes piece-lift-v3 { from { transform: none; } to { transform: translateY(-4px) scale(1.04); } }
+@keyframes piece-lift-shadow-v3 { from { transform: none; opacity: 0.6; } to { transform: translate(2px, 5px) scale(1.16); opacity: 0.38; } }
+.capture-ring { stroke: #b81f14; stroke-width: 2.6; }
+.dot { fill: #fff3d2; stroke: #5a3214; }
+
+/* Real rosewood button tiles (9-slice so the rounded corners and brass inlay never stretch). */
+.controls button {
+  border-style: solid;
+  border-width: 0;
+  border-color: transparent;
+  border-image: url("../assets/btn-wood.svg") 40 fill / 18px / 0 stretch;
+  border-radius: 0;
+  padding: 9px 4px 10px;
+  min-height: 66px;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.55));
+  color: #f7e2b6;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.75), 0 0 6px rgba(0, 0, 0, 0.35);
+}
+.controls button:active {
+  transform: translateY(2px);
+  box-shadow: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55)) brightness(0.94);
+}
+@media (min-width: 960px) {
+  .board-wrap { margin: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .piece.selected .lift, .piece.selected .pshadow { animation: none; }
+}
