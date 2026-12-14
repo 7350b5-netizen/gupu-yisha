@@ -1,8 +1,8 @@
 /**
  * 古譜書庫：每盤棋一筆設定。網址 ?puzzle=<slug>（或完整 id）直接開那一盤；不帶參數開《七星聚會》。
- * 排行榜 / 全球累計用 id（qixing-juhui、qiuyin-xianglong）分開計算，互不影響。
+ * 排行榜 / 全球累計用 id（qixing-juhui、qiuyin-xianglong、qianli-duxing…）分開計算，互不影響。
  */
-import { CODEX_ENTRIES, QIUYIN_CODEX_ENTRIES, codexUnlockedBy, qiuyinCodexUnlockedBy } from "./codex.js?v=v5.3";
+import { CODEX_ENTRIES, QIUYIN_CODEX_ENTRIES, QIANLI_CODEX_ENTRIES, codexUnlockedBy, qiuyinCodexUnlockedBy, qianliCodexUnlockedBy } from "./codex.js?v=v5.6";
 
 export const PUZZLES = {
   qixing: {
@@ -30,6 +30,19 @@ export const PUZZLES = {
     review: "",
     codex: QIUYIN_CODEX_ENTRIES,
     unlock: qiuyinCodexUnlockedBy,
+  },
+  qianli: {
+    slug: "qianli",
+    id: "qianli-duxing",
+    title: "千里獨行",
+    tree: "./data/qianli_tree.json",
+    keyMoveCn: "車五平二",
+    // V5.6: 已發布的長片《千里獨行完整版》(2026-12-13 19:30)
+    youtubeUrl: "https://www.youtube.com/watch?v=WWnNdY-P8Fg",
+    // 手寫解說：竹香齋／百局兩條古譜主變（depth 26 逐手全著法）＋三種將軍的陷阱線（取自古譜樹）。
+    review: "./data/qianli_review.json",
+    codex: QIANLI_CODEX_ENTRIES,
+    unlock: qianliCodexUnlockedBy,
   },
 };
 
