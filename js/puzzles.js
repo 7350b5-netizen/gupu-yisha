@@ -13,6 +13,8 @@ export const PUZZLES = {
     keyMoveCn: "炮二平四",
     // V5.4: 已發布的長片《七星聚會完整版》(2026-12-03 19:00 首播，頻道 RSS 核對過)
     youtubeUrl: "https://www.youtube.com/watch?v=2ZbylGBSmGo",
+    // V5.5 覆盤：手寫解說＋古譜主變／變化（Pikafish 驗證，work/v55/build_review.mjs 產生）。
+    review: "./data/qixing_review.json",
     codex: CODEX_ENTRIES,
     unlock: codexUnlockedBy,
   },
@@ -24,6 +26,8 @@ export const PUZZLES = {
     keyMoveCn: "兵一進一",
     // 長片原定 12/20 才發布；發布後把網址填進 youtubeUrl，現在先導到頻道首頁。
     youtubeUrl: "",
+    // 還沒有手寫解說：覆盤只用古譜樹自動產生的第二層短評。
+    review: "",
     codex: QIUYIN_CODEX_ENTRIES,
     unlock: qiuyinCodexUnlockedBy,
   },

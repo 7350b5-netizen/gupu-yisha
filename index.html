@@ -28,7 +28,7 @@
   <link rel="preload" href="./assets/v5/board-frame.svg?v=v5.2" as="image" type="image/svg+xml" />
   <link rel="preload" href="./assets/v52/piece-matte.svg?v=v5.2" as="image" type="image/svg+xml" />
   <link rel="preload" href="./assets/v52/btn-tile-walnut.svg?v=v5.2" as="image" type="image/svg+xml" />
-  <link rel="stylesheet" href="./css/app.css?v=v5.4" />
+  <link rel="stylesheet" href="./css/app.css?v=v5.5" />
 </head>
 <body>
   <svg class="defs-v4" width="0" height="0" aria-hidden="true" focusable="false">
@@ -70,6 +70,34 @@
         <button type="button" id="hint" data-testid="hint"><img class="ico" src="./assets/v52/ico-bulb.svg?v=v5.2" width="44" height="44" alt="" aria-hidden="true" draggable="false" /><span class="btn-label">提示</span></button>
         <button type="button" id="sfx" data-testid="sfx-toggle" aria-pressed="false"><img class="ico ico-on" src="./assets/v52/ico-sound.svg?v=v5.2" width="44" height="44" alt="" aria-hidden="true" draggable="false" /><img class="ico ico-off" src="./assets/v52/ico-mute.svg?v=v5.2" width="44" height="44" alt="" aria-hidden="true" draggable="false" /><span class="btn-label">音效</span></button>
       </div>
+
+      <button type="button" id="review-open" class="review-open" data-testid="review-open" hidden>覆盤／看解說</button>
+
+      <section id="review" class="review" data-testid="review" aria-label="覆盤・看解說" hidden>
+        <div class="rv-head">
+          <p class="rv-eyebrow">覆盤・看解說</p>
+          <button type="button" id="rv-exit" class="rv-exit" data-testid="rv-exit">返回對局</button>
+        </div>
+        <div id="rv-lines" class="rv-lines" data-testid="rv-lines" role="group" aria-label="選擇路線"></div>
+        <div class="rv-card" data-testid="rv-card" aria-live="polite">
+          <p class="rv-move"><span id="rv-ply" class="rv-ply" data-testid="rv-ply"></span><strong id="rv-cn" class="rv-cn" data-testid="rv-cn"></strong><span id="rv-tag" class="rv-tag" data-testid="rv-tag" hidden></span></p>
+          <p id="rv-eval" class="rv-eval" data-testid="rv-eval"></p>
+          <p id="rv-comment" class="rv-comment" data-testid="rv-comment"></p>
+          <p id="rv-end" class="rv-end" data-testid="rv-end" hidden></p>
+        </div>
+        <div id="rv-branch" class="rv-branch" data-testid="rv-branch" hidden>
+          <p id="rv-branch-title" class="rv-branch-title"></p>
+          <div id="rv-branch-btns" class="rv-branch-btns"></div>
+        </div>
+        <div class="rv-nav" role="toolbar" aria-label="覆盤操作">
+          <button type="button" id="rv-first" data-testid="rv-first" aria-label="回到開局"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h2.6v16H5zM20 4.5v15L8.6 12z"/></svg><span class="rv-label">開局</span></button>
+          <button type="button" id="rv-prev" data-testid="rv-prev" aria-label="上一步"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17.5 4.5v15L6 12z"/></svg><span class="rv-label">上一步</span></button>
+          <button type="button" id="rv-play" data-testid="rv-play" aria-label="自動播放" aria-pressed="false"><svg class="rv-ico-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15L18.5 12z"/></svg><svg class="rv-ico-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="display:none"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/></svg><span class="rv-label">播放</span></button>
+          <button type="button" id="rv-next" data-testid="rv-next" aria-label="下一步"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 4.5v15L18 12z"/></svg><span class="rv-label">下一步</span></button>
+          <button type="button" id="rv-flip" data-testid="rv-flip" aria-label="翻轉棋盤" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3 2.8 7.2h3.1V15h2.2V7.2h3.1zM17 21l4.2-4.2h-3.1V9h-2.2v7.8h-3.1z"/></svg><span class="rv-label">翻轉</span></button>
+        </div>
+        <p id="rv-progress" class="rv-progress" data-testid="rv-progress"></p>
+      </section>
 
       <p id="goal" class="goal" data-testid="goal">紅先，不將軍幾乎一步被殺。你能走出唯一和棋活路嗎？</p>
 
@@ -195,6 +223,7 @@
         <button type="button" id="copy-taunt" data-testid="copy-taunt">一鍵複製戰績</button>
         <textarea id="share-manual" class="share-manual" data-testid="share-manual" readonly rows="6" aria-label="戰績文字（長按全選後複製）" hidden></textarea>
         <a id="result-yt" class="yt-cta" data-testid="result-yt" href="https://www.youtube.com/channel/UCfENJAS69bzh0CyrsihL-1g" target="_blank" rel="noopener noreferrer">看這盤完整解析（YouTube）</a>
+        <button type="button" id="result-review-open" data-testid="result-review-open" hidden>覆盤／看解說</button>
         <button type="button" id="rematch" data-testid="rematch">不服，再戰一次</button>
         <button type="button" id="result-codex" data-testid="result-codex">查看陷阱圖鑑</button>
         <button type="button" id="result-review" data-testid="result-review">回到棋盤覆盤</button>
@@ -203,6 +232,6 @@
   </div>
 
   <noscript><p class="boot-error">請開啟 JavaScript，才能擺上古譜殘局。</p></noscript>
-  <script type="module" src="./js/app.js?v=v5.4"></script>
+  <script type="module" src="./js/app.js?v=v5.5"></script>
 </body>
 </html>

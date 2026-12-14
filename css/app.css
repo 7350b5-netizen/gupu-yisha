@@ -1531,3 +1531,130 @@ a.yt-cta:focus-visible, .follow-link:focus-visible { outline: 2px solid #e6c47e;
 .follow-link:hover { filter: brightness(1.1); }
 .follow-ico { font-size: 11px; opacity: 0.9; }
 #codex-modal a.yt-cta { margin-top: 4px; }
+
+
+/* ===================== V5.5 覆盤／看解說（只在 ?review=1 出現） ===================== */
+#game[data-review="1"] .controls,
+#game[data-review="1"] .goal,
+#game[data-review="1"] .status,
+#game[data-review="1"] .plaque,
+#game[data-review="1"] .log,
+#game[data-review="1"] .callout,
+#game[data-review="1"] #review-open { display: none !important; }
+.review-open, #result-review-open, .rv-exit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 50px;
+  margin-top: 12px;
+  padding: 0 10px;
+  border-style: solid;
+  border-width: 11px 20px 15px 18px;
+  border-image: url("../assets/v52/plaque-cta-walnut.svg?v=v5.2") 44 70 62 62 fill / 11px 20px 15px 18px / 0 stretch;
+  background: transparent;
+  color: var(--champagne);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: filter 0.15s ease, transform 0.12s ease;
+}
+.review-open[hidden], #result-review-open[hidden] { display: none; }
+.review-open:hover, #result-review-open:hover, .rv-exit:hover { filter: brightness(1.08); transform: translateY(-1.5px); }
+.review-open:active, #result-review-open:active, .rv-exit:active { filter: brightness(0.95); transform: translateY(0); }
+#result-review-open { margin-top: 8px; }
+.review { margin-top: 10px; display: grid; gap: 10px; }
+.review[hidden] { display: none; }
+.rv-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.rv-eyebrow { margin: 0; color: var(--champagne); font-size: 15px; font-weight: 800; letter-spacing: 0.14em; }
+.rv-exit { width: auto; min-height: 42px; margin: 0; padding: 0 6px; font-size: 14px; letter-spacing: 0.04em; }
+.rv-lines { display: flex; gap: 7px; overflow-x: auto; padding: 2px 1px 4px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.rv-lines::-webkit-scrollbar { display: none; }
+.rv-chip {
+  flex: none;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(185, 138, 69, 0.55);
+  background: linear-gradient(#33210f, #22150c);
+  color: var(--champagne);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 224, 170, 0.16), 1px 3px 8px rgba(12, 5, 1, 0.35);
+  cursor: pointer;
+}
+.rv-chip[aria-pressed="true"] { background: linear-gradient(#f0d9a4, #d9b56f); color: #2a1608; border-color: #f3dfae; }
+.rv-card {
+  padding: 12px 14px 13px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(255, 220, 160, 0.05), rgba(0, 0, 0, 0) 40%), linear-gradient(#2e1d12, #22150c);
+  border: 1px solid rgba(185, 138, 69, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 224, 170, 0.22), inset 1px 0 0 rgba(255, 224, 170, 0.1), 3px 6px 18px rgba(12, 5, 1, 0.38), 7px 14px 34px rgba(12, 5, 1, 0.26);
+  min-height: 118px;
+}
+.rv-move { margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 9px; }
+.rv-ply { font-size: 13px; color: var(--ink-dim); letter-spacing: 0.04em; }
+.rv-cn { font-size: 22px; color: var(--champagne); letter-spacing: 0.08em; }
+.rv-tag { padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; }
+.rv-tag[hidden] { display: none; }
+.rv-tag[data-tone="good"] { background: #2f6b3d; color: #eaf6e4; }
+.rv-tag[data-tone="bad"] { background: #8e2a1f; color: #ffe9e2; }
+.rv-tag[data-tone="warn"] { background: #8a6418; color: #fff1d0; }
+.rv-tag[data-tone="plain"] { background: #3a2a1d; color: var(--ink-dim); }
+.rv-eval { margin: 5px 0 0; font-size: 13px; color: var(--gold); }
+.rv-eval:empty { display: none; }
+.rv-comment { margin: 6px 0 0; font-size: 15.5px; line-height: 1.62; color: var(--ink); }
+.rv-end { margin: 8px 0 0; padding-top: 7px; border-top: 1px solid rgba(185, 138, 69, 0.35); font-weight: 800; color: var(--champagne); }
+.rv-branch-title { margin: 0 0 6px; font-size: 13.5px; font-weight: 700; color: var(--champagne); letter-spacing: 0.04em; }
+.rv-branch-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.rv-opt {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(185, 138, 69, 0.5);
+  background: linear-gradient(#2e1d12, #22150c);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 1px 3px 8px rgba(12, 5, 1, 0.35);
+}
+.rv-opt b { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: #fff; font-size: 14px; border: 1.5px solid #fff8ee; }
+.rv-opt[data-tone="good"] b { background: #3f8f52; }
+.rv-opt[data-tone="bad"] b { background: #c4372c; }
+.rv-opt[data-tone="plain"] b { background: #b98a45; }
+.rv-opt small { display: block; margin-top: 1px; font-size: 12px; font-weight: 400; color: var(--ink-dim); }
+.rv-opt[aria-current="true"] { border-color: #ecd29a; box-shadow: inset 0 0 0 1px #ecd29a, 1px 3px 8px rgba(12, 5, 1, 0.35); }
+.rv-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+.rv-nav button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 64px;
+  padding: 7px 4px 13px 2px;
+  border: 0;
+  background: transparent url("../assets/v52/btn-tile-walnut.svg?v=v5.2") center / 100% 100% no-repeat;
+  color: var(--champagne);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.rv-nav svg { width: 22px; height: 22px; fill: var(--champagne); filter: drop-shadow(1px 1.4px 1px rgba(8, 3, 0, 0.75)); }
+.rv-nav button:disabled { opacity: 0.42; cursor: default; }
+.rv-nav button:active:not(:disabled) { filter: brightness(0.92); transform: translateY(1px); }
+.rv-nav button[aria-pressed="true"] { filter: brightness(1.12); }
+.rv-progress { margin: 0; text-align: center; font-size: 12px; color: var(--ink-dim); }
+.rv-num { font-size: 13px; font-weight: 800; fill: #fff; }
