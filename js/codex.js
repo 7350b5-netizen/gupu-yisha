@@ -119,3 +119,31 @@ export function qianliCodexUnlockedBy(run) {
   if (end === "draw" && u[0] === "e2h2") ids.push("hold");
   return ids;
 }
+
+/**
+ * 《野馬操田》圖鑑（V5.6）。條件對照 data/yema_tree.json：起手 28 手只有車一進四、車二進四不輸；
+ * 25 手下一手被卒四進一絕殺；馬三進四 14 步被殺；連將局面第三次重複＝長將作負（前端以本局實際重複判定）。
+ */
+export const YEMA_CODEX_ENTRIES = [
+  { id: "instant", title: "一步秒殺", detail: "起手 28 種走法裡有 25 手不將軍，下一手就被黑方卒四進一絕殺" },
+  { id: "horse", title: "躍馬將軍", detail: "起手「馬三進四」將軍，黑方士五進六，14 步被殺" },
+  { id: "perp", title: "長將作負", detail: "馬六進四、馬四退六一將再將不肯變著，同一局面第三次出現：按現行棋規長將作負" },
+  { id: "rook2", title: "另一條活路", detail: "起手「車二進四」將軍，一路守和《野馬操田》" },
+  { id: "hold", title: "古譜原著", detail: "起手「車一進四」（古譜主變），一路守和《野馬操田》" },
+];
+
+/**
+ * @param {{redUcis:string[], replies?:string[], end:string, perp?:boolean}} run
+ * @returns {string[]}
+ */
+export function yemaCodexUnlockedBy(run) {
+  const u = run.redUcis || [];
+  const end = run.end;
+  const ids = [];
+  if (end === "black_win" && u.length === 1) ids.push("instant");
+  if (end === "black_win" && u[0] === "g5f7") ids.push("horse");
+  if (end === "black_win" && run.perp) ids.push("perp");
+  if (end === "draw" && u[0] === "h5h9") ids.push("rook2");
+  if (end === "draw" && u[0] === "i5i9") ids.push("hold");
+  return ids;
+}
