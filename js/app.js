@@ -116,7 +116,7 @@ const S = {
   rank: null,
 };
 
-// V5.5 覆盤 state (only reachable with ?review=1).
+// V5.5 覆盤 state (open to everyone since 2026-12-14).
 const R = { active: false, lines: [], line: null, idx: 0, flipped: false, timer: 0, branches: new Map(), pos: null, last: null, arrows: [] };
 let FLIP = false;
 
@@ -1494,14 +1494,9 @@ async function selectPuzzle(slug, { initial = false } = {}) {
 }
 
 
-/* ===================== V5.5 覆盤／看解說（?review=1 才看得到） ===================== */
-const REVIEW_FLAG = (() => {
-  try {
-    return new URLSearchParams(location.search).get("review") === "1";
-  } catch {
-    return false;
-  }
-})();
+/* ===================== V5.5 覆盤／看解說（2026-12-14 起對所有人開放；?review=1 仍可用） ===================== */
+// 2026-12-14: gate removed (Ray「開放」) — review is open to everyone; ?review=1 stays harmless.
+const REVIEW_FLAG = true;
 const reviewCache = new Map();
 const TONE_COLOR = { good: "#3f8f52", bad: "#c4372c", warn: "#b5821f", plain: "#b98a45" };
 
