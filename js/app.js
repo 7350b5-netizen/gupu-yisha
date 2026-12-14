@@ -1,4 +1,873 @@
-[... earlier output omitted: 870 lines, 32986 characters dropped from the start ...]
+import { chooseMove } from "./fallback-ai.js";
+import { DEFAULT_SLUG, PUZZLES, puzzleUrl, slugFromSearch, walkthroughOf } from "./puzzles.js?v=v5.5";
+import {
+  DEFAULT_REGION,
+  cleanRegion,
+  fetchStats,
+  formatPlayerLabel,
+  readCodex,
+  readFlag,
+  readProfile,
+  retractResult,
+  submitResult,
+  unlockCodex,
+  writeFlag,
+  writeProfile,
+} from "./api.js?v=v5.4";
+import {
+  GLYPH,
+  Position,
+  isBeyondBlocker,
+  parseSq,
+  pieceColor,
+  sameDirection,
+  sqName,
+} from "./xiangqi.js";
+import {
+  isMuted,
+  playCapture,
+  playCheck,
+  playClick,
+  playLoss,
+  playWin,
+  needsMuteHint,
+  setMuted,
+  unlockAudio,
+  wireAudioUnlock,
+} from "./sfx.js?v=v5.4";
+import { TAG, TONE, autoComment, buildBranches, buildLines, evalLabel, playerLine, plyLabel, shareNotes } from "./review.js?v=v5.5";
+
+// V4 (Concept 3 craft): thinner sculpted frame lip so the grid and pieces grow ~4% and the
+// turned-wood discs can be ~9% chunkier without touching each other.
+const CELL = 48;
+const LEFT = 41;
+const TOP = 41;
+const BOTTOM = 60;
+const RAD = 23;
+const FRAME = 20; // V5: AI-generated rosewood frame (assets/v5/board-frame.svg) has a 20-unit lip
+// V3 photographic cutout pieces: the disc photo is slightly top-down, so its carved face centre
+// sits above the image centre (measured from the lacquered groove: 48.9% / 40.7%).
+// V4 disc (assets/piece-wood-v4.svg, rendered by work/v4gen/gen.py): 256px canvas = 56 units,
+// face radius 105px (23 units) centred at (128, 118), turned side wall 18px (4 units) below.
+// V5 disc (assets/v5/piece-blank.svg, AI-generated boxwood blank cut out with its own baked
+// top-left light + lower-right contact shadow). Master 784×789 px, disc 715 px wide, centred at
+// (381.3, 380.1) px → rendered 47 units across.
+// V5.2 matte disc (assets/v52/piece-matte.svg): Concept-3 style raw-sanded boxwood seen straight from
+// above (true circle, only a thin matte edge at the bottom); master 772×784 px, disc 616 px wide,
+// groove/face centre (360, 362) px. Thickness is conveyed by the soft lower-right shadow, not a tilt.
+const PIECE_PX = 47 / 616;
+const PIECE_W = 772 * PIECE_PX;
+const PIECE_H = 784 * PIECE_PX;
+const PIECE_OX = -360 * PIECE_PX;
+const PIECE_OY = -362 * PIECE_PX;
+const BODY_DY = (370 - 362) * PIECE_PX;
+const FACE_SY = 1; // true top-down circle → no squash
+const W = LEFT * 2 + 8 * CELL;
+const H = TOP + 9 * CELL + BOTTOM;
+const MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ANIM_MS = MOTION ? 0 : 180;
+const PAUSE_MS = MOTION ? 0 : 400;
+const SVGNS = "http://www.w3.org/2000/svg";
+
+const S = {
+  slug: DEFAULT_SLUG,
+  meta: PUZZLES[DEFAULT_SLUG],
+  puzzle: null,
+  nodes: null,
+  pos: null,
+  startKey: "",
+  nickname: "",
+  region: "",
+  muted: false,
+  selected: null,
+  legal: [],
+  last: null,
+  hint: null,
+  log: [],
+  redUcis: [],
+  replies: [],
+  firstCheck: false,
+  assisted: false,
+  usedUndo: false,
+  fallback: false,
+  status: "playing",
+  reason: "",
+  treeEnd: null,
+  busy: false,
+  clockOn: false,
+  startedAt: 0,
+  frozenMs: 0,
+  history: [],
+  comment: "",
+  scoreText: "",
+  callout: "",
+  decisiveCn: "",
+  explain: "",
+  taunt: "",
+  runId: null,
+  seen: new Map(),
+  codex: new Set(),
+  freshCodex: [],
+  resultDismissed: false,
+  // V5.4 telemetry: sticky for the whole game (an undo does not erase that the tree was left once).
+  offTree: false,
+  offTreeFen: "",
+  offTreeMove: "",
+  rank: null,
+};
+
+// V5.5 覆盤 state (only reachable with ?review=1).
+const R = { active: false, lines: [], line: null, idx: 0, flipped: false, timer: 0, branches: new Map(), pos: null, last: null, arrows: [] };
+let FLIP = false;
+
+const board = document.getElementById("board");
+let ptr = null;
+let ghost = null;
+let toastTimer = 0;
+
+function X(x) {
+  return LEFT + (FLIP ? 8 - x : x) * CELL;
+}
+function Y(y) {
+  return TOP + (FLIP ? y : 9 - y) * CELL;
+}
+
+function el(name, attrs = {}) {
+  const node = document.createElementNS(SVGNS, name);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null) continue;
+    if (k === "text") node.textContent = String(v);
+    else node.setAttribute(k, String(v));
+  }
+  return node;
+}
+
+function formatMs(ms) {
+  const s = Math.max(0, Math.floor((ms || 0) / 1000));
+  const m = Math.floor(s / 60);
+  return String(m).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+}
+
+function scoreLabel(score) {
+  if (!score) return "";
+  if (score.startsWith("cp")) {
+    const n = Number(score.slice(2).trim());
+    if (n === 0) return "引擎：均勢";
+    return "引擎：紅方 " + (n > 0 ? "+" : "") + n;
+  }
+  const mate = /^mate\s+(-?\d+)/.exec(score);
+  if (!mate) return "";
+  const n = Number(mate[1]);
+  if (n < 0) return "黑方 " + -n + " 步殺";
+  if (n > 0) return "紅方 " + n + " 步殺";
+  return "";
+}
+
+function synthesize(info) {
+  const mate = /^mate\s+(-?\d+)/.exec(info.score || "");
+  if (info.end === "black_win") return info.cn + "，黑方" + info.replyCn + "，這一步就輸了。";
+  if (info.end === "draw") return info.cn + "，局面重複，和棋收場。";
+  if (info.end === "red_win") return info.cn + "，紅方勝。";
+  if (mate && Number(mate[1]) < 0) {
+    return info.cn + "，黑方應" + info.replyCn + "。之後紅方最多再撐 " + -Number(mate[1]) + " 回合。";
+  }
+  if (info.replyCn) return info.cn + "，黑方應" + info.replyCn + "。";
+  return info.cn + "。";
+}
+
+function toast(text) {
+  const node = document.getElementById("toast");
+  node.textContent = text;
+  node.hidden = false;
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => {
+    node.hidden = true;
+  }, 4200);
+}
+
+function snapshot() {
+  return {
+    fen: S.pos.fen(),
+    redUcis: S.redUcis.slice(),
+    replies: S.replies.slice(),
+    log: S.log.map((x) => ({ ...x })),
+    assisted: S.assisted,
+    fallback: S.fallback,
+    comment: S.comment,
+    scoreText: S.scoreText,
+    callout: S.callout,
+    startedAt: S.startedAt,
+    clockOn: S.clockOn,
+    frozenMs: S.frozenMs,
+    last: S.last ? { ...S.last } : null,
+    firstCheck: S.firstCheck,
+    seen: new Map(S.seen),
+    treeEnd: S.treeEnd,
+    decisiveCn: S.decisiveCn,
+    explain: S.explain,
+  };
+}
+
+function restore(snap) {
+  S.pos = new Position(snap.fen);
+  S.redUcis = snap.redUcis.slice();
+  S.replies = snap.replies.slice();
+  S.log = snap.log.map((x) => ({ ...x }));
+  S.assisted = snap.assisted;
+  S.fallback = snap.fallback;
+  S.comment = snap.comment;
+  S.scoreText = snap.scoreText;
+  S.callout = snap.callout;
+  S.startedAt = snap.startedAt;
+  S.clockOn = snap.clockOn;
+  S.frozenMs = snap.frozenMs;
+  S.last = snap.last ? { ...snap.last } : null;
+  S.firstCheck = snap.firstCheck;
+  S.seen = new Map(snap.seen);
+  S.treeEnd = snap.treeEnd;
+  S.decisiveCn = snap.decisiveCn;
+  S.explain = snap.explain;
+  S.hint = null;
+  S.selected = null;
+  S.legal = [];
+  S.status = "playing";
+  S.reason = "";
+}
+
+function bump() {
+  const key = S.pos.key();
+  const n = (S.seen.get(key) || 0) + 1;
+  S.seen.set(key, n);
+  return n;
+}
+
+function moveGivesCheck(uci) {
+  S.pos.make(uci);
+  const yes = S.pos.isCheck();
+  S.pos.unmake();
+  return yes;
+}
+
+function resetPosition() {
+  S.pos = new Position(S.puzzle.startFen);
+  S.startKey = S.pos.key();
+  S.seen = new Map([[S.pos.key(), 1]]);
+  S.redUcis = [];
+  S.replies = [];
+  S.log = [];
+  S.firstCheck = false;
+  S.assisted = false;
+  S.usedUndo = false;
+  S.fallback = false;
+  S.status = "playing";
+  S.reason = "";
+  S.treeEnd = null;
+  S.history = [];
+  S.last = null;
+  S.hint = null;
+  S.selected = null;
+  S.legal = [];
+  S.callout = "";
+  S.scoreText = "";
+  S.decisiveCn = "";
+  S.explain = "";
+  S.taunt = "";
+  S.runId = null;
+  S.freshCodex = [];
+  S.resultDismissed = false;
+  S.offTree = false;
+  S.offTreeFen = "";
+  S.offTreeMove = "";
+  S.rank = null;
+  S.comment = S.puzzle.goal;
+  S.startedAt = Date.now();
+  S.clockOn = true;
+  S.frozenMs = 0;
+  S.busy = false;
+}
+
+let liftedSq = null;
+
+/** One photographic turned-wood disc (blank cutout image) with crisp programmatic engraved glyph. */
+function pieceNode(piece, extra) {
+  const red = pieceColor(piece) === "w";
+  const g = el("g", { class: "piece " + (red ? "red" : "black") + (extra ? " " + extra : "") });
+  // Top-left key light: wide feathered cast shadow + tight contact shadow, both falling bottom-right.
+  // Top-left studio key light: velvety wide cast shadow + soft contact shadow, both falling bottom-right.
+  // V5.1: the AI disc carries its own contact shadow; one extra wide, heavily feathered cast shadow
+  // (top-left key light → falls lower-right) grounds the thick piece softly on the maple surface.
+  g.append(el("ellipse", { cx: 6, cy: BODY_DY + 8.5, rx: RAD, ry: RAD - 2, class: "pshadow pshadow-cast51", filter: "url(#castShadow)" }));
+  g.append(el("ellipse", { cx: 2, cy: BODY_DY + 3, rx: RAD - 1.5, ry: RAD - 2, class: "pshadow pshadow-contact52", filter: "url(#contactShadow)" }));
+  const lift = el("g", { class: "lift" });
+  lift.append(el("image", {
+    href: "./assets/v52/piece-matte.svg?v=v5.2", // one shared AI-generated matte boxwood blank; only the glyph colour differs
+    x: PIECE_OX,
+    y: PIECE_OY,
+    width: PIECE_W,
+    height: PIECE_H,
+    class: "disc-img",
+  }));
+  const glyph = GLYPH[piece] || piece;
+  const face = el("g", { class: "face", transform: FACE_SY === 1 ? null : "scale(1," + FACE_SY + ")" });
+  face.append(el("text", { x: "-0.55", y: "0.25", "text-anchor": "middle", "dominant-baseline": "central", class: "glyph-sh", text: glyph }));
+  face.append(el("text", { x: "0.5", y: "1.55", "text-anchor": "middle", "dominant-baseline": "central", class: "glyph-hi", text: glyph }));
+  face.append(el("text", { y: "0.9", "text-anchor": "middle", "dominant-baseline": "central", class: "glyph", text: glyph }));
+  lift.append(face);
+  g.append(lift);
+  if (extra && extra.includes("selected")) lift.append(el("ellipse", { cy: BODY_DY, rx: RAD + 2.4, ry: RAD + 2.2, class: "selected-ring", filter: "url(#goldGlow)" }));
+  return g;
+}
+
+function renderBoard() {
+  const pos = R.active && R.pos ? R.pos : S.pos;
+  board.setAttribute("viewBox", "0 0 " + W + " " + H);
+  const defs = el("defs");
+  const grad = (tag, attrs, stops) => {
+    const g = el(tag, attrs);
+    for (const [off, color, op] of stops) {
+      g.append(el("stop", { offset: off, "stop-color": color, "stop-opacity": op == null ? 1 : op }));
+    }
+    return g;
+  };
+  defs.append(grad("radialGradient", { id: "lastGlow", cx: "50%", cy: "50%", r: "50%" }, [
+    ["0%", "#ffd77a", 0.62], ["62%", "#f2b544", 0.3], ["100%", "#f2b544", 0],
+  ]));
+  const soft = el("filter", { id: "softShadow", x: "-50%", y: "-50%", width: "200%", height: "200%" });
+  soft.append(el("feGaussianBlur", { stdDeviation: "1.9" }));
+  const cast = el("filter", { id: "castShadow", x: "-120%", y: "-120%", width: "340%", height: "340%" });
+  cast.append(el("feGaussianBlur", { stdDeviation: "4.2" }));
+  const contact = el("filter", { id: "contactShadow", x: "-120%", y: "-120%", width: "340%", height: "340%" });
+  contact.append(el("feGaussianBlur", { stdDeviation: "1.8" }));
+  const glow = el("filter", { id: "goldGlow", x: "-50%", y: "-50%", width: "200%", height: "200%" });
+  glow.append(el("feGaussianBlur", { in: "SourceGraphic", stdDeviation: "2.2", result: "b" }));
+  const gm = el("feMerge");
+  gm.append(el("feMergeNode", { in: "b" }), el("feMergeNode", { in: "SourceGraphic" }));
+  glow.append(gm);
+  const marker = el("marker", {
+    id: "arrowHead",
+    markerWidth: "8",
+    markerHeight: "8",
+    refX: "6.5",
+    refY: "3",
+    orient: "auto",
+  });
+  marker.append(el("path", { d: "M0,0 L8,3 L0,6 Z", fill: "#c4372c" }));
+  const recess = el("filter", { id: "recessShadow", x: "-10%", y: "-10%", width: "120%", height: "120%" });
+  recess.append(el("feGaussianBlur", { stdDeviation: "5" }));
+  const ambient = el("filter", { id: "recessAmbient", x: "-10%", y: "-10%", width: "120%", height: "120%" });
+  ambient.append(el("feGaussianBlur", { stdDeviation: "2.6" }));
+  const clip = el("clipPath", { id: "surfaceClip" });
+  clip.append(el("rect", { x: FRAME, y: FRAME, width: W - 2 * FRAME, height: H - 2 * FRAME }));
+  // (V3.1 created castShadow/contactShadow but never appended them, so piece shadows rendered unblurred.)
+  defs.append(soft, cast, contact, glow, recess, ambient, clip, marker);
+
+  const root = el("g");
+  const F = FRAME;
+  // V3: the sculpted walnut frame + honey huali surface is a real photo (assets/board-frame.svg,
+  // 9-sliced so its inner lip sits exactly at FRAME). Only a faint inner-lip line is drawn here.
+  // V4: the honey surface sits physically sunken inside the walnut frame — a deep soft shadow from the
+  // top/left lip (light from the top-left) plus gentle ambient darkening along every inner edge.
+  const iw = W - 2 * F;
+  const ih = H - 2 * F;
+  const ring = (ox, oy, inset) => "M" + (F - 40) + "," + (F - 40) + "h" + (iw + 80) + "v" + (ih + 80) + "h" + -(iw + 80) + "z" +
+    "M" + (F + ox + inset) + "," + (F + oy + inset) + "v" + (ih - 2 * inset) + "h" + (iw - 2 * inset) + "v" + -(ih - 2 * inset) + "z";
+  const sunk = el("g", { "clip-path": "url(#surfaceClip)", class: "recess" });
+  // V5: the sunken recess and inner lip are painted into the AI-generated frame art itself.
+  void sunk;
+
+  // V5.5: the grid/stars/river are symmetric, so draw them unflipped (keeps 楚河 left, 漢界 right).
+  const flipSave = FLIP;
+  FLIP = false;
+  // Inlaid grid: dark line + faint highlight for a carved-in feel.
+  const gx0 = X(0);
+  const gy0 = Y(9);
+  root.append(el("rect", { x: gx0 - 4, y: gy0 - 4, width: 8 * CELL + 8, height: 9 * CELL + 8, class: "frame" }));
+  const lines = [];
+  for (let x = 0; x < 9; x++) {
+    if (x === 0 || x === 8) lines.push([X(x), Y(0), X(x), Y(9)]);
+    else {
+      lines.push([X(x), Y(0), X(x), Y(4)]);
+      lines.push([X(x), Y(5), X(x), Y(9)]);
+    }
+  }
+  for (let y = 0; y < 10; y++) lines.push([X(0), Y(y), X(8), Y(y)]);
+  lines.push([X(3), Y(0), X(5), Y(2)], [X(5), Y(0), X(3), Y(2)], [X(3), Y(9), X(5), Y(7)], [X(5), Y(9), X(3), Y(7)]);
+  for (const [x1, y1, x2, y2] of lines) root.append(el("line", { x1: x1 + 0.7, y1: y1 + 0.7, x2: x2 + 0.7, y2: y2 + 0.7, class: "grid-hi" }));
+  for (const [x1, y1, x2, y2] of lines) root.append(el("line", { x1, y1, x2, y2, class: "grid" }));
+
+  const stars = [
+    [1, 2], [7, 2], [1, 7], [7, 7],
+    [0, 3], [2, 3], [4, 3], [6, 3], [8, 3],
+    [0, 6], [2, 6], [4, 6], [6, 6], [8, 6],
+  ];
+  for (const [sx, sy] of stars) {
+    for (const [dx, dy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+      if (sx + dx < 0 || sx + dx > 8 || sy + dy < 0 || sy + dy > 9) continue;
+      const cx = X(sx) + dx * 4;
+      const cy = Y(sy) - dy * 4;
+      root.append(el("path", { d: "M" + (cx + dx * 5) + "," + cy + " H" + cx + " V" + (cy - dy * 5), class: "star" }));
+    }
+  }
+
+  const midY = (Y(5) + Y(4)) / 2;
+  for (const [tx, word] of [[X(1.75), "楚河"], [X(6.25), "漢界"]]) {
+    root.append(el("text", { x: tx, y: midY + 0.9, class: "river-hi", "text-anchor": "middle", "dominant-baseline": "central", text: word }));
+    root.append(el("text", { x: tx, y: midY, class: "river", "text-anchor": "middle", "dominant-baseline": "central", text: word }));
+  }
+  root.append(el("text", {
+    x: W / 2,
+    y: H - F - 9,
+    class: "legend",
+    "text-anchor": "middle",
+    "dominant-baseline": "central",
+    text: "紅 帥仕相傌俥炮兵 · 黑 將士象馬車包卒",
+  }));
+
+  FLIP = flipSave;
+  const lastMv = R.active ? R.last : S.last;
+  if (lastMv) {
+    for (const sq of [lastMv.from, lastMv.to]) {
+      const p = parseSq(sq);
+      root.append(el("circle", { cx: X(p.x), cy: Y(p.y), r: CELL * 0.5, class: "last", fill: "url(#lastGlow)" }));
+    }
+    const pf = parseSq(lastMv.from);
+    root.append(el("circle", { cx: X(pf.x), cy: Y(pf.y), r: 7, class: "last-from" }));
+  }
+
+  const checkedSide = pos.isCheck() ? pos.side : null;
+  let selectedNode = null;
+  // Paint far rows first so a nearer (lower) disc overlaps the turned side wall of the one above it.
+  for (let y = 9; y >= 0; y--) {
+    for (let x = 0; x < 9; x++) {
+      const piece = pos.pieceAt(x, y);
+      if (!piece) continue;
+      const sq = sqName(x, y);
+      const sel = !R.active && sq === S.selected;
+      const g = pieceNode(piece, sel ? (liftedSq === sq ? "selected settled" : "selected") : "");
+      g.setAttribute("data-piece-sq", sq);
+      g.style.transform = "translate(" + X(x) + "px, " + Y(y) + "px)";
+      const kingHere = (piece === "K" && checkedSide === "w") || (piece === "k" && checkedSide === "b");
+      if (kingHere) g.querySelector(".lift").append(el("ellipse", { cy: BODY_DY, rx: RAD + 4.5, ry: RAD + 4.2, class: "check-ring" }));
+      if (sel) selectedNode = g;
+      else root.append(g);
+    }
+  }
+  liftedSq = S.selected || null;
+
+  for (const m of R.active ? [] : S.legal) {
+    const p = parseSq(m.to);
+    if (m.captured) {
+      root.append(el("ellipse", { cx: X(p.x), cy: Y(p.y) + BODY_DY, rx: RAD + 3, ry: RAD + 2.8, class: "capture-ring" }));
+    } else {
+      root.append(el("circle", { cx: X(p.x), cy: Y(p.y), r: 9, class: "dot-halo" }));
+      root.append(el("circle", { cx: X(p.x), cy: Y(p.y), r: 5.2, class: "dot" }));
+    }
+  }
+  // The lifted piece floats above neighbours and legal marks.
+  if (selectedNode) root.append(selectedNode);
+
+  if (S.hint && !R.active) {
+    const a = parseSq(S.hint.from);
+    const b = parseSq(S.hint.to);
+    const x1 = X(a.x);
+    const y1 = Y(a.y);
+    const x2 = X(b.x);
+    const y2 = Y(b.y);
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len;
+    const uy = dy / len;
+    const px = -uy;
+    const py = ux;
+    const shaft = 5;
+    const head = 16;
+    const hw = 11;
+    const sx = x2 - ux * head;
+    const sy = y2 - uy * head;
+    const d = [
+      "M", x1 + px * shaft, y1 + py * shaft,
+      "L", sx + px * shaft, sy + py * shaft,
+      "L", sx + px * hw, sy + py * hw,
+      "L", x2, y2,
+      "L", sx - px * hw, sy - py * hw,
+      "L", sx - px * shaft, sy - py * shaft,
+      "L", x1 - px * shaft, y1 - py * shaft,
+      "Z",
+    ].join(" ");
+    const halo = [
+      "M", x1 + px * (shaft + 2.2), y1 + py * (shaft + 2.2),
+      "L", sx + px * (shaft + 2.2), sy + py * (shaft + 2.2),
+      "L", sx + px * (hw + 2.2), sy + py * (hw + 2.2),
+      "L", x2 + ux * 2, y2 + uy * 2,
+      "L", sx - px * (hw + 2.2), sy - py * (hw + 2.2),
+      "L", sx - px * (shaft + 2.2), sy - py * (shaft + 2.2),
+      "L", x1 - px * (shaft + 2.2), y1 - py * (shaft + 2.2),
+      "Z",
+    ].join(" ");
+    const g = el("g", { class: "hint-arrow" });
+    g.append(el("path", { d: halo, fill: "#fff8ee" }));
+    g.append(el("path", { d, fill: "#c4372c", "data-testid": "hint-arrow" }));
+    root.append(g);
+  }
+
+  if (R.active) drawReviewArrows(root);
+
+  for (let y = 0; y < 10; y++) {
+    for (let x = 0; x < 9; x++) {
+      const sq = sqName(x, y);
+      const piece = pos.pieceAt(x, y);
+      const label = piece
+        ? (pieceColor(piece) === "w" ? "紅" : "黑") + (GLYPH[piece] || piece)
+        : "空位";
+      root.append(el("circle", {
+        cx: X(x),
+        cy: Y(y),
+        r: CELL * 0.46,
+        class: "hit",
+        "data-testid": "sq-" + sq,
+        "data-sq": sq,
+        "data-piece": piece || "",
+        "aria-label": label + " " + sq,
+      }));
+    }
+  }
+
+  board.replaceChildren(defs, root);
+}
+
+function syncChrome() {
+  const game = document.getElementById("game");
+  game.dataset.busy = S.busy ? "1" : "0";
+  game.dataset.status = S.status;
+  game.dataset.turn = String(S.redUcis.length);
+  game.dataset.fallback = S.fallback ? "1" : "0";
+  game.dataset.offTree = S.offTree ? "1" : "0";
+  game.dataset.review = R.active ? "1" : "0";
+  document.getElementById("comment").textContent = S.comment;
+  const score = document.getElementById("score-chip");
+  score.textContent = S.scoreText;
+  // V4: the goal line now sits under the buttons; hide the plaque while it would only repeat it.
+  const plaque = document.querySelector(".plaque");
+  if (plaque) plaque.hidden = !S.scoreText && !!S.puzzle && S.comment === S.puzzle.goal;
+  const call = document.getElementById("callout");
+  call.textContent = S.callout;
+  call.hidden = !S.callout;
+  document.getElementById("fallback-badge").hidden = !S.fallback;
+  const chipEl = document.getElementById("nickname-chip");
+  chipEl.textContent = myLabel();
+  chipEl.title = myLabel();
+  const purity = document.getElementById("purity");
+  const assisted = S.assisted || S.usedUndo;
+  purity.textContent = assisted ? "已用輔助" : "純血挑戰中";
+  purity.classList.toggle("assisted", assisted);
+  const sfx = document.getElementById("sfx");
+  const sfxLabel = sfx.querySelector(".btn-label");
+  (sfxLabel || sfx).textContent = S.muted ? "靜音" : "音效";
+  sfx.setAttribute("aria-pressed", S.muted ? "true" : "false");
+  document.getElementById("goal").textContent = S.puzzle ? S.puzzle.goal : "";
+  document.getElementById("title").textContent = S.puzzle ? S.puzzle.title : S.meta.title;
+  document.getElementById("subtitle").textContent = S.puzzle ? S.puzzle.subtitle : "";
+
+  const log = document.getElementById("log");
+  log.replaceChildren();
+  for (let i = 0; i < S.log.length; i += 2) {
+    const red = S.log[i];
+    const black = S.log[i + 1];
+    const li = document.createElement("li");
+    let text = i / 2 + 1 + ". " + red.cn;
+    if (black) text += "　" + black.cn + (black.callout ? " " + black.callout.replace(/\n/g, "") : "");
+    li.textContent = text;
+    log.append(li);
+  }
+
+  const result = document.getElementById("result");
+  result.hidden = S.status === "playing" || S.resultDismissed;
+  if (S.status !== "playing") fillResult();
+  const ms = S.clockOn ? Date.now() - S.startedAt : S.frozenMs;
+  document.getElementById("timer").textContent = formatMs(ms);
+}
+
+function paint() {
+  if (R.active) {
+    syncChrome();
+    paintReview();
+    return;
+  }
+  if (S.pos) renderBoard();
+  syncChrome();
+}
+
+function renderCodex() {
+  const list = document.getElementById("codex-list");
+  list.replaceChildren();
+  for (const entry of S.meta.codex) {
+    const li = document.createElement("li");
+    const on = S.codex.has(entry.id);
+    li.dataset.codex = entry.id;
+    li.dataset.unlocked = on ? "1" : "0";
+    const tag = document.createElement("span");
+    tag.textContent = on ? "已解鎖" : "未解鎖";
+    const title = document.createElement("strong");
+    title.textContent = entry.title;
+    const detail = document.createElement("p");
+    detail.textContent = entry.detail;
+    li.append(tag, title, detail);
+    list.append(li);
+  }
+  const total = S.meta.codex.length;
+  const have = S.meta.codex.filter((e) => S.codex.has(e.id)).length;
+  const text = "已解鎖 " + have + "/" + total;
+  const codexTitle = document.getElementById("codex-title");
+  if (codexTitle) codexTitle.textContent = "《" + S.meta.title + "》陷阱死法圖鑑";
+  document.getElementById("codex-progress").textContent = text;
+  const yt = walkthroughOf(S.meta);
+  const codexYt = document.getElementById("codex-yt");
+  if (codexYt) {
+    codexYt.href = yt.url;
+    codexYt.textContent = yt.label;
+    codexYt.dataset.exact = yt.exact ? "1" : "0";
+  }
+  document.getElementById("codex-count").textContent = text;
+}
+
+const REGION_CHIPS = ["台北", "新北", "桃園", "台中", "台南", "高雄", "花蓮", "新竹", "基隆", "宜蘭", "苗栗", "彰化", "南投", "雲林", "嘉義", "屏東", "台東", "澎湖", "香港", "澳門", "新加坡", "馬來西亞", "江湖"];
+
+function myLabel() {
+  return formatPlayerLabel(S.region || DEFAULT_REGION, S.nickname || "匿名棋客");
+}
+
+let statsSeq = 0;
+async function refreshLeaderboard() {
+  const seq = ++statsSeq;
+  const puzzleId = S.meta.id;
+  const stats = await fetchStats(puzzleId);
+  // The player may have switched puzzles while this request was in flight: drop stale answers.
+  if (seq !== statsSeq || puzzleId !== S.meta.id) return;
+  document.getElementById("local-count").textContent = "本機已挑戰 " + stats.totalChallenges + " 局";
+  // Ray wants 「全球」 wording everywhere; the API banner still says 「全服」, so rewrite it here.
+  // Global counter uses 「人次」 (Ray, 2026-12-13); 「本機已挑戰 X 局」 stays 局.
+  const bannerText = String(stats.banner || "").replace(/全服/g, "全球").replace(/公開積分榜/g, "全球排行榜")
+    .replace(/(全球累計挑戰\s*[\d,]+\s*)局/g, "$1人次");
+  document.getElementById("remote-banner").textContent = bannerText;
+  const top = document.getElementById("global-top");
+  if (top) {
+    if (stats.remote && Number.isFinite(stats.globalChallenges)) {
+      // The API's clearRate is a fraction (0.1 = 10%); show it as a percentage with at most one decimal.
+      const rate = Number.isFinite(stats.clearRate) ? Math.round(stats.clearRate * 1000) / 10 : null;
+      // Same textContent as before, but the two numbers get their own big gold spans (Concept 3).
+      const num = (t) => { const b = document.createElement("b"); b.className = "gnum"; b.textContent = t; return b; };
+      top.replaceChildren("全球累計 ", num(String(stats.globalChallenges)), " 人次挑戰");
+      if (rate != null) top.append("・破局率 ", num(rate + "%"));
+      top.dataset.state = "live";
+    } else {
+      top.textContent = "全球累計人次・暫時連不上";
+      top.dataset.state = "offline";
+    }
+  }
+  const scope = document.getElementById("global-board-scope");
+  if (scope) scope.textContent = stats.remote ? "各地棋客同榜較勁" : "暫時顯示本機戰績";
+  // V5.4: the player's global rank for the share text (only when the remote board lists this run).
+  if (S.runId && stats.remote) {
+    const i = stats.leaderboard.findIndex((r) => r.id === S.runId);
+    const next = i >= 0 ? i + 1 : null;
+    if (next !== S.rank) {
+      S.rank = next;
+      if (S.status !== "playing") fillResult();
+    }
+  }
+  const ol = document.getElementById("leaderboard");
+  ol.replaceChildren();
+  if (!stats.leaderboard.length) {
+    const li = document.createElement("li");
+    li.textContent = "《" + S.meta.title + "》還沒有戰績，搶下第一名！";
+    ol.append(li);
+    return;
+  }
+  for (const [rank, run] of stats.leaderboard.entries()) {
+    const li = document.createElement("li");
+    if (rank === 0) li.className = "rank1";
+    const badge = run.pure ? "純血" : run.outcome === "black_win" ? "陣亡" : "輔助";
+    li.textContent = badge + " " + formatMs(run.elapsedMs) + " · " + formatPlayerLabel(run.region, run.nickname) + " · " + run.moves + " 回合";
+    ol.append(li);
+  }
+}
+
+/** Clean canonical share link that always opens this exact puzzle (no test/debug params). */
+function shareUrl(slug = S.slug) {
+  return puzzleUrl(slug);
+}
+
+/** V5.4 Wordle-style 戰績 text: title, 純血/輔助, outcome + moves + time, global rank, direct link. */
+function buildShare() {
+  const T = "《" + S.meta.title + "》";
+  const pureRun = !S.assisted && !S.usedUndo;
+  const n = S.redUcis.length;
+  let outcome = "踩進陷阱，被黑方絕殺";
+  if (S.treeEnd === "draw") outcome = "破局成功・守和";
+  else if (S.status === "red_win") outcome = "破局成功・紅勝";
+  else if (S.status === "draw") outcome = "長局作和";
+  const win = S.treeEnd === "draw" || S.status === "red_win";
+  const lines = [
+    "【古譜一殺】" + T,
+    (pureRun ? "🩸 純血（無悔棋・無提示）" : "🛠 輔助（用過提示／悔棋）") + "｜" + outcome,
+    "⏱ " + formatMs(S.frozenMs) + "・" + n + " 回合" + (S.decisiveCn ? "・" + (S.status === "black_win" ? "敗著" : "關鍵著") + "「" + S.decisiveCn + "」" : ""),
+  ];
+  if (S.rank) lines.push("🏆 全球排行第 " + S.rank + " 名");
+  lines.push(myLabel() + (win ? "：你也走得出那一步嗎？" : "：換你來破局！"));
+  lines.push(shareUrl());
+  return lines.join("\n");
+}
+
+function buildTaunt() {
+  const url = shareUrl();
+  const T = "《" + S.meta.title + "》";
+  const key = S.meta.keyMoveCn;
+  const nick = myLabel();
+  const time = formatMs(S.frozenMs);
+  const n = S.redUcis.length;
+  const move = S.decisiveCn || "那一步";
+  if (S.treeEnd === "draw" && !S.assisted && !S.usedUndo) {
+    return "【古譜一殺】" + nick + " 無悔棋、沒偷看提示，" + time + "／" + n + " 回合，純血守和" + T + "！關鍵著「" + move + "」。棋盤還熱著，你敢來破局嗎？\n" + url;
+  }
+  if (S.treeEnd === "draw" || S.status === "red_win") {
+    const how = S.status === "red_win" ? "取勝" : "守和";
+    return "【古譜一殺】" + nick + " 用了 " + time + "、" + n + " 回合" + how + T + "。關鍵著「" + move + "」。不靠提示，你也走得出來嗎？\n" + url;
+  }
+  if (S.status === "draw") {
+    return "【古譜一殺】" + nick + " 在" + T + "跟黑方纏成三次重複，" + time + "／" + n + " 回合作和。你來走那步" + key + "？\n" + url;
+  }
+  return "【古譜一殺】" + nick + " 挑戰" + T + "踩進陷阱，" + time + "／" + n + " 回合被黑方絕殺。敗著「" + move + "」。你能走出那步" + key + "嗎？\n" + url;
+}
+
+function fillResult() {
+  const victory = S.status === "red_win" || S.treeEnd === "draw";
+  const pure = victory && !S.assisted && !S.usedUndo;
+  let title = "踩進陷阱！被黑方絕殺！";
+  if (S.treeEnd === "draw") title = "破局成功！成功守和《" + S.meta.title + "》！";
+  else if (S.status === "draw") {
+    title = S.reason === "limit" ? "下得夠長了，這局先算和。" : "三次重複，這局先算和。";
+  } else if (S.status === "red_win") {
+    title = S.reason === "stalemate" ? "勝利！黑方困斃，無子可走！" : "勝利！你將死了黑方！";
+  }
+  let badge = "踩坑陣亡";
+  if (pure) badge = "無悔棋・純血破局";
+  else if (victory) badge = "輔助破局";
+  else if (S.status === "draw") badge = "長局作和";
+  const titleEl = document.getElementById("result-title");
+  titleEl.replaceChildren();
+  if (S.treeEnd === "draw") {
+    titleEl.append("破局成功！", document.createElement("br"), "成功守和《" + S.meta.title + "》！");
+  } else {
+    titleEl.textContent = title;
+  }
+  document.getElementById("result-nick").textContent = myLabel();
+  document.getElementById("result-badge").textContent = badge;
+  const seal = document.getElementById("pure-badge");
+  seal.hidden = !pure;
+  seal.textContent = "無悔棋・純血破局";
+  document.getElementById("result-time").textContent = formatMs(S.frozenMs);
+  document.getElementById("result-moves").textContent = S.redUcis.length + " 回合";
+  const label = S.status === "black_win" ? "敗著" : "關鍵著";
+  document.getElementById("result-move").textContent = S.decisiveCn ? label + "：" + S.decisiveCn : "";
+  document.getElementById("result-explain").textContent = S.explain || "";
+  const names = S.meta.codex.filter((e) => S.freshCodex.includes(e.id)).map((e) => e.title);
+  document.getElementById("result-codex-note").textContent = names.length ? "圖鑑新解鎖：" + names.join("、") : "";
+  const rankEl = document.getElementById("result-rank");
+  rankEl.hidden = !S.rank;
+  rankEl.textContent = S.rank ? "全球排行第 " + S.rank + " 名" : "";
+  const yt = walkthroughOf(S.meta);
+  const ytBtn = document.getElementById("result-yt");
+  ytBtn.href = yt.url;
+  ytBtn.textContent = yt.label;
+  ytBtn.dataset.exact = yt.exact ? "1" : "0";
+  const card = document.getElementById("result");
+  card.dataset.taunt = S.taunt || "";
+  card.dataset.share = buildShare();
+  card.dataset.outcome = S.status;
+}
+
+async function finish(end, info, extra = {}) {
+  S.treeEnd = info && info.end ? info.end : S.treeEnd;
+  S.status = end;
+  S.resultDismissed = false;
+  S.reason = extra.reason || (info ? "tree" : "rules");
+  if (info) {
+    // A held draw is won by the puzzle's one key move (七星聚會 炮二平四 / 蚯蚓降龍 兵一進一), not by
+    // whatever quiet move happened to close the repetition; losses still name the losing move.
+    const firstCn = S.log.length ? S.log[0].cn : "";
+    S.decisiveCn = info.end === "draw" && firstCn === S.meta.keyMoveCn ? S.meta.keyMoveCn : info.cn;
+    S.explain = info.comment || synthesize(info);
+  } else if (!S.decisiveCn) {
+    const lastRed = [...S.log].reverse().find((x) => x.side === "w");
+    S.decisiveCn = lastRed ? lastRed.cn : "";
+    S.explain = extra.reason === "stalemate" ? "困斃，無子可走。" : "將軍，無子可解。";
+  }
+  if (S.reason === "stalemate" && S.status === "black_win" && !String(S.explain).includes("困斃")) {
+    S.explain = "困斃，無子可走。" + S.explain;
+  }
+  S.clockOn = false;
+  S.frozenMs = S.startedAt ? Date.now() - S.startedAt : S.frozenMs;
+  S.busy = false;
+  const ids = S.meta.unlock({
+    redUcis: S.redUcis,
+    replies: S.replies,
+    end: S.status,
+    firstCheck: S.firstCheck,
+  });
+  S.freshCodex = ids.filter((id) => !S.codex.has(id));
+  if (ids.length) S.codex = new Set(unlockCodex(ids, S.meta.id));
+  renderCodex();
+  const victory = S.status === "red_win" || S.treeEnd === "draw";
+  const pure = victory && !S.assisted && !S.usedUndo;
+  S.taunt = buildTaunt();
+  const rec = await submitResult({
+    puzzleId: S.meta.id,
+    nickname: S.nickname || "匿名棋客",
+    region: S.region || DEFAULT_REGION,
+    outcome: S.status,
+    pure,
+    assisted: S.assisted,
+    usedUndo: S.usedUndo,
+    elapsedMs: S.frozenMs,
+    moves: S.redUcis.length,
+    decisive: S.decisiveCn,
+    explanation: S.explain,
+    codexIds: ids,
+    fallback: S.fallback,
+    firstMove: S.log.length ? S.log[0].cn + " (" + S.log[0].uci + ")" : "",
+    offTree: S.offTree,
+    offTreeFen: S.offTreeFen,
+    offTreeMove: S.offTreeMove,
+  });
+  S.runId = rec.id;
+  await refreshLeaderboard();
+  if (S.status === "black_win") playLoss();
+  else playWin();
+  paint();
+}
+
+function aiMove() {
+  try {
+    const m = chooseMove(S.pos, { maxDepth: 4, minDepth: 3, budgetMs: 180, nodeLimit: 40000 });
+    if (m && S.pos.legalMoves().some((x) => x.uci === m.uci)) return m;
+  } catch {
+    /* use the first legal move */
+  }
+  const moves = S.pos.legalMoves();
+  if (!moves.length) return null;
+  return { uci: moves[0].uci, cn: S.pos.notation(moves[0].uci), score: 0, depth: 0 };
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => window.setTimeout(resolve, ms));
+}
+
+async function animateMove(uci) {
+  renderBoard();
+  if (!ANIM_MS) return;
+  const from = uci.slice(0, 2);
+  const to = uci.slice(2, 4);
   const node = board.querySelector('[data-piece-sq="' + from + '"]');
   if (!node) return;
   const firstHit = board.querySelector(".hit");
