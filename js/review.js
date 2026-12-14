@@ -3,9 +3,9 @@
  *
  * Two layers of commentary:
  *  - Layer 1: hand-written lines + notes in data/<slug>_review.json (built and verified offline against
- *    the FEN, the move generator and Pikafish — see 技術文件 第 12 節). Only 《七星聚會》 has one for now.
+ *    the FEN, the move generator and the engine — see 技術文件 第 12 節). Only 《七星聚會》 has one for now.
  *  - Layer 2: when a ply has no Layer-1 note, a short comment is generated from engine data only
- *    (the precomputed Pikafish tree or the per-ply engine fields of a Layer-1 line). Positions with no
+ *    (the precomputed engine tree or the per-ply engine fields of a Layer-1 line). Positions with no
  *    engine data say so instead of guessing.
  */
 import { Position } from "./xiangqi.js";

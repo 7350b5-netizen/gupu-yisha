@@ -2,7 +2,7 @@
  * 古譜書庫：每盤棋一筆設定。網址 ?puzzle=<slug>（或完整 id）直接開那一盤；不帶參數開《七星聚會》。
  * 排行榜 / 全球累計用 id（qixing-juhui、qiuyin-xianglong、qianli-duxing…）分開計算，互不影響。
  */
-import { CODEX_ENTRIES, QIUYIN_CODEX_ENTRIES, QIANLI_CODEX_ENTRIES, YEMA_CODEX_ENTRIES, codexUnlockedBy, qiuyinCodexUnlockedBy, qianliCodexUnlockedBy, yemaCodexUnlockedBy } from "./codex.js?v=v5.8.1";
+import { CODEX_ENTRIES, QIUYIN_CODEX_ENTRIES, QIANLI_CODEX_ENTRIES, YEMA_CODEX_ENTRIES, codexUnlockedBy, qiuyinCodexUnlockedBy, qianliCodexUnlockedBy, yemaCodexUnlockedBy } from "./codex.js?v=v5.8.2";
 
 export const PUZZLES = {
   qixing: {
@@ -13,7 +13,7 @@ export const PUZZLES = {
     keyMoveCn: "炮二平四",
     // V5.4: 已發布的長片《七星聚會完整版》(2026-12-03 19:00 首播，頻道 RSS 核對過)
     youtubeUrl: "https://www.youtube.com/watch?v=2ZbylGBSmGo",
-    // V5.5 覆盤：手寫解說＋古譜主變／變化（Pikafish 驗證，work/v55/build_review.mjs 產生）。
+    // V5.5 覆盤：手寫解說＋古譜主變／變化（引擎驗證，work/v55/build_review.mjs 產生）。
     review: "./data/qixing_review.json",
     codex: CODEX_ENTRIES,
     unlock: codexUnlockedBy,

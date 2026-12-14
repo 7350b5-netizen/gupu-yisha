@@ -55,7 +55,7 @@ export function codexUnlockedBy(run) {
 }
 
 /**
- * 《蚯蚓降龍》圖鑑。條件全部對照 data/qiuyin_tree.json（Pikafish 逐手驗證）：
+ * 《蚯蚓降龍》圖鑑。條件全部對照 data/qiuyin_tree.json（引擎逐手驗證）：
  * 起手 21 種走法裡 12 手下一手就被殺；車四進三／進五送車 2 步殺；車四進四 6 步殺；
  * 其餘 5 手最多撐 9 回合；只有兵一進一不輸。
  */
@@ -88,7 +88,7 @@ export function qiuyinCodexUnlockedBy(run) {
 }
 
 /**
- * 《千里獨行》圖鑑（V5.6）。條件對照 data/qianli_tree.json；根節點 17 手分數為 Pikafish 深度 34 全著法掃描：
+ * 《千里獨行》圖鑑（V5.6）。條件對照 data/qianli_tree.json；根節點 17 手分數為引擎深度 34 全著法掃描：
  * 只有車五平二不輸；三種將軍兵五進一 8 步、兵五平六 12 步、兵五平四 18 步被殺；車五平八 21 步被殺；
  * 車離中路（平三／平七／平九／平一、退一、進三）4 步被殺，車五進一 3 步被殺。
  */
