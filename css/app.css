@@ -1720,3 +1720,44 @@ a.yt-cta:focus-visible, .follow-link:focus-visible { outline: 2px solid #e6c47e;
   #game[data-review="1"] .rv-nav button { min-height: 54px; padding: 5px 4px 9px 2px; }
   #game[data-review="1"] .rv-nav svg { width: 20px; height: 20px; }
 }
+
+/* ===================== V5.8 引擎全盤演算 plaque ===================== */
+/* compact: the two plaques together take about the space the stats bar used to, so the board barely moves */
+.global-top { min-height: 44px; margin-bottom: 4px; }
+.global-top .gnum { font-size: 22px; }
+.engine-wrap { margin: 0 0 6px; }
+.engine-wrap[hidden] { display: none; }
+.engine-plaque {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0 2px;
+  text-align: left;
+  font: inherit;
+  color: var(--champagne);
+  cursor: pointer;
+  background: transparent;
+  border-style: solid;
+  border-width: 3px 11px 5px 11px;
+  border-image: url("../assets/v52/plaque-banner-walnut.svg?v=v5.8") 40 64 52 56 fill / 3px 11px 5px 11px / 0 stretch;
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(1px 2px 2px rgba(8, 3, 0, 0.45));
+}
+.engine-plaque:active { filter: brightness(0.92) drop-shadow(1px 2px 2px rgba(8, 3, 0, 0.45)); }
+.ep-line1 { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; overflow: hidden; font-size: clamp(10px, 3vw, 12px); line-height: 16px; color: rgba(240, 217, 164, 0.85); }
+.ep-label { font-weight: 800; letter-spacing: 0.06em; color: #f0d9a4; }
+.ep-nums b { font-size: 1.14em; font-weight: 900; background: linear-gradient(180deg, #fff0c4 0%, #f0c46e 55%, #c08534 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.ep-line2 { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 16px; font-size: clamp(12px, 3.5vw, 14px); font-weight: 800; letter-spacing: 0.03em; line-height: 19px; color: #ffe2a3; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
+.ep-caret { position: absolute; right: 3px; bottom: 0; font-size: 12px; line-height: 19px; color: #f0d9a4; transition: transform 0.2s ease; }
+.engine-plaque[aria-expanded="true"] .ep-caret { transform: rotate(180deg); }
+.engine-detail { margin: 4px 4px 0; padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(236, 210, 154, 0.35); background: linear-gradient(#2e1d11, #20140b); color: #e8d3a2; font-size: 13px; line-height: 1.6; }
+.engine-detail[hidden] { display: none; }
+.engine-detail ul { margin: 0; padding-left: 18px; }
+.engine-detail li + li { margin-top: 3px; }
+.report-engine { margin: 8px 0 0; font-size: 14px; line-height: 1.55; font-weight: 700; color: #8a5a17; }
+.report-engine[hidden] { display: none; }
+#game[data-review="1"] .engine-wrap { display: none; }
+@media (min-width: 601px) { .global-top { min-height: 56px; margin-bottom: 8px; } .global-top .gnum { font-size: 25px; } .ep-line1 { font-size: 13px; } .ep-line2 { font-size: 15px; } }

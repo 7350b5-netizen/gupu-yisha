@@ -1,5 +1,5 @@
 import { chooseMove } from "./fallback-ai.js";
-import { DEFAULT_SLUG, PUZZLES, puzzleUrl, slugFromSearch, walkthroughOf } from "./puzzles.js?v=v5.7";
+import { DEFAULT_SLUG, PUZZLES, puzzleUrl, slugFromSearch, walkthroughOf } from "./puzzles.js?v=v5.8";
 import {
   DEFAULT_REGION,
   cleanRegion,
@@ -35,7 +35,7 @@ import {
   unlockAudio,
   wireAudioUnlock,
 } from "./sfx.js?v=v5.4";
-import { TAG, TONE, autoComment, buildBranches, buildLines, evalLabel, playerLine, plyLabel, shareNotes } from "./review.js?v=v5.7";
+import { TAG, TONE, autoComment, buildBranches, buildLines, evalLabel, playerLine, plyLabel, shareNotes } from "./review.js?v=v5.8";
 
 // V4 (Concept 3 craft): thinner sculpted frame lip so the grid and pieces grow ~4% and the
 // turned-wood discs can be ~9% chunkier without touching each other.
@@ -568,6 +568,7 @@ function syncChrome() {
   document.getElementById("goal").textContent = S.puzzle ? S.puzzle.goal : "";
   document.getElementById("title").textContent = S.puzzle ? S.puzzle.title : S.meta.title;
   document.getElementById("subtitle").textContent = S.puzzle ? S.puzzle.subtitle : "";
+  paintEnginePlaque();
 
   const log = document.getElementById("log");
   log.replaceChildren();
@@ -714,6 +715,8 @@ function buildShare() {
     (pureRun ? "🩸 純血（無悔棋・無提示）" : "🛠 輔助（用過提示／悔棋）") + "｜" + outcome,
     "⏱ " + formatMs(S.frozenMs) + "・" + n + " 回合" + (S.decisiveCn ? "・" + (S.status === "black_win" ? "敗著" : "關鍵著") + "「" + S.decisiveCn + "」" : ""),
   ];
+  const est = engineStat();
+  if (est) lines.push("🧠 引擎全盤演算 " + fmtNum(est.redMoves) + " 種走法・逐一驗證 " + est.errors + " 錯誤");
   if (S.rank) lines.push("🏆 全球排行第 " + S.rank + " 名");
   lines.push(myLabel() + (win ? "：你也走得出那一步嗎？" : "：換你來破局！"));
   lines.push(shareUrl());
@@ -773,6 +776,7 @@ function fillResult() {
   const label = S.status === "black_win" ? "敗著" : "關鍵著";
   document.getElementById("result-move").textContent = S.decisiveCn ? label + "：" + S.decisiveCn : "";
   document.getElementById("result-explain").textContent = S.explain || "";
+  fillResultEngine();
   const names = S.meta.codex.filter((e) => S.freshCodex.includes(e.id)).map((e) => e.title);
   document.getElementById("result-codex-note").textContent = names.length ? "圖鑑新解鎖：" + names.join("、") : "";
   const rankEl = document.getElementById("result-rank");
@@ -1421,7 +1425,7 @@ const treeCache = new Map();
 
 async function loadTree(meta) {
   if (treeCache.has(meta.slug)) return treeCache.get(meta.slug);
-  const res = await fetch(new URL(meta.tree + "?v=v5.7", document.baseURI));
+  const res = await fetch(new URL(meta.tree + "?v=v5.8", document.baseURI));
   if (!res.ok) throw new Error(String(res.status));
   const tree = await res.json();
   treeCache.set(meta.slug, tree);
@@ -1517,7 +1521,7 @@ const TONE_COLOR = { good: "#3f8f52", bad: "#c4372c", warn: "#b5821f", plain: "#
 async function loadReview(meta) {
   if (!meta.review) return null;
   if (reviewCache.has(meta.slug)) return reviewCache.get(meta.slug);
-  const res = await fetch(new URL(meta.review + "?v=v5.7", document.baseURI));
+  const res = await fetch(new URL(meta.review + "?v=v5.8", document.baseURI));
   if (!res.ok) throw new Error(String(res.status));
   const data = await res.json();
   reviewCache.set(meta.slug, data);
@@ -1847,6 +1851,7 @@ async function main() {
   wire();
   wireReview();
   wireScrollHint();
+  wireEnginePlaque();
   for (const card of document.querySelectorAll("[data-puzzle]")) {
     card.addEventListener("click", async () => {
       unlockAudio();
@@ -1879,6 +1884,59 @@ async function main() {
 }
 
 main();
+
+/* ===================== V5.8 引擎全盤演算 plaque ===================== */
+let ENGINE_STATS = null;
+const fmtNum = (n) => Number(n).toLocaleString("en-US");
+function engineStat() { return ENGINE_STATS && S.slug ? ENGINE_STATS[S.slug] || null : null; }
+async function loadEngineStats() {
+  try {
+    const res = await fetch(new URL("./data/engine_stats.json?v=v5.8", document.baseURI));
+    if (!res.ok) return;
+    ENGINE_STATS = (await res.json()).puzzles || null;
+    paintEnginePlaque();
+  } catch { /* the plaque is a bonus: stay hidden if the stats can't load */ }
+}
+function paintEnginePlaque() {
+  const wrap = document.getElementById("engine-wrap");
+  if (!wrap) return;
+  const st = engineStat();
+  if (!st) { wrap.hidden = true; return; }
+  if (wrap.dataset.slug === S.slug && !wrap.hidden) return;
+  wrap.dataset.slug = S.slug;
+  document.getElementById("ep-pos").textContent = fmtNum(st.positions);
+  document.getElementById("ep-mv").textContent = fmtNum(st.redMoves);
+  document.getElementById("ep-err").textContent = st.errors === 0 ? "・0 錯誤" : "・" + fmtNum(st.errors) + " 處待修";
+  document.getElementById("ep-hl").textContent = st.highlight;
+  const ul = document.getElementById("ep-detail");
+  ul.replaceChildren(...st.detail.map((t) => { const li = document.createElement("li"); li.textContent = t; return li; }));
+  const btn = document.getElementById("engine-plaque");
+  btn.setAttribute("aria-expanded", "false");
+  document.getElementById("engine-detail").hidden = true;
+  wrap.hidden = false;
+}
+function wireEnginePlaque() {
+  const btn = document.getElementById("engine-plaque");
+  if (!btn) return;
+  btn.addEventListener("click", () => {
+    const d = document.getElementById("engine-detail");
+    const open = d.hidden;
+    d.hidden = !open;
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    setTimeout(() => { try { updateScrollHint(); } catch { /* hint not wired yet */ } }, 50);
+  });
+  loadEngineStats();
+}
+function fillResultEngine() {
+  const el = document.getElementById("result-engine");
+  const st = engineStat();
+  if (!el) return;
+  el.hidden = !st;
+  if (!st) { el.textContent = ""; return; }
+  el.textContent = S.offTree
+    ? "引擎全盤演算了 " + fmtNum(st.redMoves) + " 種走法；你後來走到演算範圍之外，改由本地 AI 接手。"
+    : "你剛才走的，是引擎全盤演算 " + fmtNum(st.redMoves) + " 種走法中的其中一條。";
+}
 
 /* ===================== V5.5.1 手機往下滑提示 → V5.7 每次載入都提示 =====================
  * V5.7: the hint no longer depends on a one-time localStorage flag. It shows on every page load (returning
