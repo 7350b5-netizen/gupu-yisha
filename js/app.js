@@ -1,5 +1,5 @@
 import { chooseMove } from "./fallback-ai.js";
-import { DEFAULT_SLUG, PUZZLES, puzzleUrl, slugFromSearch, walkthroughOf } from "./puzzles.js?v=v5.6.1";
+import { DEFAULT_SLUG, PUZZLES, puzzleUrl, slugFromSearch, walkthroughOf } from "./puzzles.js?v=v5.7";
 import {
   DEFAULT_REGION,
   cleanRegion,
@@ -35,7 +35,7 @@ import {
   unlockAudio,
   wireAudioUnlock,
 } from "./sfx.js?v=v5.4";
-import { TAG, TONE, autoComment, buildBranches, buildLines, evalLabel, playerLine, plyLabel, shareNotes } from "./review.js?v=v5.6.1";
+import { TAG, TONE, autoComment, buildBranches, buildLines, evalLabel, playerLine, plyLabel, shareNotes } from "./review.js?v=v5.7";
 
 // V4 (Concept 3 craft): thinner sculpted frame lip so the grid and pieces grow ~4% and the
 // turned-wood discs can be ~9% chunkier without touching each other.
@@ -1421,7 +1421,7 @@ const treeCache = new Map();
 
 async function loadTree(meta) {
   if (treeCache.has(meta.slug)) return treeCache.get(meta.slug);
-  const res = await fetch(new URL(meta.tree + "?v=v5.6.1", document.baseURI));
+  const res = await fetch(new URL(meta.tree + "?v=v5.7", document.baseURI));
   if (!res.ok) throw new Error(String(res.status));
   const tree = await res.json();
   treeCache.set(meta.slug, tree);
@@ -1517,7 +1517,7 @@ const TONE_COLOR = { good: "#3f8f52", bad: "#c4372c", warn: "#b5821f", plain: "#
 async function loadReview(meta) {
   if (!meta.review) return null;
   if (reviewCache.has(meta.slug)) return reviewCache.get(meta.slug);
-  const res = await fetch(new URL(meta.review + "?v=v5.6.1", document.baseURI));
+  const res = await fetch(new URL(meta.review + "?v=v5.7", document.baseURI));
   if (!res.ok) throw new Error(String(res.status));
   const data = await res.json();
   reviewCache.set(meta.slug, data);
@@ -1779,6 +1779,7 @@ async function openReview(lineId) {
   S.legal = [];
   S.hint = null;
   R.active = true;
+  markReviewOpened();
   R.flipped = false;
   S.resultDismissed = true;
   document.getElementById("result").hidden = true;
@@ -1879,45 +1880,110 @@ async function main() {
 
 main();
 
-/* ===================== V5.5.1 手機往下滑提示 ===================== */
-const SCROLL_HINT_KEY = "gupu.scrollHintSeen";
+/* ===================== V5.5.1 手機往下滑提示 → V5.7 每次載入都提示 =====================
+ * V5.7: the hint no longer depends on a one-time localStorage flag. It shows on every page load (returning
+ * visitors too) while something below the controls is still out of view, hides for this page view once the
+ * player scrolls past 24px or taps it (tap = smooth scroll down), and stops appearing only after the player
+ * has opened 覆盤 once. The old V5.5.1 key "gupu.scrollHintSeen" is ignored. */
+const REVIEW_OPENED_KEY = "gupu.reviewOpened";
 const scrollHintMobile = () => window.matchMedia("(max-width: 600px)").matches;
-let scrollHintDone = false;
-function scrollHintSeen() {
-  try { return localStorage.getItem(SCROLL_HINT_KEY) === "1"; } catch { return scrollHintDone; }
+let scrollHintDone = false; // hidden for this page view (scrolled / tapped / review opened)
+let reviewOpenedMem = false;
+function reviewOpened() {
+  try { return localStorage.getItem(REVIEW_OPENED_KEY) === "1"; } catch { return reviewOpenedMem; }
 }
-function markScrollHintSeen() {
+function markReviewOpened() {
+  reviewOpenedMem = true;
   scrollHintDone = true;
-  try { localStorage.setItem(SCROLL_HINT_KEY, "1"); } catch { /* storage blocked: remember for this page only */ }
-}
-function hideScrollHint(remember) {
+  try { localStorage.setItem(REVIEW_OPENED_KEY, "1"); } catch { /* storage blocked: remember for this page only */ }
   const el = document.getElementById("scroll-hint");
   if (el) el.hidden = true;
-  if (remember) markScrollHintSeen();
+}
+function hideScrollHint() {
+  scrollHintDone = true;
+  const el = document.getElementById("scroll-hint");
+  if (el) el.hidden = true;
+}
+/** Keep the pill inside the visible part of the screen (in-app browsers can have a shorter visual viewport),
+ * and off the controls / 覆盤 button / goal line: if the bottom position would cover one of them, the pill
+ * moves up to sit on the board's bottom frame edge (same spot it has on short screens). */
+function placeScrollHint(el) {
+  const vv = window.visualViewport;
+  let lift = 0;
+  if (vv) lift = Math.max(0, window.innerHeight - (vv.height + vv.offsetTop));
+  el.style.top = "";
+  el.style.bottom = "calc(" + Math.round(lift + 14) + "px + env(safe-area-inset-bottom))";
+  const pill = el.firstElementChild || el;
+  const anim = pill.style.animation;
+  pill.style.animation = "none"; // measure without the bounce offset
+  const r = el.getBoundingClientRect();
+  const hit = [".controls", "#review-open", "#goal"].some((sel) => {
+    const t = document.querySelector(sel);
+    if (!t || t.hidden) return false;
+    const q = t.getBoundingClientRect();
+    return q.height > 0 && r.bottom > q.top - 4 && r.top < q.bottom + 4 && r.right > q.left && r.left < q.right;
+  });
+  const board = document.querySelector(".board-wrap");
+  if (hit && board) {
+    const bb = board.getBoundingClientRect().bottom;
+    const top = Math.round(bb - r.height + 15);
+    if (top > 0 && top + r.height < window.innerHeight) { el.style.top = top + "px"; el.style.bottom = "auto"; }
+  }
+  pill.style.animation = anim;
+  // if the pill still sits on a piece (very short screens), let taps fall through to the board
+  const r2 = el.getBoundingClientRect();
+  const onPiece = [...document.querySelectorAll("#board [data-piece-sq]")].some((p) => { const q = p.getBoundingClientRect(); return q.bottom > r2.top && q.top < r2.bottom && q.right > r2.left && q.left < r2.right; });
+  pill.style.pointerEvents = onPiece ? "none" : "auto";
+  el.dataset.onPiece = onPiece ? "1" : "0";
 }
 function updateScrollHint() {
   const el = document.getElementById("scroll-hint");
   if (!el) return;
-  if (scrollHintDone || scrollHintSeen()) { el.hidden = true; return; }
-  if (window.scrollY > 24) { hideScrollHint(true); return; }
+  if (R.active) markReviewOpened();
+  if (scrollHintDone || reviewOpened()) { el.hidden = true; return; }
+  if (window.scrollY > 24) { hideScrollHint(); return; }
   const overlayOpen = ["nick-modal", "result", "codex-modal"].some((id) => { const o = document.getElementById(id); return o && !o.hidden; });
-  const canScroll = document.documentElement.scrollHeight > window.innerHeight + 80;
-  el.hidden = !(scrollHintMobile() && canScroll && !overlayOpen && !R.active);
+  // "more below": something under the controls (覆盤 button, goal line, library) is still out of view
+  const ctl = document.querySelector(".controls");
+  const vv = window.visualViewport;
+  const viewBottom = window.scrollY + (vv ? Math.min(window.innerHeight, vv.height + vv.offsetTop) : window.innerHeight);
+  const moreBelow = document.documentElement.scrollHeight > viewBottom + 8;
+  const show = scrollHintMobile() && moreBelow && !overlayOpen && !R.active;
+  el.hidden = !show;
+  if (show) placeScrollHint(el);
 }
 function wireScrollHint() {
   const el = document.getElementById("scroll-hint");
   if (!el) return;
-  if (window.scrollY > 24) markScrollHintSeen();
+  el.style.pointerEvents = "none";
+  const pill = el.querySelector(".scroll-hint-pill");
+  if (pill) {
+    pill.style.pointerEvents = "auto";
+    pill.style.cursor = "pointer";
+    pill.setAttribute("role", "button");
+    pill.addEventListener("click", () => {
+      hideScrollHint();
+      const ctl = document.querySelector(".controls");
+      const top = ctl ? Math.max(0, ctl.getBoundingClientRect().top + window.scrollY - 8) : window.innerHeight * 0.8;
+      window.scrollTo({ top, behavior: MOTION ? "auto" : "smooth" });
+    });
+  }
   window.addEventListener("scroll", () => {
-    if (!scrollHintDone && window.scrollY > 24) hideScrollHint(true);
+    if (!scrollHintDone && window.scrollY > 24) hideScrollHint();
     else updateScrollHint();
   }, { passive: true });
   window.addEventListener("resize", updateScrollHint, { passive: true });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", updateScrollHint, { passive: true });
+    window.visualViewport.addEventListener("scroll", updateScrollHint, { passive: true });
+  }
+  window.addEventListener("pageshow", (e) => { if (e.persisted) { scrollHintDone = false; updateScrollHint(); } });
   // overlays opening / closing and review mode change whether the hint may show
   const mo = new MutationObserver(() => updateScrollHint());
   for (const id of ["nick-modal", "result", "codex-modal"]) { const o = document.getElementById(id); if (o) mo.observe(o, { attributes: true, attributeFilter: ["hidden"] }); }
   mo.observe(document.getElementById("game"), { attributes: true, attributeFilter: ["data-review"] });
   setTimeout(updateScrollHint, 400);
+  setTimeout(updateScrollHint, 1500);
 }
 function isMobileLayout() { return window.matchMedia("(max-width: 600px)").matches; }
 /** Review on phones: put the board top at the top of the screen so board + commentary + controls share one screen. */
