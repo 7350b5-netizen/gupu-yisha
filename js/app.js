@@ -1,5 +1,5 @@
 import { chooseMove } from "./fallback-ai.js";
-import { DEFAULT_SLUG, PUZZLES, puzzleUrl, slugFromSearch, walkthroughOf } from "./puzzles.js?v=v5.6";
+import { DEFAULT_SLUG, PUZZLES, puzzleUrl, slugFromSearch, walkthroughOf } from "./puzzles.js?v=v5.6.1";
 import {
   DEFAULT_REGION,
   cleanRegion,
@@ -35,7 +35,7 @@ import {
   unlockAudio,
   wireAudioUnlock,
 } from "./sfx.js?v=v5.4";
-import { TAG, TONE, autoComment, buildBranches, buildLines, evalLabel, playerLine, plyLabel, shareNotes } from "./review.js?v=v5.6";
+import { TAG, TONE, autoComment, buildBranches, buildLines, evalLabel, playerLine, plyLabel, shareNotes } from "./review.js?v=v5.6.1";
 
 // V4 (Concept 3 craft): thinner sculpted frame lip so the grid and pieces grow ~4% and the
 // turned-wood discs can be ~9% chunkier without touching each other.
@@ -704,7 +704,7 @@ function buildShare() {
   const T = "《" + S.meta.title + "》";
   const pureRun = !S.assisted && !S.usedUndo;
   const n = S.redUcis.length;
-  let outcome = "踩進陷阱，被黑方絕殺";
+  let outcome = S.perp ? "一將再將，長將作負" : "踩進陷阱，被黑方絕殺";
   if (S.treeEnd === "draw") outcome = "破局成功・守和";
   else if (S.status === "red_win") outcome = "破局成功・紅勝";
   else if (S.status === "draw") outcome = "長局作和";
@@ -738,13 +738,14 @@ function buildTaunt() {
   if (S.status === "draw") {
     return "【古譜一殺】" + nick + " 在" + T + "跟黑方纏成三次重複，" + time + "／" + n + " 回合作和。你來走那步" + key + "？\n" + url;
   }
+  if (S.perp) return "【古譜一殺】" + nick + " 挑戰" + T + "一將再將不肯變著，" + time + "／" + n + " 回合長將作負。你能走出那步" + key + "嗎？\n" + url;
   return "【古譜一殺】" + nick + " 挑戰" + T + "踩進陷阱，" + time + "／" + n + " 回合被黑方絕殺。敗著「" + move + "」。你能走出那步" + key + "嗎？\n" + url;
 }
 
 function fillResult() {
   const victory = S.status === "red_win" || S.treeEnd === "draw";
   const pure = victory && !S.assisted && !S.usedUndo;
-  let title = "踩進陷阱！被黑方絕殺！";
+  let title = S.perp ? "長將作負！一將再將被判負！" : "踩進陷阱！被黑方絕殺！";
   if (S.treeEnd === "draw") title = "破局成功！成功守和《" + S.meta.title + "》！";
   else if (S.status === "draw") {
     title = S.reason === "limit" ? "下得夠長了，這局先算和。" : "三次重複，這局先算和。";
@@ -790,6 +791,7 @@ function fillResult() {
 
 async function finish(end, info, extra = {}) {
   S.treeEnd = info && info.end ? info.end : S.treeEnd;
+  S.perp = !!(info && info.loop && info.end === "black_win");
   S.status = end;
   S.resultDismissed = false;
   S.reason = extra.reason || (info ? "tree" : "rules");
@@ -1419,7 +1421,7 @@ const treeCache = new Map();
 
 async function loadTree(meta) {
   if (treeCache.has(meta.slug)) return treeCache.get(meta.slug);
-  const res = await fetch(new URL(meta.tree + "?v=v5.6", document.baseURI));
+  const res = await fetch(new URL(meta.tree + "?v=v5.6.1", document.baseURI));
   if (!res.ok) throw new Error(String(res.status));
   const tree = await res.json();
   treeCache.set(meta.slug, tree);
@@ -1515,7 +1517,7 @@ const TONE_COLOR = { good: "#3f8f52", bad: "#c4372c", warn: "#b5821f", plain: "#
 async function loadReview(meta) {
   if (!meta.review) return null;
   if (reviewCache.has(meta.slug)) return reviewCache.get(meta.slug);
-  const res = await fetch(new URL(meta.review + "?v=v5.6", document.baseURI));
+  const res = await fetch(new URL(meta.review + "?v=v5.6.1", document.baseURI));
   if (!res.ok) throw new Error(String(res.status));
   const data = await res.json();
   reviewCache.set(meta.slug, data);
@@ -1527,6 +1529,7 @@ function gameEndText() {
   if (S.treeEnd === "draw") return "破局成功：守和《" + S.meta.title + "》！";
   if (S.status === "draw") return "長局作和。";
   if (S.status === "red_win") return "紅方勝！";
+  if (S.perp) return "長將作負：一將再將，局面重複三次。";
   return "踩進陷阱，被黑方" + (S.reason === "stalemate" ? "困斃" : "絕殺") + "。";
 }
 

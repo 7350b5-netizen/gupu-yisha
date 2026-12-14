@@ -2,7 +2,7 @@
  * 古譜書庫：每盤棋一筆設定。網址 ?puzzle=<slug>（或完整 id）直接開那一盤；不帶參數開《七星聚會》。
  * 排行榜 / 全球累計用 id（qixing-juhui、qiuyin-xianglong、qianli-duxing…）分開計算，互不影響。
  */
-import { CODEX_ENTRIES, QIUYIN_CODEX_ENTRIES, QIANLI_CODEX_ENTRIES, codexUnlockedBy, qiuyinCodexUnlockedBy, qianliCodexUnlockedBy } from "./codex.js?v=v5.6";
+import { CODEX_ENTRIES, QIUYIN_CODEX_ENTRIES, QIANLI_CODEX_ENTRIES, YEMA_CODEX_ENTRIES, codexUnlockedBy, qiuyinCodexUnlockedBy, qianliCodexUnlockedBy, yemaCodexUnlockedBy } from "./codex.js?v=v5.6.1";
 
 export const PUZZLES = {
   qixing: {
@@ -43,6 +43,21 @@ export const PUZZLES = {
     review: "./data/qianli_review.json",
     codex: QIANLI_CODEX_ENTRIES,
     unlock: qianliCodexUnlockedBy,
+  },
+  yema: {
+    slug: "yema",
+    id: "yema-caotian",
+    title: "野馬操田",
+    tree: "./data/yema_tree.json",
+    // 起手兩步都能守和：古譜主變車一進四，另一步車二進四。
+    keyMoveCn: "車一進四",
+    keyMovesCn: ["車一進四", "車二進四"],
+    // 已發布的長片《野馬操田完整版》(2026-12-05 19:50)
+    youtubeUrl: "https://www.youtube.com/watch?v=uax4MIXPWdw",
+    // 手寫解說：正局古譜主變 85 手＋長將作負示範＋車二進四活路＋兩條陷阱線。
+    review: "./data/yema_review.json",
+    codex: YEMA_CODEX_ENTRIES,
+    unlock: yemaCodexUnlockedBy,
   },
 };
 
