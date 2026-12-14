@@ -1658,3 +1658,65 @@ a.yt-cta:focus-visible, .follow-link:focus-visible { outline: 2px solid #e6c47e;
 .rv-nav button[aria-pressed="true"] { filter: brightness(1.12); }
 .rv-progress { margin: 0; text-align: center; font-size: 12px; color: var(--ink-dim); }
 .rv-num { font-size: 13px; font-weight: 800; fill: #fff; }
+
+/* ===================== V5.5.1 手機防呆：往下滑提示＋覆盤一屏 ===================== */
+.scroll-hint {
+  position: fixed;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 30;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.scroll-hint[hidden] { display: none; }
+.scroll-hint-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(236, 210, 154, 0.7);
+  background: linear-gradient(180deg, rgba(255, 224, 170, 0.12), rgba(0, 0, 0, 0) 45%), linear-gradient(#3a2616, #241609);
+  color: #f0d9a4;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 224, 170, 0.25), 0 4px 14px rgba(8, 3, 0, 0.55), 0 10px 26px rgba(8, 3, 0, 0.35);
+  animation: scrollHintBounce 1.6s ease-in-out infinite;
+}
+.scroll-hint-arrow { width: 18px; height: 18px; }
+@keyframes scrollHintBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+@media (min-width: 601px) { .scroll-hint { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { .scroll-hint-pill { animation: none; } }
+
+@media (max-width: 600px) {
+  #game[data-review="1"] .main { display: flex; flex-direction: column; }
+  #game[data-review="1"] #review { display: contents; }
+  #game[data-review="1"] .board-wrap { order: 1; }
+  #game[data-review="1"] .rv-card { order: 2; margin-top: 6px; }
+  #game[data-review="1"] .rv-nav { order: 3; margin-top: 6px; }
+  #game[data-review="1"] .rv-branch { order: 4; margin-top: 8px; }
+  #game[data-review="1"] .rv-head { order: 5; margin-top: 10px; }
+  #game[data-review="1"] .rv-lines { order: 6; margin-top: 6px; }
+  #game[data-review="1"] .rv-progress { order: 7; margin-top: 4px; }
+  #game[data-review="1"] .side { order: 20; }
+  /* shrink the board in review only, so board + commentary + controls fit one phone screen */
+  #game[data-review="1"] .board-wrap {
+    width: min(100%, calc((100vh - 312px) * 0.8618));
+    width: min(100%, calc((100dvh - 312px) * 0.8618));
+    margin-left: auto;
+    margin-right: auto;
+  }
+  #game[data-review="1"] .rv-card { padding: 8px 12px 9px; min-height: 0; }
+  #game[data-review="1"] .rv-cn { font-size: 20px; }
+  #game[data-review="1"] .rv-eval { margin-top: 3px; font-size: 12.5px; }
+  #game[data-review="1"] .rv-comment { margin-top: 4px; font-size: 14.5px; line-height: 1.5; }
+  #game[data-review="1"] .rv-end { margin-top: 6px; padding-top: 5px; }
+  #game[data-review="1"] .rv-nav button { min-height: 54px; padding: 5px 4px 9px 2px; }
+  #game[data-review="1"] .rv-nav svg { width: 20px; height: 20px; }
+}

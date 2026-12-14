@@ -1,5 +1,5 @@
 import { chooseMove } from "./fallback-ai.js";
-import { DEFAULT_SLUG, PUZZLES, puzzleUrl, slugFromSearch, walkthroughOf } from "./puzzles.js?v=v5.5";
+import { DEFAULT_SLUG, PUZZLES, puzzleUrl, slugFromSearch, walkthroughOf } from "./puzzles.js?v=v5.5.1";
 import {
   DEFAULT_REGION,
   cleanRegion,
@@ -35,7 +35,7 @@ import {
   unlockAudio,
   wireAudioUnlock,
 } from "./sfx.js?v=v5.4";
-import { TAG, TONE, autoComment, buildBranches, buildLines, evalLabel, playerLine, plyLabel, shareNotes } from "./review.js?v=v5.5";
+import { TAG, TONE, autoComment, buildBranches, buildLines, evalLabel, playerLine, plyLabel, shareNotes } from "./review.js?v=v5.5.1";
 
 // V4 (Concept 3 craft): thinner sculpted frame lip so the grid and pieces grow ~4% and the
 // turned-wood discs can be ~9% chunkier without touching each other.
@@ -583,6 +583,7 @@ function syncChrome() {
 
   const result = document.getElementById("result");
   result.hidden = S.status === "playing" || S.resultDismissed;
+  revealResultCard();
   if (S.status !== "playing") fillResult();
   const ms = S.clockOn ? Date.now() - S.startedAt : S.frozenMs;
   document.getElementById("timer").textContent = formatMs(ms);
@@ -1503,7 +1504,7 @@ const TONE_COLOR = { good: "#3f8f52", bad: "#c4372c", warn: "#b5821f", plain: "#
 async function loadReview(meta) {
   if (!meta.review) return null;
   if (reviewCache.has(meta.slug)) return reviewCache.get(meta.slug);
-  const res = await fetch(new URL(meta.review + "?v=v5.5", document.baseURI));
+  const res = await fetch(new URL(meta.review + "?v=v5.5.1", document.baseURI));
   if (!res.ok) throw new Error(String(res.status));
   const data = await res.json();
   reviewCache.set(meta.slug, data);
@@ -1772,7 +1773,7 @@ async function openReview(lineId) {
   const want = R.lines.find((x) => x.id === lineId) || R.lines[0];
   selectReviewLine(want.id, 0);
   syncChrome();
-  board.scrollIntoView({ behavior: MOTION ? "auto" : "smooth", block: "start" });
+  scrollReviewTop();
 }
 
 function closeReview() {
@@ -1830,6 +1831,7 @@ function wireReview() {
 async function main() {
   wire();
   wireReview();
+  wireScrollHint();
   for (const card of document.querySelectorAll("[data-puzzle]")) {
     card.addEventListener("click", async () => {
       unlockAudio();
@@ -1862,3 +1864,69 @@ async function main() {
 }
 
 main();
+
+/* ===================== V5.5.1 手機往下滑提示 ===================== */
+const SCROLL_HINT_KEY = "gupu.scrollHintSeen";
+const scrollHintMobile = () => window.matchMedia("(max-width: 600px)").matches;
+let scrollHintDone = false;
+function scrollHintSeen() {
+  try { return localStorage.getItem(SCROLL_HINT_KEY) === "1"; } catch { return scrollHintDone; }
+}
+function markScrollHintSeen() {
+  scrollHintDone = true;
+  try { localStorage.setItem(SCROLL_HINT_KEY, "1"); } catch { /* storage blocked: remember for this page only */ }
+}
+function hideScrollHint(remember) {
+  const el = document.getElementById("scroll-hint");
+  if (el) el.hidden = true;
+  if (remember) markScrollHintSeen();
+}
+function updateScrollHint() {
+  const el = document.getElementById("scroll-hint");
+  if (!el) return;
+  if (scrollHintDone || scrollHintSeen()) { el.hidden = true; return; }
+  if (window.scrollY > 24) { hideScrollHint(true); return; }
+  const overlayOpen = ["nick-modal", "result", "codex-modal"].some((id) => { const o = document.getElementById(id); return o && !o.hidden; });
+  const canScroll = document.documentElement.scrollHeight > window.innerHeight + 80;
+  el.hidden = !(scrollHintMobile() && canScroll && !overlayOpen && !R.active);
+}
+function wireScrollHint() {
+  const el = document.getElementById("scroll-hint");
+  if (!el) return;
+  if (window.scrollY > 24) markScrollHintSeen();
+  window.addEventListener("scroll", () => {
+    if (!scrollHintDone && window.scrollY > 24) hideScrollHint(true);
+    else updateScrollHint();
+  }, { passive: true });
+  window.addEventListener("resize", updateScrollHint, { passive: true });
+  // overlays opening / closing and review mode change whether the hint may show
+  const mo = new MutationObserver(() => updateScrollHint());
+  for (const id of ["nick-modal", "result", "codex-modal"]) { const o = document.getElementById(id); if (o) mo.observe(o, { attributes: true, attributeFilter: ["hidden"] }); }
+  mo.observe(document.getElementById("game"), { attributes: true, attributeFilter: ["data-review"] });
+  setTimeout(updateScrollHint, 400);
+}
+function isMobileLayout() { return window.matchMedia("(max-width: 600px)").matches; }
+/** Review on phones: put the board top at the top of the screen so board + commentary + controls share one screen. */
+function scrollReviewTop() {
+  const wrap = document.querySelector(".board-wrap");
+  if (!isMobileLayout()) { board.scrollIntoView({ behavior: MOTION ? "auto" : "smooth", block: "start" }); return; }
+  const top = wrap.getBoundingClientRect().top + window.scrollY - 4;
+  window.scrollTo({ top: Math.max(0, top), behavior: MOTION ? "auto" : "smooth" });
+}
+let resultWasShown = false;
+function revealResultCard() {
+  const overlay = document.getElementById("result");
+  const shown = overlay && !overlay.hidden;
+  if (shown && !resultWasShown) {
+    const report = overlay.querySelector(".report");
+    if (report) report.scrollTop = 0;
+    overlay.scrollTop = 0;
+    // phones: bring the board to the top behind the 戰報, so closing it lands on the board + 覆盤 button
+    if (isMobileLayout()) {
+      const wrap = document.querySelector(".board-wrap");
+      const top = wrap.getBoundingClientRect().top + window.scrollY - 4;
+      window.scrollTo({ top: Math.max(0, top), behavior: "auto" });
+    }
+  }
+  resultWasShown = !!shown;
+}
