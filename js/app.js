@@ -1,5 +1,5 @@
 import { chooseMove } from "./fallback-ai.js";
-import { DEFAULT_SLUG, PUZZLES, puzzleUrl, slugFromSearch, walkthroughOf } from "./puzzles.js?v=v5.5.1";
+import { DEFAULT_SLUG, PUZZLES, puzzleUrl, slugFromSearch, walkthroughOf } from "./puzzles.js?v=v5.6";
 import {
   DEFAULT_REGION,
   cleanRegion,
@@ -35,7 +35,7 @@ import {
   unlockAudio,
   wireAudioUnlock,
 } from "./sfx.js?v=v5.4";
-import { TAG, TONE, autoComment, buildBranches, buildLines, evalLabel, playerLine, plyLabel, shareNotes } from "./review.js?v=v5.5.1";
+import { TAG, TONE, autoComment, buildBranches, buildLines, evalLabel, playerLine, plyLabel, shareNotes } from "./review.js?v=v5.6";
 
 // V4 (Concept 3 craft): thinner sculpted frame lip so the grid and pieces grow ~4% and the
 // turned-wood discs can be ~9% chunkier without touching each other.
@@ -797,7 +797,9 @@ async function finish(end, info, extra = {}) {
     // A held draw is won by the puzzle's one key move (七星聚會 炮二平四 / 蚯蚓降龍 兵一進一), not by
     // whatever quiet move happened to close the repetition; losses still name the losing move.
     const firstCn = S.log.length ? S.log[0].cn : "";
-    S.decisiveCn = info.end === "draw" && firstCn === S.meta.keyMoveCn ? S.meta.keyMoveCn : info.cn;
+    // V5.6: 野馬操田 has two holding first moves (keyMovesCn); either one is the key move of a held draw.
+    const keys = S.meta.keyMovesCn || [S.meta.keyMoveCn];
+    S.decisiveCn = info.end === "draw" && keys.includes(firstCn) ? firstCn : info.cn;
     S.explain = info.comment || synthesize(info);
   } else if (!S.decisiveCn) {
     const lastRed = [...S.log].reverse().find((x) => x.side === "w");
@@ -815,6 +817,7 @@ async function finish(end, info, extra = {}) {
     replies: S.replies,
     end: S.status,
     firstCheck: S.firstCheck,
+    perp: !!(info && info.loop && info.end === "black_win"),
   });
   S.freshCodex = ids.filter((id) => !S.codex.has(id));
   if (ids.length) S.codex = new Set(unlockCodex(ids, S.meta.id));
@@ -910,9 +913,17 @@ async function runTurn(uci) {
     preview.make(info.replyUci);
     nextKey = preview.key();
   }
-  const terminal = info && (info.end === "draw" || info.end === "black_win" || info.end === "red_win");
+  // V5.6: a tree end marked loop only counts when this game really repeated the position: a repetition draw on its
+  // 2nd occurrence, 長將作負 (perpetual check) on its 3rd. Reaching the node by another move order just continues in the tree.
+  const loopNeed = info && info.loop ? (info.end === "draw" ? 1 : 2) : 0;
+  const loopReal = !(info && info.loop) || (S.seen.get(nextKey) || 0) >= loopNeed;
+  const terminal = info && loopReal && (info.end === "draw" || info.end === "black_win" || info.end === "red_win");
   const leaving = !terminal && (!info || info.end === "ongoing" || !S.nodes[nextKey]);
-  let text = info ? (info.comment || synthesize(info)) : "你走出" + cn + "。這步不在古譜應著裡，本地 AI 接手續弈。";
+  let text = info ? info.comment || synthesize(info) : "你走出" + cn + "。這步不在古譜應著裡，本地 AI 接手續弈。";
+  if (info && !loopReal) {
+    const warn = info.end !== "draw" && (S.seen.get(nextKey) || 0) >= 1;
+    text = info.cn + "，黑方" + info.replyCn + "。" + (warn ? "局面又重複了！再這樣一將再將，就是長將，按棋規長將作負。" : "");
+  }
   if (leaving && info) text += " 古譜樹到此為止，接下來由本地 AI 續弈。";
   S.comment = text;
   S.scoreText = info ? scoreLabel(info.score) : "";
@@ -1408,7 +1419,7 @@ const treeCache = new Map();
 
 async function loadTree(meta) {
   if (treeCache.has(meta.slug)) return treeCache.get(meta.slug);
-  const res = await fetch(new URL(meta.tree + "?v=v5.3", document.baseURI));
+  const res = await fetch(new URL(meta.tree + "?v=v5.6", document.baseURI));
   if (!res.ok) throw new Error(String(res.status));
   const tree = await res.json();
   treeCache.set(meta.slug, tree);
@@ -1504,7 +1515,7 @@ const TONE_COLOR = { good: "#3f8f52", bad: "#c4372c", warn: "#b5821f", plain: "#
 async function loadReview(meta) {
   if (!meta.review) return null;
   if (reviewCache.has(meta.slug)) return reviewCache.get(meta.slug);
-  const res = await fetch(new URL(meta.review + "?v=v5.5.1", document.baseURI));
+  const res = await fetch(new URL(meta.review + "?v=v5.6", document.baseURI));
   if (!res.ok) throw new Error(String(res.status));
   const data = await res.json();
   reviewCache.set(meta.slug, data);

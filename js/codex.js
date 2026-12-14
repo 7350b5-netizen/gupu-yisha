@@ -86,3 +86,36 @@ export function qiuyinCodexUnlockedBy(run) {
   if (end === "draw" && u[0] === "i4i5") ids.push("hold");
   return ids;
 }
+
+/**
+ * 《千里獨行》圖鑑（V5.6）。條件對照 data/qianli_tree.json；根節點 17 手分數為 Pikafish 深度 34 全著法掃描：
+ * 只有車五平二不輸；三種將軍兵五進一 8 步、兵五平六 12 步、兵五平四 18 步被殺；車五平八 21 步被殺；
+ * 車離中路（平三／平七／平九／平一、退一、進三）4 步被殺，車五進一 3 步被殺。
+ */
+export const QIANLI_CODEX_ENTRIES = [
+  { id: "quick", title: "車離中路", detail: "起手車五離開中路或只進退一兩步（平三、平七、平九、平一、退一、進一、進三），4 步內被殺" },
+  { id: "pawn", title: "送兵入口", detail: "起手「兵五進一」將軍，黑方士四退五吃兵，8 步被殺" },
+  { id: "left", title: "橫兵將軍", detail: "起手「兵五平六」將軍，黑方馬七進五回防，12 步被殺" },
+  { id: "right", title: "將門躲閃", detail: "起手「兵五平四」將軍，黑將五平四躲開，18 步被殺" },
+  { id: "far", title: "繞遠路", detail: "起手「車五平八」繞到另一邊，撐得最久也是 21 步被殺" },
+  { id: "hold", title: "唯一活路", detail: "起手「車五平二」不將軍，一路守和《千里獨行》" },
+];
+
+const QIANLI_QUICK = new Set(["e2g2", "e2c2", "e2a2", "e2i2", "e2e1", "e2e3", "e2e5"]);
+
+/**
+ * @param {{redUcis:string[], replies?:string[], end:string}} run
+ * @returns {string[]}
+ */
+export function qianliCodexUnlockedBy(run) {
+  const u = run.redUcis || [];
+  const end = run.end;
+  const ids = [];
+  if (end === "black_win" && QIANLI_QUICK.has(u[0])) ids.push("quick");
+  if (end === "black_win" && u[0] === "e7e8") ids.push("pawn");
+  if (end === "black_win" && u[0] === "e7d7") ids.push("left");
+  if (end === "black_win" && u[0] === "e7f7") ids.push("right");
+  if (end === "black_win" && u[0] === "e2b2") ids.push("far");
+  if (end === "draw" && u[0] === "e2h2") ids.push("hold");
+  return ids;
+}
