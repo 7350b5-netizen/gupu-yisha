@@ -997,6 +997,7 @@ h1#title { font-size: 34px; letter-spacing: 0.06em; }
   background: linear-gradient(180deg, #4a2e1a 0%, #33200f 55%, #26170b 100%);
 }
 .chip { border-radius: 999px; padding: 7px 14px 7px 11px; }
+
 /* Global counter pill with big gold numerals. */
 .global-top {
   gap: 6px;
