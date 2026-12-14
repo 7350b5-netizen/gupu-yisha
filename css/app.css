@@ -1533,7 +1533,7 @@ a.yt-cta:focus-visible, .follow-link:focus-visible { outline: 2px solid #e6c47e;
 #codex-modal a.yt-cta { margin-top: 4px; }
 
 
-/* ===================== V5.5 覆盤／看解說（只在 ?review=1 出現） ===================== */
+/* ===================== V5.5 覆盤／看解說（2026-12-14 起對所有人開放） ===================== */
 #game[data-review="1"] .controls,
 #game[data-review="1"] .goal,
 #game[data-review="1"] .status,
