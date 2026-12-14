@@ -1,5 +1,5 @@
 import { chooseMove } from "./fallback-ai.js";
-import { DEFAULT_SLUG, PUZZLES, puzzleUrl, slugFromSearch, walkthroughOf } from "./puzzles.js?v=v5.8";
+import { DEFAULT_SLUG, PUZZLES, puzzleUrl, slugFromSearch, walkthroughOf } from "./puzzles.js?v=v5.8.1";
 import {
   DEFAULT_REGION,
   cleanRegion,
@@ -35,7 +35,7 @@ import {
   unlockAudio,
   wireAudioUnlock,
 } from "./sfx.js?v=v5.4";
-import { TAG, TONE, autoComment, buildBranches, buildLines, evalLabel, playerLine, plyLabel, shareNotes } from "./review.js?v=v5.8";
+import { TAG, TONE, autoComment, buildBranches, buildLines, evalLabel, playerLine, plyLabel, shareNotes } from "./review.js?v=v5.8.1";
 
 // V4 (Concept 3 craft): thinner sculpted frame lip so the grid and pieces grow ~4% and the
 // turned-wood discs can be ~9% chunkier without touching each other.
@@ -1425,7 +1425,7 @@ const treeCache = new Map();
 
 async function loadTree(meta) {
   if (treeCache.has(meta.slug)) return treeCache.get(meta.slug);
-  const res = await fetch(new URL(meta.tree + "?v=v5.8", document.baseURI));
+  const res = await fetch(new URL(meta.tree + "?v=v5.8.1", document.baseURI));
   if (!res.ok) throw new Error(String(res.status));
   const tree = await res.json();
   treeCache.set(meta.slug, tree);
@@ -1521,7 +1521,7 @@ const TONE_COLOR = { good: "#3f8f52", bad: "#c4372c", warn: "#b5821f", plain: "#
 async function loadReview(meta) {
   if (!meta.review) return null;
   if (reviewCache.has(meta.slug)) return reviewCache.get(meta.slug);
-  const res = await fetch(new URL(meta.review + "?v=v5.8", document.baseURI));
+  const res = await fetch(new URL(meta.review + "?v=v5.8.1", document.baseURI));
   if (!res.ok) throw new Error(String(res.status));
   const data = await res.json();
   reviewCache.set(meta.slug, data);
@@ -1891,7 +1891,7 @@ const fmtNum = (n) => Number(n).toLocaleString("en-US");
 function engineStat() { return ENGINE_STATS && S.slug ? ENGINE_STATS[S.slug] || null : null; }
 async function loadEngineStats() {
   try {
-    const res = await fetch(new URL("./data/engine_stats.json?v=v5.8", document.baseURI));
+    const res = await fetch(new URL("./data/engine_stats.json?v=v5.8.1", document.baseURI));
     if (!res.ok) return;
     ENGINE_STATS = (await res.json()).puzzles || null;
     paintEnginePlaque();

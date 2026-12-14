@@ -213,7 +213,7 @@ function treePly(tree, key, f, prevInfo) {
 export function holdingLineFromTree(tree) {
   const moves = [];
   for (const h of tree.puzzle.holdingLine || []) moves.push(h.uci, h.replyUci);
-  return { id: "hold", title: "引擎守和主線", short: "守和主線", kind: "main", moves, fromTree: true, intro: "Pikafish 預先算好的守和路線：每一步都附上引擎評估。" };
+  return { id: "hold", title: "引擎守和主線", short: "守和主線", kind: "main", moves, fromTree: true, intro: "引擎預先算好的守和路線：每一步都附上引擎評估。" };
 }
 
 /** Index of every Layer-1 ply by "positionKey|uci" so the player's own game can reuse the notes. */
