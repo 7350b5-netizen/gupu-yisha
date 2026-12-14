@@ -28,7 +28,7 @@
   <link rel="preload" href="./assets/v5/board-frame.svg?v=v5.2" as="image" type="image/svg+xml" />
   <link rel="preload" href="./assets/v52/piece-matte.svg?v=v5.2" as="image" type="image/svg+xml" />
   <link rel="preload" href="./assets/v52/btn-tile-walnut.svg?v=v5.2" as="image" type="image/svg+xml" />
-  <link rel="stylesheet" href="./css/app.css?v=v5.7" />
+  <link rel="stylesheet" href="./css/app.css?v=v5.8" />
 </head>
 <body>
   <svg class="defs-v4" width="0" height="0" aria-hidden="true" focusable="false">
@@ -58,6 +58,15 @@
       </header>
 
       <p id="global-top" class="global-top" data-testid="global-top" data-state="loading" aria-live="polite">全球累計人次挑戰・載入中…</p>
+
+      <div id="engine-wrap" class="engine-wrap" data-testid="engine-wrap" hidden>
+        <button type="button" id="engine-plaque" class="engine-plaque" data-testid="engine-plaque" aria-expanded="false" aria-controls="engine-detail">
+          <span class="ep-line1" data-testid="engine-line1"><span class="ep-label">引擎全盤演算</span><span class="ep-nums"><b id="ep-pos"></b> 局面・<b id="ep-mv"></b> 走法・逐一驗證<b id="ep-err"></b></span></span>
+          <span class="ep-line2" id="ep-hl" data-testid="engine-highlight"></span>
+          <span class="ep-caret" aria-hidden="true">▾</span>
+        </button>
+        <div id="engine-detail" class="engine-detail" data-testid="engine-detail" hidden><ul id="ep-detail"></ul></div>
+      </div>
 
       <div class="board-wrap">
         <svg id="board" data-testid="board" viewBox="0 0 424 492" aria-label="七星聚會棋盤"></svg>
@@ -221,6 +230,7 @@
       </div>
       <p id="result-move" class="report-move" data-testid="result-move"></p>
       <p id="result-explain" class="report-explain" data-testid="result-explain"></p>
+      <p id="result-engine" class="report-engine" data-testid="result-engine" hidden></p>
       <p id="result-codex-note" class="report-note" data-testid="result-codex-note"></p>
       <p id="result-rank" class="report-rank" data-testid="result-rank" hidden></p>
       <div class="report-actions">
@@ -236,6 +246,6 @@
   </div>
 
   <noscript><p class="boot-error">請開啟 JavaScript，才能擺上古譜殘局。</p></noscript>
-  <script type="module" src="./js/app.js?v=v5.7"></script>
+  <script type="module" src="./js/app.js?v=v5.8"></script>
 </body>
 </html>
