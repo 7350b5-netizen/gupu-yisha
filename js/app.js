@@ -1,5 +1,7 @@
 import { chooseMove } from "./fallback-ai.js";
-import { DEFAULT_SLUG, PUZZLES, puzzleUrl, slugFromSearch, walkthroughOf } from "./puzzles.js?v=v5.8.2";
+import { ENGINE_STATE, engineMove, preloadEngine } from "./engine.js?v=v5.9.0";
+import { repetitionKind } from "./repeat.js?v=v5.9.0";
+import { DEFAULT_SLUG, PUZZLES, puzzleUrl, slugFromSearch, walkthroughOf } from "./puzzles.js?v=v5.9.0";
 import {
   DEFAULT_REGION,
   cleanRegion,
@@ -35,7 +37,7 @@ import {
   unlockAudio,
   wireAudioUnlock,
 } from "./sfx.js?v=v5.4";
-import { TAG, TONE, autoComment, buildBranches, buildLines, evalLabel, playerLine, plyLabel, shareNotes } from "./review.js?v=v5.8.2";
+import { TAG, TONE, autoComment, buildBranches, buildLines, evalLabel, playerLine, plyLabel, shareNotes } from "./review.js?v=v5.9.0";
 
 // V4 (Concept 3 craft): thinner sculpted frame lip so the grid and pieces grow ~4% and the
 // turned-wood discs can be ~9% chunkier without touching each other.
@@ -239,6 +241,10 @@ function bump() {
   const n = (S.seen.get(key) || 0) + 1;
   S.seen.set(key, n);
   return n;
+}
+
+function repetitionKindNow() {
+  return repetitionKind(S.log, S.pos.key(), S.startKey);
 }
 
 function moveGivesCheck(uci) {
@@ -753,7 +759,7 @@ function fillResult() {
   else if (S.status === "draw") {
     title = S.reason === "limit" ? "下得夠長了，這局先算和。" : "三次重複，這局先算和。";
   } else if (S.status === "red_win") {
-    title = S.reason === "stalemate" ? "勝利！黑方困斃，無子可走！" : "勝利！你將死了黑方！";
+    title = S.reason === "perpetual_black" ? "勝利！黑方長將判負！" : S.reason === "stalemate" ? "勝利！黑方困斃，無子可走！" : "勝利！你將死了黑方！";
   }
   let badge = "踩坑陣亡";
   if (pure) badge = "無悔棋・純血破局";
@@ -795,7 +801,7 @@ function fillResult() {
 
 async function finish(end, info, extra = {}) {
   S.treeEnd = info && info.end ? info.end : S.treeEnd;
-  S.perp = !!(info && info.loop && info.end === "black_win");
+  S.perp = !!(info && info.loop && info.end === "black_win") || extra.reason === "perpetual";
   S.status = end;
   S.resultDismissed = false;
   S.reason = extra.reason || (info ? "tree" : "rules");
@@ -812,6 +818,8 @@ async function finish(end, info, extra = {}) {
     S.decisiveCn = lastRed ? lastRed.cn : "";
     S.explain = extra.reason === "stalemate" ? "困斃，無子可走。" : "將軍，無子可解。";
   }
+  if (S.reason === "perpetual") S.explain = "紅方長將判負（依亞洲象棋規則：一方連續將軍造成重複局面且不變著，判負）。";
+  if (S.reason === "perpetual_black") S.explain = "黑方長將判負（依亞洲象棋規則：一方連續將軍造成重複局面且不變著，判負）。";
   if (S.reason === "stalemate" && S.status === "black_win" && !String(S.explain).includes("困斃")) {
     S.explain = "困斃，無子可走。" + S.explain;
   }
@@ -857,7 +865,28 @@ async function finish(end, info, extra = {}) {
   paint();
 }
 
-function aiMove() {
+// Test build: off-tree replies come from the in-browser engine (lazy-loaded), falling back to the built-in AI.
+// ?engine=0 switches the engine off entirely (identical to the live game); ?engms=N sets the per-move time.
+const ENGINE_ON = !/[?&]engine=0(&|$)/.test(location.search);
+const ENGINE_MS = Math.min(5000, Math.max(300, Number((location.search.match(/[?&]engms=(\d+)/) || [])[1]) || 1500));
+
+async function aiMove() {
+  if (ENGINE_ON) {
+    try {
+      const legal = S.pos.legalMoves();
+      if (legal.length) {
+        // Watchdog: whatever happens inside the engine, the game waits at most ENGINE_MS + 9 s before the built-in AI answers.
+        const e = await Promise.race([
+          engineMove(S.pos.fen(), legal.map((x) => x.uci), { movetime: ENGINE_MS, waitLoadMs: 6000, history: { fen: S.puzzle && S.puzzle.startFen, moves: S.log.map((x) => x.uci) } }),
+          new Promise((r) => setTimeout(() => r(null), ENGINE_MS + 9000)),
+        ]);
+        if (e) return { uci: e.uci, cn: S.pos.notation(e.uci), score: 0, depth: e.depth, engine: true };
+        ENGINE_STATE.fallbacks += 1;
+      }
+    } catch {
+      ENGINE_STATE.fallbacks += 1;
+    }
+  }
   try {
     const m = chooseMove(S.pos, { maxDepth: 4, minDepth: 3, budgetMs: 180, nodeLimit: 40000 });
     if (m && S.pos.legalMoves().some((x) => x.uci === m.uci)) return m;
@@ -892,7 +921,8 @@ async function animateMove(uci) {
     { duration: ANIM_MS, easing: "ease-out", fill: "forwards" }
   );
   try {
-    await anim.finished;
+    // Never let a stalled animation clock (throttled / hidden tab, heavy load) hold the turn: move on after ANIM_MS + 400 ms.
+    await Promise.race([anim.finished, new Promise((r) => setTimeout(r, ANIM_MS + 400))]);
   } catch {
     /* node replaced */
   }
@@ -934,6 +964,7 @@ async function runTurn(uci) {
   S.comment = text;
   S.scoreText = info ? scoreLabel(info.score) : "";
   if (leaving) S.fallback = true;
+  if (leaving && ENGINE_ON) preloadEngine().catch(() => {});
   if (leaving && !S.offTree) {
     // V5.4: remember the first position the precomputed tree doesn't cover, so Koko can add it later.
     S.offTree = true;
@@ -945,8 +976,10 @@ async function runTurn(uci) {
       S.offTreeMove = "樹尾：" + cn + " (" + uci + ") → " + (info.replyCn || "") + " (" + info.replyUci + ")";
     }
   }
+  // Test build: start fetching the engine once the player is actually playing, so it is ready when the tree ends.
+  if (ENGINE_ON && !S.fallback) preloadEngine().catch(() => {});
   S.redUcis.push(uci);
-  S.log.push({ side: "w", uci, cn, callout: "" });
+  S.log.push({ side: "w", uci, cn, callout: "", chk: !!gives });
   S.last = { from: uci.slice(0, 2), to: uci.slice(2, 4) };
   syncChrome();
   if (caps) playCapture();
@@ -984,7 +1017,7 @@ async function runTurn(uci) {
   else if (replyCheck) parts.push("將軍！");
   S.callout = parts.join("\n");
   S.replies.push(reply);
-  S.log.push({ side: "b", uci: reply, cn: replyCn, callout: S.callout });
+  S.log.push({ side: "b", uci: reply, cn: replyCn, callout: S.callout, chk: !!(replyCheck || replyDisc) });
   S.last = { from: reply.slice(0, 2), to: reply.slice(2, 4) };
   syncChrome();
   if (replyCaps) playCapture();
@@ -993,12 +1026,23 @@ async function runTurn(uci) {
   await animateMove(reply);
   S.pos.make(reply);
   const repeats = bump();
+  S.log[S.log.length - 1].k = S.pos.key();
 
   if (terminal) {
     await finish(info.end === "red_win" ? "red_win" : info.end, info);
     return;
   }
   if (leaving) S.fallback = true;
+  // Test build: off the tree, 長將 (perpetual check) is judged like the tree does. Repetition 2 = warning, 3 = the checker loses.
+  const perpKind = S.fallback && repeats >= 2 ? repetitionKindNow() : "";
+  if (repeats >= 3 && perpKind === "red") {
+    await finish("black_win", null, { reason: "perpetual" });
+    return;
+  }
+  if (repeats >= 3 && perpKind === "black") {
+    await finish("red_win", null, { reason: "perpetual_black" });
+    return;
+  }
   if (S.fallback && repeats >= 3) {
     await finish("draw", null, { reason: "repeat" });
     return;
@@ -1012,12 +1056,17 @@ async function runTurn(uci) {
     await finish("draw", null, { reason: "limit" });
     return;
   }
+  if (repeats === 2 && perpKind) {
+    S.comment = perpKind === "red" ? "注意：依亞洲象棋規則，禁止長將，請變著。" : "黑方連續將軍造成重複，依亞洲象棋規則，長將的一方判負。";
+    toast(S.comment);
+  }
   S.busy = false;
   paint();
 }
 
 async function playerMove(uci) {
   if (S.busy || S.status !== "playing" || !S.pos || S.pos.side !== "w") return;
+  window.__gupuMoved = true;
   if (!S.redUcis.length) maybeMuteHint();
   S.busy = true;
   syncChrome();
@@ -1371,6 +1420,15 @@ function wire() {
     writeProfile({ muted: S.muted });
     paint();
   });
+  document.getElementById("rules-open").addEventListener("click", () => {
+    document.getElementById("rules-modal").hidden = false;
+  });
+  document.getElementById("rules-close").addEventListener("click", () => {
+    document.getElementById("rules-modal").hidden = true;
+  });
+  document.getElementById("rules-modal").addEventListener("click", (event) => {
+    if (event.target.id === "rules-modal") document.getElementById("rules-modal").hidden = true;
+  });
   document.getElementById("codex-open").addEventListener("click", openCodex);
   document.getElementById("codex-close").addEventListener("click", () => {
     document.getElementById("codex-modal").hidden = true;
@@ -1400,6 +1458,10 @@ function wire() {
   });
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
+    if (!document.getElementById("rules-modal").hidden) {
+      document.getElementById("rules-modal").hidden = true;
+      return;
+    }
     if (R.active && document.getElementById("codex-modal").hidden) {
       closeReview();
     } else if (!document.getElementById("codex-modal").hidden) {
@@ -1425,7 +1487,7 @@ const treeCache = new Map();
 
 async function loadTree(meta) {
   if (treeCache.has(meta.slug)) return treeCache.get(meta.slug);
-  const res = await fetch(new URL(meta.tree + "?v=v5.8.2", document.baseURI));
+  const res = await fetch(new URL(meta.tree + "?v=v5.9.0", document.baseURI));
   if (!res.ok) throw new Error(String(res.status));
   const tree = await res.json();
   treeCache.set(meta.slug, tree);
@@ -1521,7 +1583,7 @@ const TONE_COLOR = { good: "#3f8f52", bad: "#c4372c", warn: "#b5821f", plain: "#
 async function loadReview(meta) {
   if (!meta.review) return null;
   if (reviewCache.has(meta.slug)) return reviewCache.get(meta.slug);
-  const res = await fetch(new URL(meta.review + "?v=v5.8.2", document.baseURI));
+  const res = await fetch(new URL(meta.review + "?v=v5.9.0", document.baseURI));
   if (!res.ok) throw new Error(String(res.status));
   const data = await res.json();
   reviewCache.set(meta.slug, data);
@@ -1891,7 +1953,7 @@ const fmtNum = (n) => Number(n).toLocaleString("en-US");
 function engineStat() { return ENGINE_STATS && S.slug ? ENGINE_STATS[S.slug] || null : null; }
 async function loadEngineStats() {
   try {
-    const res = await fetch(new URL("./data/engine_stats.json?v=v5.8.2", document.baseURI));
+    const res = await fetch(new URL("./data/engine_stats.json?v=v5.9.0", document.baseURI));
     if (!res.ok) return;
     ENGINE_STATS = (await res.json()).puzzles || null;
     paintEnginePlaque();
@@ -2000,7 +2062,7 @@ function updateScrollHint() {
   if (R.active) markReviewOpened();
   if (scrollHintDone || reviewOpened()) { el.hidden = true; return; }
   if (window.scrollY > 24) { hideScrollHint(); return; }
-  const overlayOpen = ["nick-modal", "result", "codex-modal"].some((id) => { const o = document.getElementById(id); return o && !o.hidden; });
+  const overlayOpen = ["nick-modal", "result", "codex-modal", "rules-modal"].some((id) => { const o = document.getElementById(id); return o && !o.hidden; });
   // "more below": something under the controls (覆盤 button, goal line, library) is still out of view
   const ctl = document.querySelector(".controls");
   const vv = window.visualViewport;
@@ -2038,7 +2100,7 @@ function wireScrollHint() {
   window.addEventListener("pageshow", (e) => { if (e.persisted) { scrollHintDone = false; updateScrollHint(); } });
   // overlays opening / closing and review mode change whether the hint may show
   const mo = new MutationObserver(() => updateScrollHint());
-  for (const id of ["nick-modal", "result", "codex-modal"]) { const o = document.getElementById(id); if (o) mo.observe(o, { attributes: true, attributeFilter: ["hidden"] }); }
+  for (const id of ["nick-modal", "result", "codex-modal", "rules-modal"]) { const o = document.getElementById(id); if (o) mo.observe(o, { attributes: true, attributeFilter: ["hidden"] }); }
   mo.observe(document.getElementById("game"), { attributes: true, attributeFilter: ["data-review"] });
   setTimeout(updateScrollHint, 400);
   setTimeout(updateScrollHint, 1500);

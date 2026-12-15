@@ -1,0 +1,7 @@
+This folder holds a WebAssembly build of Fairy-Stockfish (fairy-stockfish-nnue.wasm 1.1.12), a free chess-variant engine,
+licensed under the GNU General Public License v3 (see Copying.txt; authors in AUTHORS). Used unmodified as the opponent's
+move-search engine for xiangqi positions that leave the pre-computed tree.
+
+Corresponding source code:
+  https://github.com/fairy-stockfish/Fairy-Stockfish          (engine)
+  https://github.com/fairy-stockfish/fairy-stockfish.wasm      (WebAssembly build, npm package fairy-stockfish-nnue.wasm)

@@ -369,7 +369,7 @@ h1 {
   border-color: #e7b2a4;
   color: #fffaf6;
 }
-#nick-skip, #codex-close, #rematch, #result-codex {
+#nick-skip, #codex-close, #rules-close, #rematch, #result-codex {
   background: transparent;
 }
 
@@ -1740,7 +1740,7 @@ a.yt-cta:focus-visible, .follow-link:focus-visible { outline: 2px solid #e6c47e;
   background: transparent;
   border-style: solid;
   border-width: 3px 11px 5px 11px;
-  border-image: url("../assets/v52/plaque-banner-walnut.svg?v=v5.8.2") 40 64 52 56 fill / 3px 11px 5px 11px / 0 stretch;
+  border-image: url("../assets/v52/plaque-banner-walnut.svg?v=v5.9.0") 40 64 52 56 fill / 3px 11px 5px 11px / 0 stretch;
   border-radius: 0;
   box-shadow: none;
   -webkit-tap-highlight-color: transparent;
@@ -1761,3 +1761,11 @@ a.yt-cta:focus-visible, .follow-link:focus-visible { outline: 2px solid #e6c47e;
 .report-engine[hidden] { display: none; }
 #game[data-review="1"] .engine-wrap { display: none; }
 @media (min-width: 601px) { .global-top { min-height: 56px; margin-bottom: 8px; } .global-top .gnum { font-size: 25px; } .ep-line1 { font-size: 13px; } .ep-line2 { font-size: 15px; } }
+
+/* test build: 規則說明 */
+#rules-modal { z-index: 60; }
+.rules-row { margin: 6px 0 0; text-align: center; font-size: 13px; }
+#rules-open { background: none; border: 0; color: #e8c98a; text-decoration: underline; text-underline-offset: 3px; padding: 6px 12px; min-height: 36px; font: inherit; cursor: pointer; }
+.rules-list { list-style: none; margin: 8px 0 12px; padding: 0; display: grid; gap: 8px; text-align: left; }
+.rules-list li { font-size: 14px; line-height: 1.6; padding: 8px 10px; border-radius: 10px; background: rgba(120, 80, 30, 0.1); }
+.rules-list b { color: #8a3a22; }
