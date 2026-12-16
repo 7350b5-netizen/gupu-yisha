@@ -8,7 +8,7 @@
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#1a120c" />
-  <meta name="description" content="古譜一殺：江湖四大名局互動殘局（七星聚會、蚯蚓降龍、野馬操田、千里獨行）。紅先，走出唯一和棋活路。" />
+  <meta name="description" content="古譜一殺：古譜殘局互動實戰（七星聚會、蚯蚓降龍、野馬操田、千里獨行、炮打兩狼關、小征東、大征西、開窗邀月、策馬入城、鴻門宴、火燒連營）。紅先，走出唯一活路。" />
   <title>古譜一殺｜七星聚會</title>
   <link rel="canonical" href="https://rayimagestudio.com/gupu-yisha/" />
   <meta property="og:type" content="website" />
@@ -32,7 +32,7 @@
   <link rel="preload" href="./assets/v5/board-frame.svg?v=v5.2" as="image" type="image/svg+xml" />
   <link rel="preload" href="./assets/v52/piece-matte.svg?v=v5.2" as="image" type="image/svg+xml" />
   <link rel="preload" href="./assets/v52/btn-tile-walnut.svg?v=v5.2" as="image" type="image/svg+xml" />
-  <link rel="stylesheet" href="./css/app.css?v=v5.9.1" />
+  <link rel="stylesheet" href="./css/app.css?v=v5.9.2" />
 </head>
 <body>
   <svg class="defs-v4" width="0" height="0" aria-hidden="true" focusable="false">
@@ -168,6 +168,41 @@
             <p>江湖四大名局・紅先和</p>
             <span>點我挑戰</span>
           </button>
+          <button type="button" class="card open" data-puzzle="paoda" data-testid="card-paoda" aria-pressed="false">
+            <h3>炮打兩狼關</h3>
+            <p>江湖八大排局・紅先和</p>
+            <span>點我挑戰</span>
+          </button>
+          <button type="button" class="card open" data-puzzle="xiaozhengdong" data-testid="card-xiaozhengdong" aria-pressed="false">
+            <h3>小征東</h3>
+            <p>江湖八大排局・紅先和</p>
+            <span>點我挑戰</span>
+          </button>
+          <button type="button" class="card open" data-puzzle="dazhengxi" data-testid="card-dazhengxi" aria-pressed="false">
+            <h3>大征西</h3>
+            <p>江湖八大排局・紅先和</p>
+            <span>點我挑戰</span>
+          </button>
+          <button type="button" class="card open" data-puzzle="kaichuang" data-testid="card-kaichuang" aria-pressed="false">
+            <h3>開窗邀月</h3>
+            <p>適情雅趣・紅先勝</p>
+            <span>點我挑戰</span>
+          </button>
+          <button type="button" class="card open" data-puzzle="cema" data-testid="card-cema" aria-pressed="false">
+            <h3>策馬入城</h3>
+            <p>適情雅趣・紅先勝</p>
+            <span>點我挑戰</span>
+          </button>
+          <button type="button" class="card open" data-puzzle="hongmen" data-testid="card-hongmen" aria-pressed="false">
+            <h3>鴻門宴</h3>
+            <p>百局象棋譜・紅先黑勝</p>
+            <span>點我挑戰</span>
+          </button>
+          <button type="button" class="card open" data-puzzle="huoshao" data-testid="card-huoshao" aria-pressed="false">
+            <h3>火燒連營</h3>
+            <p>江湖排局・紅先黑勝</p>
+            <span>點我挑戰</span>
+          </button>
           <button type="button" class="card locked" aria-disabled="true">
             <h3>街頭騙局系列</h3>
             <p>入門殺著</p>
@@ -230,7 +265,9 @@
         <li><b>長將作負</b>：依亞洲象棋規則，禁止長將。一方連續將軍、造成局面重複又不變著，該方判負。第二次重複先提醒，第三次判負；雙方都在連續將軍則算和。</li>
         <li><b>一般重複</b>：沒有長將的重複局面算和。古譜內走進守和的循環，第二次回到同一局面就和；離開古譜後，要第三次才和。</li>
         <li><b>長局</b>：離開古譜後，紅方走滿 80 步還沒分勝負，算和。</li>
-        <li><b>守和也算破局</b>：四大名局都是紅先和，照古譜守住和局，就算破局成功。</li>
+        <li><b>守和也算破局</b>：標「紅先和」的局（江湖四大名局、八大排局），照古譜守住和局，就算破局成功。</li>
+        <li><b>紅先勝要將死</b>：標「紅先勝」的局（開窗邀月、策馬入城），一定要把黑方將死才算破局，和棋不算。</li>
+        <li><b>紅先黑勝要撐久</b>：標「紅先黑勝」的局（鴻門宴、火燒連營），引擎算過紅方怎麼走都會輸，挑戰的是你能撐幾回合；排行榜上撐越多回合排越前。黑方要是放水讓你守和或反殺，就算破局。</li>
       </ul>
       <button type="button" id="rules-close" data-testid="rules-close">關閉</button>
     </div>
@@ -267,6 +304,6 @@
   </div>
 
   <noscript><p class="boot-error">請開啟 JavaScript，才能擺上古譜殘局。</p></noscript>
-  <script type="module" src="./js/app.js?v=v5.9.1"></script>
+  <script type="module" src="./js/app.js?v=v5.9.2"></script>
 </body>
 </html>

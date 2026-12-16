@@ -1,7 +1,7 @@
 import { chooseMove } from "./fallback-ai.js";
-import { ENGINE_STATE, engineMove, lowDataConnection, preloadEngine } from "./engine.js?v=v5.9.1";
-import { repetitionKind } from "./repeat.js?v=v5.9.1";
-import { DEFAULT_SLUG, PUZZLES, puzzleUrl, slugFromSearch, walkthroughOf } from "./puzzles.js?v=v5.9.1";
+import { ENGINE_STATE, engineMove, lowDataConnection, preloadEngine } from "./engine.js?v=v5.9.2";
+import { repetitionKind } from "./repeat.js?v=v5.9.2";
+import { DEFAULT_SLUG, PUZZLES, puzzleUrl, slugFromSearch, walkthroughOf } from "./puzzles.js?v=v5.9.2";
 import {
   DEFAULT_REGION,
   cleanRegion,
@@ -37,7 +37,7 @@ import {
   unlockAudio,
   wireAudioUnlock,
 } from "./sfx.js?v=v5.4";
-import { TAG, TONE, autoComment, buildBranches, buildLines, evalLabel, playerLine, plyLabel, shareNotes } from "./review.js?v=v5.9.1";
+import { TAG, TONE, autoComment, buildBranches, buildLines, evalLabel, playerLine, plyLabel, shareNotes } from "./review.js?v=v5.9.2";
 
 // V4 (Concept 3 craft): thinner sculpted frame lip so the grid and pieces grow ~4% and the
 // turned-wood discs can be ~9% chunkier without touching each other.
@@ -712,6 +712,8 @@ function buildShare() {
   const pureRun = !S.assisted && !S.usedUndo;
   const n = S.redUcis.length;
   let outcome = S.perp ? "一將再將，長將作負" : "踩進陷阱，被黑方絕殺";
+  // V5.9.2: 紅先黑勝 puzzles (meta.goal === "survive") are about how long Red holds out.
+  if (S.meta.goal === "survive" && S.status === "black_win" && !S.perp) outcome = "撐了 " + n + " 回合才被絕殺";
   if (S.treeEnd === "draw") outcome = "破局成功・守和";
   else if (S.status === "red_win") outcome = "破局成功・紅勝";
   else if (S.status === "draw") outcome = "長局作和";
@@ -724,7 +726,7 @@ function buildShare() {
   const est = engineStat();
   if (est) lines.push("🧠 引擎全盤演算 " + fmtNum(est.redMoves) + " 種走法・逐一驗證 " + est.errors + " 錯誤");
   if (S.rank) lines.push("🏆 全球排行第 " + S.rank + " 名");
-  lines.push(myLabel() + (win ? "：你也走得出那一步嗎？" : "：換你來破局！"));
+  lines.push(myLabel() + (win ? "：你也走得出那一步嗎？" : S.meta.goal === "survive" ? "：你能撐得更久嗎？" : "：換你來破局！"));
   lines.push(shareUrl());
   return lines.join("\n");
 }
@@ -747,6 +749,7 @@ function buildTaunt() {
   if (S.status === "draw") {
     return "【古譜一殺】" + nick + " 在" + T + "跟黑方纏成三次重複，" + time + "／" + n + " 回合作和。你來走那步" + key + "？\n" + url;
   }
+  if (S.meta.goal === "survive" && S.status === "black_win" && !S.perp) return "【古譜一殺】" + nick + " 在紅方必輸的" + T + "撐了 " + n + " 回合（" + time + "）才被黑方絕殺。從「" + key + "」開始，你能撐得更久嗎？\n" + url;
   if (S.perp) return "【古譜一殺】" + nick + " 挑戰" + T + "一將再將不肯變著，" + time + "／" + n + " 回合長將作負。你能走出那步" + key + "嗎？\n" + url;
   return "【古譜一殺】" + nick + " 挑戰" + T + "踩進陷阱，" + time + "／" + n + " 回合被黑方絕殺。敗著「" + move + "」。你能走出那步" + key + "嗎？\n" + url;
 }
@@ -761,7 +764,8 @@ function fillResult() {
   } else if (S.status === "red_win") {
     title = S.reason === "perpetual_black" ? "勝利！黑方長將判負！" : S.reason === "stalemate" ? "勝利！黑方困斃，無子可走！" : "勝利！你將死了黑方！";
   }
-  let badge = "踩坑陣亡";
+  if (S.meta.goal === "survive" && S.status === "black_win" && !S.perp) title = "撐了 " + S.redUcis.length + " 回合！最後還是被黑方絕殺";
+  let badge = S.meta.goal === "survive" && S.status === "black_win" && !S.perp ? "撐過 " + S.redUcis.length + " 回合" : "踩坑陣亡";
   if (pure) badge = "無悔棋・純血破局";
   else if (victory) badge = "輔助破局";
   else if (S.status === "draw") badge = "長局作和";
@@ -800,6 +804,12 @@ function fillResult() {
 }
 
 async function finish(end, info, extra = {}) {
+  // V5.9.2: 紅先勝 puzzles (meta.goal === "win") are only cleared by mating Black; a repetition draw is a plain draw there.
+  if (S.meta.goal === "win" && info && info.end === "draw") {
+    info = Object.assign({}, info, { end: undefined });
+    end = "draw";
+    if (!extra.reason) extra = Object.assign({}, extra, { reason: "repeat" });
+  }
   S.treeEnd = info && info.end ? info.end : S.treeEnd;
   S.perp = !!(info && info.loop && info.end === "black_win") || extra.reason === "perpetual";
   S.status = end;
@@ -957,7 +967,8 @@ async function runTurn(uci) {
   const preview = S.pos.clone();
   preview.make(uci);
   let nextKey = preview.key();
-  if (info) {
+  // V5.9.2: a red move that mates in the tree (紅先勝 puzzles) has no reply.
+  if (info && info.replyUci) {
     preview.make(info.replyUci);
     nextKey = preview.key();
   }
@@ -1499,7 +1510,7 @@ const treeCache = new Map();
 
 async function loadTree(meta) {
   if (treeCache.has(meta.slug)) return treeCache.get(meta.slug);
-  const res = await fetch(new URL(meta.tree + "?v=v5.9.1", document.baseURI));
+  const res = await fetch(new URL(meta.tree + "?v=v5.9.2", document.baseURI));
   if (!res.ok) throw new Error(String(res.status));
   const tree = await res.json();
   treeCache.set(meta.slug, tree);
@@ -1595,7 +1606,7 @@ const TONE_COLOR = { good: "#3f8f52", bad: "#c4372c", warn: "#b5821f", plain: "#
 async function loadReview(meta) {
   if (!meta.review) return null;
   if (reviewCache.has(meta.slug)) return reviewCache.get(meta.slug);
-  const res = await fetch(new URL(meta.review + "?v=v5.9.1", document.baseURI));
+  const res = await fetch(new URL(meta.review + "?v=v5.9.2", document.baseURI));
   if (!res.ok) throw new Error(String(res.status));
   const data = await res.json();
   reviewCache.set(meta.slug, data);
@@ -1965,7 +1976,7 @@ const fmtNum = (n) => Number(n).toLocaleString("en-US");
 function engineStat() { return ENGINE_STATS && S.slug ? ENGINE_STATS[S.slug] || null : null; }
 async function loadEngineStats() {
   try {
-    const res = await fetch(new URL("./data/engine_stats.json?v=v5.9.1", document.baseURI));
+    const res = await fetch(new URL("./data/engine_stats.json?v=v5.9.2", document.baseURI));
     if (!res.ok) return;
     ENGINE_STATS = (await res.json()).puzzles || null;
     paintEnginePlaque();

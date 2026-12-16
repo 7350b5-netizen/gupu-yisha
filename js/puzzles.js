@@ -2,7 +2,7 @@
  * 古譜書庫：每盤棋一筆設定。網址 ?puzzle=<slug>（或完整 id）直接開那一盤；不帶參數開《七星聚會》。
  * 排行榜 / 全球累計用 id（qixing-juhui、qiuyin-xianglong、qianli-duxing…）分開計算，互不影響。
  */
-import { CODEX_ENTRIES, QIUYIN_CODEX_ENTRIES, QIANLI_CODEX_ENTRIES, YEMA_CODEX_ENTRIES, codexUnlockedBy, qiuyinCodexUnlockedBy, qianliCodexUnlockedBy, yemaCodexUnlockedBy } from "./codex.js?v=v5.9.1";
+import { CODEX_ENTRIES, QIUYIN_CODEX_ENTRIES, QIANLI_CODEX_ENTRIES, YEMA_CODEX_ENTRIES, codexUnlockedBy, qiuyinCodexUnlockedBy, qianliCodexUnlockedBy, yemaCodexUnlockedBy, KAICHUANG_CODEX_ENTRIES, kaichuangCodexUnlockedBy, CEMA_CODEX_ENTRIES, cemaCodexUnlockedBy, PAODA_CODEX_ENTRIES, paodaCodexUnlockedBy, XIAOZHENGDONG_CODEX_ENTRIES, xiaozhengdongCodexUnlockedBy, DAZHENGXI_CODEX_ENTRIES, dazhengxiCodexUnlockedBy, HONGMEN_CODEX_ENTRIES, hongmenCodexUnlockedBy, HUOSHAO_CODEX_ENTRIES, huoshaoCodexUnlockedBy } from "./codex.js?v=v5.9.2";
 
 export const PUZZLES = {
   qixing: {
@@ -58,6 +58,92 @@ export const PUZZLES = {
     review: "./data/yema_review.json",
     codex: YEMA_CODEX_ENTRIES,
     unlock: yemaCodexUnlockedBy,
+  },
+  // V5.9.2：影片做過的五局補進遊戲（樹：work/v592/gen/<slug>/，起手數字對照各局 audit）。
+  // 紅先勝的局（goal: "win"）只有將死黑方才算破局，和棋不算。
+  kaichuang: {
+    slug: "kaichuang",
+    id: "kaichuang-yaoyue",
+    title: "開窗邀月",
+    tree: "./data/kaichuang_tree.json",
+    keyMoveCn: "車七進三",
+    goal: "win",
+    // 已發布的 Ep1《開窗邀月》(2026-11-28)
+    youtubeUrl: "https://www.youtube.com/watch?v=TfLRyImmbXM",
+    review: "",
+    codex: KAICHUANG_CODEX_ENTRIES,
+    unlock: kaichuangCodexUnlockedBy,
+  },
+  cema: {
+    slug: "cema",
+    id: "cema-rucheng",
+    title: "策馬入城",
+    tree: "./data/cema_tree.json",
+    keyMoveCn: "兵四進一",
+    goal: "win",
+    // 已發布的 Ep2《策馬入城》(2026-11-30)
+    youtubeUrl: "https://www.youtube.com/watch?v=xhwaLoySuS8",
+    review: "",
+    codex: CEMA_CODEX_ENTRIES,
+    unlock: cemaCodexUnlockedBy,
+  },
+  paoda: {
+    slug: "paoda",
+    id: "paoda-lianglang",
+    title: "炮打兩狼關",
+    tree: "./data/paoda_tree.json",
+    keyMoveCn: "炮四平八",
+    youtubeUrl: "",
+    review: "",
+    codex: PAODA_CODEX_ENTRIES,
+    unlock: paodaCodexUnlockedBy,
+  },
+  xiaozhengdong: {
+    slug: "xiaozhengdong",
+    id: "xiao-zhengdong",
+    title: "小征東",
+    tree: "./data/xiaozhengdong_tree.json",
+    keyMoveCn: "兵五進一",
+    youtubeUrl: "",
+    review: "",
+    codex: XIAOZHENGDONG_CODEX_ENTRIES,
+    unlock: xiaozhengdongCodexUnlockedBy,
+  },
+  dazhengxi: {
+    slug: "dazhengxi",
+    id: "da-zhengxi",
+    title: "大征西",
+    tree: "./data/dazhengxi_tree.json",
+    keyMoveCn: "前炮平四",
+    youtubeUrl: "",
+    review: "",
+    codex: DAZHENGXI_CODEX_ENTRIES,
+    unlock: dazhengxiCodexUnlockedBy,
+  },
+  // 紅先黑勝（goal: "survive"）：古譜與引擎都判紅方必輸，挑戰撐幾回合；排行榜陣亡組本來就是撐越多回合排越前。
+  hongmen: {
+    slug: "hongmen",
+    id: "hongmen-yeyan",
+    title: "鴻門宴",
+    tree: "./data/hongmen_tree.json",
+    keyMoveCn: "前炮平六",
+    goal: "survive",
+    youtubeUrl: "",
+    review: "",
+    codex: HONGMEN_CODEX_ENTRIES,
+    unlock: hongmenCodexUnlockedBy,
+  },
+  huoshao: {
+    slug: "huoshao",
+    id: "huoshao-lianying",
+    title: "火燒連營",
+    tree: "./data/huoshao_tree.json",
+    keyMoveCn: "車三進四",
+    goal: "survive",
+    youtubeUrl: "",
+    review: "",
+    codex: HUOSHAO_CODEX_ENTRIES,
+    unlock: huoshaoCodexUnlockedBy,
   },
 };
 

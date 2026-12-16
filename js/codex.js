@@ -147,3 +147,121 @@ export function yemaCodexUnlockedBy(run) {
   if (end === "draw" && u[0] === "i5i9") ids.push("hold");
   return ids;
 }
+
+
+/**
+ * V5.9.2 新增五局的圖鑑。每一條的步數、應著都對照 data/<slug>_tree.json 根局面（建樹時引擎算出；
+ * 被淺層誤判的走法用古譜驗算資料夾的深層結果覆寫，見各樹 notes）。
+ */
+export const KAICHUANG_CODEX_ENTRIES = [
+  { id: "instant", title: "一步秒殺", detail: "起手 58 種走法裡有 52 種，下一手就被黑方絕殺" },
+  { id: "cannon", title: "先打炮將軍", detail: "起手「炮三平六」將軍，黑方士四退五，8 步被殺" },
+  { id: "order", title: "次序顛倒", detail: "起手先棄「車九平六」，黑方馬二進四，4 步被殺" },
+  { id: "win", title: "開窗邀月", detail: "起手「車七進三」棄車，4 步之內將死黑方" },
+];
+export function kaichuangCodexUnlockedBy(run) {
+  const u = run.redUcis || []; const end = run.end; const ids = [];
+  if (end === "black_win" && u.length === 1) ids.push("instant");
+  if (end === "black_win" && u[0] === "g4d4") ids.push("cannon");
+  if (end === "black_win" && u[0] === "a8d8") ids.push("order");
+  if (end === "red_win" && u[0] === "c6c9") ids.push("win");
+  return ids;
+}
+
+export const CEMA_CODEX_ENTRIES = [
+  { id: "eat", title: "吃士將軍", detail: "起手「兵四平五」吃士將軍，黑方士四進五，9 步被殺" },
+  { id: "horse", title: "看似大優", detail: "起手「馬六進七」，黑方馬七退六，其實 17 步被殺" },
+  { id: "perp", title: "長將作負", detail: "一將再將不肯變著，同一局面第三次出現：按現行棋規長將作負" },
+  { id: "win", title: "策馬入城", detail: "起手「兵四進一」送兵，4 步連將殺" },
+];
+export function cemaCodexUnlockedBy(run) {
+  const u = run.redUcis || []; const end = run.end; const ids = [];
+  if (end === "black_win" && u[0] === "f8e8") ids.push("eat");
+  if (end === "black_win" && u[0] === "d6c8") ids.push("horse");
+  if (end === "black_win" && run.perp) ids.push("perp");
+  if (end === "red_win" && u[0] === "f8f9") ids.push("win");
+  return ids;
+}
+
+export const PAODA_CODEX_ENTRIES = [
+  { id: "instant", title: "一步秒殺", detail: "起手 15 種走法裡有 13 種，下一手就被黑方絕殺" },
+  { id: "bottom", title: "炮打底車", detail: "起手「炮四退八」打底下的車，黑方將四進一，10 步被殺" },
+  { id: "perp", title: "長將作負", detail: "一將再將不肯變著，同一局面第三次出現：按現行棋規長將作負" },
+  { id: "hold", title: "炮打左狼", detail: "起手「炮四平八」打左邊的車，一路守和《炮打兩狼關》" },
+];
+export function paodaCodexUnlockedBy(run) {
+  const u = run.redUcis || []; const end = run.end; const ids = [];
+  if (end === "black_win" && u.length === 1) ids.push("instant");
+  if (end === "black_win" && u[0] === "f9f1") ids.push("bottom");
+  if (end === "black_win" && run.perp) ids.push("perp");
+  if (end === "draw" && u[0] === "f9b9") ids.push("hold");
+  return ids;
+}
+
+export const XIAOZHENGDONG_CODEX_ENTRIES = [
+  { id: "instant", title: "一步秒殺", detail: "起手 47 種走法裡有 42 種，下一手就被黑方絕殺" },
+  { id: "cannon", title: "前炮搶將", detail: "起手「前炮平四」，黑方車六進一，21 步被殺" },
+  { id: "rook", title: "車進底線", detail: "起手「車二進五」，黑方炮五平八，7 步被殺" },
+  { id: "perp", title: "長將作負", detail: "一將再將不肯變著，同一局面第三次出現：按現行棋規長將作負" },
+  { id: "hold", title: "唯一活路", detail: "起手「兵五進一」，一路守和《小征東》" },
+];
+export function xiaozhengdongCodexUnlockedBy(run) {
+  const u = run.redUcis || []; const end = run.end; const ids = [];
+  if (end === "black_win" && u.length === 1) ids.push("instant");
+  if (end === "black_win" && u[0] === "i6f6") ids.push("cannon");
+  if (end === "black_win" && u[0] === "h4h9") ids.push("rook");
+  if (end === "black_win" && run.perp) ids.push("perp");
+  if (end === "draw" && u[0] === "e8e9") ids.push("hold");
+  return ids;
+}
+
+export const DAZHENGXI_CODEX_ENTRIES = [
+  { id: "instant", title: "一步秒殺", detail: "起手 47 種走法裡有 42 種，下一手就被黑方絕殺" },
+  { id: "pawn", title: "吃炮貪功", detail: "起手「兵五進一」吃炮，黑方將六平五，17 步被殺" },
+  { id: "rook", title: "車進底線", detail: "起手「車一進五」，7 步被殺" },
+  { id: "perp", title: "長將作負", detail: "一將再將不肯變著，同一局面第三次出現：按現行棋規長將作負" },
+  { id: "hold", title: "唯一活路", detail: "起手「前炮平四」，一路守和《大征西》" },
+];
+export function dazhengxiCodexUnlockedBy(run) {
+  const u = run.redUcis || []; const end = run.end; const ids = [];
+  if (end === "black_win" && u.length === 1) ids.push("instant");
+  if (end === "black_win" && u[0] === "e8e9") ids.push("pawn");
+  if (end === "black_win" && u[0] === "i4i9") ids.push("rook");
+  if (end === "black_win" && run.perp) ids.push("perp");
+  if (end === "draw" && u[0] === "g6f6") ids.push("hold");
+  return ids;
+}
+
+
+/** V5.9.2 紅先黑勝的兩局：古譜／引擎都判紅方必輸，圖鑑記錄敗法和撐過的回合數。 */
+export const HONGMEN_CODEX_ENTRIES = [
+  { id: "instant", title: "一步秒殺", detail: "起手 45 種走法裡有 41 種，下一手就被黑方絕殺" },
+  { id: "rook", title: "車口送將", detail: "起手「車五平六」將軍，黑方將四退一，7 步被殺" },
+  { id: "perp", title: "長將作負", detail: "一將再將不肯變著，同一局面第三次出現：按現行棋規長將作負" },
+  { id: "s10", title: "撐過 10 回合", detail: "在紅方必輸的《鴻門宴》撐過 10 回合" },
+  { id: "s20", title: "撐過 20 回合", detail: "在紅方必輸的《鴻門宴》撐過 20 回合" },
+];
+export function hongmenCodexUnlockedBy(run) {
+  const u = run.redUcis || []; const end = run.end; const ids = [];
+  if (end === "black_win" && u.length === 1) ids.push("instant");
+  if (end === "black_win" && u[0] === "e8d8") ids.push("rook");
+  if (end === "black_win" && run.perp) ids.push("perp");
+  if (u.length >= 10) ids.push("s10");
+  if (u.length >= 20) ids.push("s20");
+  return ids;
+}
+
+export const HUOSHAO_CODEX_ENTRIES = [
+  { id: "rook", title: "車離中路", detail: "起手「車五平四」，黑方象五進七，15 步被殺" },
+  { id: "perp", title: "長將作負", detail: "一將再將不肯變著，同一局面第三次出現：按現行棋規長將作負" },
+  { id: "s10", title: "撐過 10 回合", detail: "在紅方必輸的《火燒連營》撐過 10 回合" },
+  { id: "s20", title: "撐過 20 回合", detail: "在紅方必輸的《火燒連營》撐過 20 回合（古譜首著「車三進四」最多能撐 37 回合）" },
+];
+export function huoshaoCodexUnlockedBy(run) {
+  const u = run.redUcis || []; const end = run.end; const ids = [];
+  if (end === "black_win" && u[0] === "e8f8") ids.push("rook");
+  if (end === "black_win" && run.perp) ids.push("perp");
+  if (u.length >= 10) ids.push("s10");
+  if (u.length >= 20) ids.push("s20");
+  return ids;
+}

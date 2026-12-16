@@ -213,6 +213,7 @@ function treePly(tree, key, f, prevInfo) {
 export function holdingLineFromTree(tree) {
   const moves = [];
   for (const h of tree.puzzle.holdingLine || []) moves.push(h.uci, h.replyUci);
+  if (tree.puzzle.goalType === "win") return { id: "hold", title: "引擎取勝主線", short: "取勝主線", kind: "main", moves, fromTree: true, intro: "引擎預先算好的取勝路線：每一步都附上引擎評估。" };
   return { id: "hold", title: "引擎守和主線", short: "守和主線", kind: "main", moves, fromTree: true, intro: "引擎預先算好的守和路線：每一步都附上引擎評估。" };
 }
 
