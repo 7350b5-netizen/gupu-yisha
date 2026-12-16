@@ -4,8 +4,10 @@
  * so the caller can fall back to the built-in alpha-beta AI and the game never waits on the engine for long.
  * The engine speaks UCI; its xiangqi ranks are 1..10 where our UCI uses 0..9.
  */
-const ENGINE_URL = new URL("../engine/stockfish.js", import.meta.url).href;
-const HOST_URL = new URL("../engine/host.js?v=v5.9.0", import.meta.url).href;
+// V5.9.1: single-threaded engine in a plain worker (no SharedArrayBuffer / isolation needed, so in-app browsers work too).
+const ENGINE_VER = "v5.9.1";
+const ENGINE_BASE = new URL("../engine-kh/", import.meta.url).href;
+const HOST_URL = new URL("../engine-kh/host.js?v=" + ENGINE_VER, import.meta.url).href;
 
 export const ENGINE_STATE = {
   state: "idle", // idle | loading | ready | failed | unsupported
@@ -27,17 +29,13 @@ let listeners = [];
 let chain = Promise.resolve();
 let waitedOnce = false;
 
-const up = (u) => u.replace(/([a-i])(\d)/g, (m, f, r) => f + (Number(r) + 1));
-const down = (u) => u.replace(/([a-i])(\d+)/g, (m, f, r) => f + (Number(r) - 1));
+// This engine numbers ranks 0..9 exactly like our UCI, so moves pass through unchanged.
+const up = (u) => u;
+const down = (u) => u;
 
 export function engineSupported() {
   try {
-    return (
-      typeof WebAssembly === "object" &&
-      typeof SharedArrayBuffer === "function" &&
-      typeof self !== "undefined" &&
-      self.crossOriginIsolated === true
-    );
+    return typeof WebAssembly === "object" && typeof Worker === "function";
   } catch {
     return false;
   }
@@ -79,11 +77,11 @@ function fail(reason) {
 }
 
 /** Start loading the engine in the background. Safe to call many times. */
-export function preloadEngine(timeoutMs = 20000) {
+export function preloadEngine(timeoutMs = 45000) {
   if (loadPromise) return loadPromise;
   if (!engineSupported()) {
     ENGINE_STATE.state = "unsupported";
-    ENGINE_STATE.reason = typeof self !== "undefined" && self.crossOriginIsolated ? "no wasm" : "not cross-origin isolated";
+    ENGINE_STATE.reason = "no wasm/worker";
     loadPromise = Promise.reject(new Error(ENGINE_STATE.reason));
     loadPromise.catch(() => {});
     return loadPromise;
@@ -108,12 +106,11 @@ export function preloadEngine(timeoutMs = 20000) {
         if (ENGINE_STATE.state === "ready") fail(err);
         reject(err);
       };
-      w.postMessage({ type: "init", url: ENGINE_URL });
+      w.postMessage({ type: "init", base: ENGINE_BASE, v: ENGINE_VER });
     });
     const send = (c) => inst.postMessage(c);
     send("uci");
     await waitFor((l) => l === "uciok", 8000);
-    send("setoption name UCI_Variant value xiangqi");
     send("setoption name Threads value 1");
     send("setoption name Hash value 16");
     send("isready");
@@ -227,14 +224,13 @@ if (typeof document !== "undefined" && /[?&]engdebug=1/.test(location.search)) {
   else document.addEventListener("DOMContentLoaded", mount);
 }
 
-// Warm up in the background a couple of seconds after the page has loaded (never on data-saver / 2G), so the engine is
-// usually ready by the time the tree ends. The game itself never waits for this; a failed warm-up just means the fallback AI.
-if (typeof window !== "undefined" && !/[?&]engine=0(&|$)/.test(location.search)) {
-  const conn = navigator.connection || {};
-  const slow = conn.saveData === true || /(^|-)2g$/.test(conn.effectiveType || "");
-  if (!slow && engineSupported()) {
-    const go = () => setTimeout(() => preloadEngine().catch(() => {}), 2500);
-    if (document.readyState === "complete") go();
-    else window.addEventListener("load", go, { once: true });
+// app.js warms the engine up after page load (idle) unless the connection is on data-saver / 2G; there the player's first move
+// or the first off-tree move starts it instead (and the built-in AI answers meanwhile).
+export function lowDataConnection() {
+  try {
+    const conn = (typeof navigator !== "undefined" && navigator.connection) || {};
+    return conn.saveData === true || /(^|-)2g$/.test(conn.effectiveType || "");
+  } catch {
+    return false;
   }
 }

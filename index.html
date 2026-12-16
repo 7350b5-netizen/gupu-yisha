@@ -3,28 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <script>
-    /* Cross-origin isolation for the in-browser engine (GitHub Pages cannot set COOP/COEP): a scoped service worker adds them.
-       Skipped when already isolated, when ?engine=0 / ?coi=0, or when service workers are unavailable (e.g. in-app browsers) — the game then keeps its built-in AI.
-       At most one reload per tab session, and never after the player has started moving. */
-    (function () {
-      try {
-        var q = location.search, sw = navigator.serviceWorker;
-        if (/[?&]coi=0(&|$)/.test(q)) {
-          if (sw && sw.getRegistrations) sw.getRegistrations().then(function (rs) { rs.forEach(function (r) { var w = r.active || r.waiting || r.installing; if (w && /coi-sw\.js/.test(w.scriptURL)) r.unregister(); }); });
-          return;
-        }
-        if (window.crossOriginIsolated || /[?&]engine=0(&|$)/.test(q) || !window.isSecureContext || !sw || typeof WebAssembly !== "object") return;
-        var reloaded = false;
-        var reload = function () {
-          if (reloaded || window.__gupuMoved || window.crossOriginIsolated) return;
-          try { if (sessionStorage.getItem("gupuCoiReload")) return; sessionStorage.setItem("gupuCoiReload", "1"); } catch (e) { return; }
-          reloaded = true;
-          location.reload();
-        };
-        sw.addEventListener("controllerchange", reload);
-        sw.register("./coi-sw.js", { scope: "./" }).then(function (reg) { if (reg.active && !sw.controller) reload(); }).catch(function () {});
-      } catch (e) {}
-    })();
+    /* V5.9.1: the engine no longer needs the V5.9.0 isolation service worker; remove it from browsers that still have it. */
+    try { if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { var w = r.active || r.waiting || r.installing; if (w && /coi-sw\.js/.test(w.scriptURL)) r.unregister(); }); }).catch(function () {}); } catch (e) {}
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#1a120c" />
@@ -52,7 +32,7 @@
   <link rel="preload" href="./assets/v5/board-frame.svg?v=v5.2" as="image" type="image/svg+xml" />
   <link rel="preload" href="./assets/v52/piece-matte.svg?v=v5.2" as="image" type="image/svg+xml" />
   <link rel="preload" href="./assets/v52/btn-tile-walnut.svg?v=v5.2" as="image" type="image/svg+xml" />
-  <link rel="stylesheet" href="./css/app.css?v=v5.9.0" />
+  <link rel="stylesheet" href="./css/app.css?v=v5.9.1" />
 </head>
 <body>
   <svg class="defs-v4" width="0" height="0" aria-hidden="true" focusable="false">
@@ -287,6 +267,6 @@
   </div>
 
   <noscript><p class="boot-error">請開啟 JavaScript，才能擺上古譜殘局。</p></noscript>
-  <script type="module" src="./js/app.js?v=v5.9.0"></script>
+  <script type="module" src="./js/app.js?v=v5.9.1"></script>
 </body>
 </html>

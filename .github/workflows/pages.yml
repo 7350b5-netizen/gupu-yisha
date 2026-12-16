@@ -27,6 +27,14 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
+      - name: Fetch the engine network file (pinned npm package, SHA-256 checked)
+        run: |
+          # V5.9.1: the 4.66 MB network file is too large to commit through the text-only push tool, so the build fetches it.
+          curl -fsSL --retry 3 -o /tmp/kh.tgz https://registry.npmjs.org/xiaokuihua-engine-xiangqi/-/xiaokuihua-engine-xiangqi-1.0.1.tgz
+          echo "3b705219fc9da373e72f55fbddc4cb03a1e85153e4dae0a65e2320ec2c60d325  /tmp/kh.tgz" | sha256sum -c -
+          tar -xzf /tmp/kh.tgz -C /tmp package/xiangqi-net.data
+          echo "a3c55b1f3276062b48b919a6a32212100d47a5de788a749d29d39fe1bf3fea28  /tmp/package/xiangqi-net.data" | sha256sum -c -
+          cp /tmp/package/xiangqi-net.data engine-kh/xiangqi-net.data
       - name: Decode binary assets (*.b64 -> real files; the GitHub connector can only push text)
         run: |
           find . -name '*.b64' -not -path './.git/*' -print | while read -r f; do

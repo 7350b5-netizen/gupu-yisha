@@ -9,3 +9,6 @@ playwright/.cache/
 # the Pages workflow decodes them into the real files before upload.
 assets/og-cover.jpg
 engine/stockfish.wasm
+engine-kh/kuihuafish.wasm
+engine-kh/kuihuafish-nosimd.wasm
+engine-kh/xiangqi-net.data

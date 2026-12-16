@@ -1,7 +1,7 @@
 import { chooseMove } from "./fallback-ai.js";
-import { ENGINE_STATE, engineMove, preloadEngine } from "./engine.js?v=v5.9.0";
-import { repetitionKind } from "./repeat.js?v=v5.9.0";
-import { DEFAULT_SLUG, PUZZLES, puzzleUrl, slugFromSearch, walkthroughOf } from "./puzzles.js?v=v5.9.0";
+import { ENGINE_STATE, engineMove, lowDataConnection, preloadEngine } from "./engine.js?v=v5.9.1";
+import { repetitionKind } from "./repeat.js?v=v5.9.1";
+import { DEFAULT_SLUG, PUZZLES, puzzleUrl, slugFromSearch, walkthroughOf } from "./puzzles.js?v=v5.9.1";
 import {
   DEFAULT_REGION,
   cleanRegion,
@@ -37,7 +37,7 @@ import {
   unlockAudio,
   wireAudioUnlock,
 } from "./sfx.js?v=v5.4";
-import { TAG, TONE, autoComment, buildBranches, buildLines, evalLabel, playerLine, plyLabel, shareNotes } from "./review.js?v=v5.9.0";
+import { TAG, TONE, autoComment, buildBranches, buildLines, evalLabel, playerLine, plyLabel, shareNotes } from "./review.js?v=v5.9.1";
 
 // V4 (Concept 3 craft): thinner sculpted frame lip so the grid and pieces grow ~4% and the
 // turned-wood discs can be ~9% chunkier without touching each other.
@@ -869,6 +869,18 @@ async function finish(end, info, extra = {}) {
 // ?engine=0 switches the engine off entirely (identical to the live game); ?engms=N sets the per-move time.
 const ENGINE_ON = !/[?&]engine=0(&|$)/.test(location.search);
 const ENGINE_MS = Math.min(5000, Math.max(300, Number((location.search.match(/[?&]engms=(\d+)/) || [])[1]) || 1500));
+// V5.9.1: warm the engine up once the page has loaded and gone idle, so it is usually ready before a player leaves the book line
+// (its network file is ~4.7 MB: a few seconds on fast 4G, ~10 s on regular 4G). Skipped on data-saver / 2G, where the
+// player's first move starts it instead; until it is ready the built-in AI answers, so play is never blocked.
+if (ENGINE_ON && !lowDataConnection()) {
+  const warmEngine = () => {
+    const go = () => preloadEngine().catch(() => {});
+    if (typeof requestIdleCallback === "function") requestIdleCallback(go, { timeout: 3000 });
+    else setTimeout(go, 1200);
+  };
+  if (document.readyState === "complete") warmEngine();
+  else window.addEventListener("load", warmEngine, { once: true });
+}
 
 async function aiMove() {
   if (ENGINE_ON) {
@@ -977,7 +989,7 @@ async function runTurn(uci) {
     }
   }
   // Test build: start fetching the engine once the player is actually playing, so it is ready when the tree ends.
-  if (ENGINE_ON && !S.fallback) preloadEngine().catch(() => {});
+  if (ENGINE_ON && !S.fallback && !lowDataConnection()) preloadEngine().catch(() => {});
   S.redUcis.push(uci);
   S.log.push({ side: "w", uci, cn, callout: "", chk: !!gives });
   S.last = { from: uci.slice(0, 2), to: uci.slice(2, 4) };
@@ -1487,7 +1499,7 @@ const treeCache = new Map();
 
 async function loadTree(meta) {
   if (treeCache.has(meta.slug)) return treeCache.get(meta.slug);
-  const res = await fetch(new URL(meta.tree + "?v=v5.9.0", document.baseURI));
+  const res = await fetch(new URL(meta.tree + "?v=v5.9.1", document.baseURI));
   if (!res.ok) throw new Error(String(res.status));
   const tree = await res.json();
   treeCache.set(meta.slug, tree);
@@ -1583,7 +1595,7 @@ const TONE_COLOR = { good: "#3f8f52", bad: "#c4372c", warn: "#b5821f", plain: "#
 async function loadReview(meta) {
   if (!meta.review) return null;
   if (reviewCache.has(meta.slug)) return reviewCache.get(meta.slug);
-  const res = await fetch(new URL(meta.review + "?v=v5.9.0", document.baseURI));
+  const res = await fetch(new URL(meta.review + "?v=v5.9.1", document.baseURI));
   if (!res.ok) throw new Error(String(res.status));
   const data = await res.json();
   reviewCache.set(meta.slug, data);
@@ -1953,7 +1965,7 @@ const fmtNum = (n) => Number(n).toLocaleString("en-US");
 function engineStat() { return ENGINE_STATS && S.slug ? ENGINE_STATS[S.slug] || null : null; }
 async function loadEngineStats() {
   try {
-    const res = await fetch(new URL("./data/engine_stats.json?v=v5.9.0", document.baseURI));
+    const res = await fetch(new URL("./data/engine_stats.json?v=v5.9.1", document.baseURI));
     if (!res.ok) return;
     ENGINE_STATS = (await res.json()).puzzles || null;
     paintEnginePlaque();
