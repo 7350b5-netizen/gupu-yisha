@@ -1532,10 +1532,12 @@ function syncUrl(slug, { initial = false } = {}) {
 }
 
 // V5.9.3: per-puzzle video links. Main-screen button follows the current puzzle; every 古譜書庫 row links its own puzzle.
-function syncVideoLinks() {
+// V5.9.3: metaArg lets the links be set before the puzzle tree has loaded (slow networks saw the placeholder links).
+function syncVideoLinks(metaArg) {
+  const meta = metaArg || S.meta;
   const main = document.getElementById("main-yt");
-  if (main && S.meta) {
-    const v = videoLinkOf(S.meta);
+  if (main && meta) {
+    const v = videoLinkOf(meta);
     main.href = v.url;
     main.textContent = v.mainLabel;
     main.dataset.exact = v.exact ? "1" : "0";
@@ -1572,6 +1574,7 @@ let switching = false;
 async function selectPuzzle(slug, { initial = false } = {}) {
   const meta = PUZZLES[slug];
   if (!meta || switching) return false;
+  if (initial) syncVideoLinks(meta); // V5.9.3: right link/label before the tree fetch finishes
   if (R.active && !(slug === S.slug && S.puzzle)) closeReview();
   if (!initial && slug === S.slug && S.puzzle) {
     syncUrl(slug);
@@ -1969,7 +1972,7 @@ async function main() {
         beginProgrammaticScroll();
         // V5.9.3: on phones land at the top like a fresh load (centering the board left short / IG in-app screens
         // ~100-150px down, which hid the hint); desktop keeps the old centring.
-        if (scrollHintMobile()) window.scrollTo({ top: 0, behavior: MOTION ? "auto" : "smooth" });
+        if (scrollHintMobile()) landTopAfterSwitch();
         else document.querySelector(".board-wrap").scrollIntoView({ behavior: MOTION ? "auto" : "smooth", block: "center" });
         // V5.9.3: the switch scrolls the page (often past 24px and back), which used to hide the hint for good.
         settleProgrammaticScroll(() => resetScrollHintForPuzzle());
@@ -1985,6 +1988,7 @@ async function main() {
   S.muted = profile.muted;
   setMuted(S.muted);
   S.clockOn = true;
+  syncVideoLinks(PUZZLES[slugFromSearch(location.search)]); // V5.9.3: library links correct even if the tree fails to load
   const ok = await selectPuzzle(slugFromSearch(location.search), { initial: true });
   if (!ok) return;
   if (!profile.nickname) {
@@ -2080,6 +2084,26 @@ function settleProgrammaticScroll(fn) {
     scrollHintProgrammatic = false;
     fn();
   }, 60);
+}
+let switchLandToken = 0;
+/**
+ * V5.9.3: phones land at the top after a library switch. Jump instantly (no smooth animation), and keep the jump
+ * while the new puzzle's layout settles: when the page gets shorter (WebKit) or images/fonts finish loading, the
+ * browser can drop or clamp the position and leave the page down in the library, where the hint stays hidden.
+ * Stops as soon as the player touches, wheels or presses a key, or after ~1.6 s.
+ */
+function landTopAfterSwitch() {
+  const token = ++switchLandToken;
+  let stop = false;
+  const evs = ["touchstart", "wheel", "keydown", "pointerdown"];
+  const onUser = () => { stop = true; cleanup(); };
+  const cleanup = () => { for (const e of evs) window.removeEventListener(e, onUser, true); };
+  for (const e of evs) window.addEventListener(e, onUser, { capture: true, passive: true });
+  const jump = () => { if (window.scrollY !== 0) window.scrollTo({ top: 0, behavior: "auto" }); };
+  jump();
+  requestAnimationFrame(jump);
+  for (const ms of [80, 200, 400, 700, 1100, 1600]) setTimeout(() => { if (!stop && token === switchLandToken) jump(); }, ms);
+  setTimeout(cleanup, 1700);
 }
 /** V5.9.3: after switching puzzle, show the hint again like a fresh load (if near the top and more below). */
 function resetScrollHintForPuzzle() {
