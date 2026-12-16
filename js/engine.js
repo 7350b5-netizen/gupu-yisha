@@ -201,6 +201,65 @@ export function engineMove(fen, legalUcis, { movetime = 1500, waitLoadMs = 2500,
   return p;
 }
 
+/**
+ * V5.10 江湖對弈: ask for several candidate moves (MultiPV) at a fixed depth or move time.
+ * Resolves [{uci, cp, mate, rank}] best first (scores from the side to move), or null when the engine is unavailable / times out.
+ * Only the full-game page uses this; the puzzle page keeps using engineMove (MultiPV stays 1 there).
+ */
+export function engineAnalyse({ fen, moves = [], legalUcis = [], depth = 0, movetime = 0, multipv = 1, waitLoadMs = 4000 } = {}) {
+  const run = async () => {
+    if (ENGINE_STATE.state === "failed" || ENGINE_STATE.state === "unsupported") return null;
+    let ready;
+    try {
+      ready = await Promise.race([
+        preloadEngine().then(() => true),
+        new Promise((r) => setTimeout(() => r(false), waitLoadMs)),
+      ]);
+    } catch {
+      return null;
+    }
+    if (!ready || !sf) return null;
+    const hardMs = (movetime || 2500) + 4000;
+    lines = [];
+    try {
+      sf.postMessage("setoption name MultiPV value " + Math.max(1, Math.min(16, multipv | 0)));
+      sf.postMessage("position fen " + fen + (moves.length ? " moves " + moves.map(up).join(" ") : ""));
+      if (!(typeof window !== "undefined" && window.__gupuEngineDropGo)) sf.postMessage(depth ? "go depth " + depth : "go movetime " + (movetime || 1000));
+      const t0 = performance.now();
+      const best = await waitFor((l) => l.startsWith("bestmove"), hardMs);
+      const ms = Math.round(performance.now() - t0);
+      const byRank = new Map();
+      for (const l of lines) {
+        const m = l.match(/^info depth (\d+).*? multipv (\d+) score (cp|mate) (-?\d+).*? pv (\S+)/);
+        if (!m) continue;
+        const rank = Number(m[2]);
+        const cur = byRank.get(rank);
+        if (cur && cur.depth > Number(m[1])) continue;
+        byRank.set(rank, { rank, depth: Number(m[1]), uci: down(m[5]), cp: m[3] === "cp" ? Number(m[4]) : null, mate: m[3] === "mate" ? Number(m[4]) : null });
+      }
+      const bm = down((best.split(/\s+/)[1] || "").trim());
+      let out = [...byRank.values()].sort((a, b) => a.rank - b.rank).filter((c) => legalUcis.includes(c.uci));
+      if (!out.length && legalUcis.includes(bm)) out = [{ rank: 1, depth: 0, uci: bm, cp: 0, mate: null }];
+      if (!out.length) throw new Error("engine returned no legal move");
+      ENGINE_STATE.moves += 1;
+      ENGINE_STATE.lastMs = ms;
+      ENGINE_STATE.lastDepth = out[0].depth;
+      return out;
+    } catch (e) {
+      try {
+        sf && sf.postMessage("stop");
+      } catch {
+        /* ignore */
+      }
+      fail(e);
+      return null;
+    }
+  };
+  const p = chain.then(run, run);
+  chain = p.catch(() => {});
+  return p;
+}
+
 export { up as toEngineUci, down as fromEngineUci };
 
 // ?engdebug=1 shows a small badge so a phone screenshot tells us whether the engine loaded and how fast it answers.

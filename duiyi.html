@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1a120c" />
+  <title>江湖對弈・古譜一殺</title>
+  <meta name="description" content="古譜一殺・江湖對弈：從開局下一整盤象棋，你執紅，三種難度（初入江湖、小有名氣、古譜高手）。" />
+  <meta property="og:title" content="江湖對弈・古譜一殺" />
+  <meta property="og:description" content="從開局下一整盤，你執紅。初入江湖、小有名氣、古譜高手，三種難度任你挑。" />
+  <meta property="og:image" content="https://rayimagestudio.com/gupu-yisha/assets/og-cover.jpg" />
+  <link rel="icon" href="./assets/logo.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./assets/logo.svg" />
+  <link rel="preload" href="./assets/v5/board-frame.svg?v=v5.2" as="image" type="image/svg+xml" />
+  <link rel="preload" href="./assets/v52/piece-matte.svg?v=v5.2" as="image" type="image/svg+xml" />
+  <link rel="stylesheet" href="./css/app.css?v=v5.10" />
+  <link rel="stylesheet" href="./css/duiyi.css?v=v5.10" />
+</head>
+<body class="duiyi-page">
+  <div id="game" class="shell dy-shell" data-status="playing">
+    <main class="main dy-main">
+      <header class="top dy-top">
+        <div class="brand">
+          <a href="./" aria-label="回古譜殘局"><img class="logo" src="./assets/logo.svg" width="56" height="56" alt="古譜一殺" /></a>
+          <div class="brand-text">
+            <h1 id="title">江湖對弈</h1>
+            <div class="brand-line">
+              <p class="brand-tag">古譜一殺</p>
+              <p class="sub">全盤實戰・你執紅先走</p>
+            </div>
+          </div>
+        </div>
+        <a class="dy-back" href="./" data-testid="dy-back">← 古譜殘局</a>
+      </header>
+
+      <div class="dy-levels" role="group" aria-label="難度" data-testid="dy-levels">
+        <button type="button" data-level="easy" data-testid="dy-level-easy" aria-pressed="true">初入江湖</button>
+        <button type="button" data-level="mid" data-testid="dy-level-mid" aria-pressed="false">小有名氣</button>
+        <button type="button" data-level="hard" data-testid="dy-level-hard" aria-pressed="false">古譜高手</button>
+      </div>
+      <p id="dy-level-blurb" class="dy-blurb" data-testid="dy-level-blurb">黑方常看漏、會送子，適合剛學會走棋</p>
+
+      <p id="dy-status" class="dy-status" data-testid="dy-status" aria-live="polite">紅先：點一顆紅子開始</p>
+
+      <div class="board-wrap dy-board-wrap">
+        <svg id="board" data-testid="board" viewBox="0 0 424 492" aria-label="江湖對弈棋盤"></svg>
+        <div id="dy-toast" class="dy-toast" role="status" hidden></div>
+      </div>
+
+      <div class="dy-controls" role="toolbar" aria-label="對局操作">
+        <button type="button" id="dy-undo" data-testid="dy-undo" disabled>悔棋</button>
+        <button type="button" id="dy-restart" data-testid="dy-restart">重開</button>
+        <button type="button" id="dy-mute" data-testid="dy-mute" aria-pressed="false">音效：開</button>
+      </div>
+      <p id="dy-record" class="dy-record" data-testid="dy-record"></p>
+
+      <ol id="dy-log" class="dy-log" data-testid="dy-log" aria-label="棋譜" hidden></ol>
+
+      <section class="dy-rules" aria-label="對弈規則">
+        <h2>對弈規則</h2>
+        <p>你執紅先走，黑方由引擎應對。不能走違規的棋（蹩馬腿、塞象眼、帥將照面、送將都不行）。將死或困斃對方就贏。同一局面出現第三次：一方一將再將不變著，判長將作負；否則判和。六十回合沒有吃子、或雙方都沒有能過河攻擊的子，也判和。悔棋一次退回一個回合。這裡的對局只記在本機，不上排行榜。</p>
+        <p class="dy-more"><a href="./">回古譜書庫挑戰殘局 →</a></p>
+      </section>
+    </main>
+  </div>
+
+  <div id="dy-result" class="dy-result" data-testid="dy-result" role="dialog" aria-modal="true" aria-labelledby="dy-r-title" hidden>
+    <div class="dy-result-card">
+      <p id="dy-r-badge" class="dy-r-badge" data-testid="dy-r-badge">初入江湖</p>
+      <h2 id="dy-r-title" data-testid="dy-r-title">勝利！</h2>
+      <p id="dy-r-reason" class="dy-r-reason" data-testid="dy-r-reason"></p>
+      <p id="dy-r-stats" class="dy-r-stats" data-testid="dy-r-stats"></p>
+      <div class="dy-r-actions">
+        <button type="button" id="dy-r-again" data-testid="dy-r-again">再來一盤</button>
+        <button type="button" id="dy-r-next" data-testid="dy-r-next" hidden>挑戰下一級</button>
+        <button type="button" id="dy-r-review" class="ghost" data-testid="dy-r-review">看看棋盤</button>
+        <a class="ghost" href="./" data-testid="dy-r-home">回古譜殘局</a>
+      </div>
+    </div>
+  </div>
+
+  <noscript><p class="boot-error">請開啟 JavaScript，才能下棋。</p></noscript>
+  <script type="module" src="./js/duiyi.js?v=v5.10"></script>
+</body>
+</html>

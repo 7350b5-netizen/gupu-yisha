@@ -32,7 +32,7 @@
   <link rel="preload" href="./assets/v5/board-frame.svg?v=v5.2" as="image" type="image/svg+xml" />
   <link rel="preload" href="./assets/v52/piece-matte.svg?v=v5.2" as="image" type="image/svg+xml" />
   <link rel="preload" href="./assets/v52/btn-tile-walnut.svg?v=v5.2" as="image" type="image/svg+xml" />
-  <link rel="stylesheet" href="./css/app.css?v=v5.9.4" />
+  <link rel="stylesheet" href="./css/app.css?v=v5.10" />
 </head>
 <body>
   <svg class="defs-v4" width="0" height="0" aria-hidden="true" focusable="false">
@@ -157,6 +157,9 @@
         <p id="remote-banner" class="banner" data-testid="remote-banner">全球累計挑戰次數 &amp; 全球排行榜即將接通</p>
         <h2 id="global-board-title" class="global-title" data-testid="global-board-title">全球排行榜<span id="global-board-scope" class="global-scope">各地棋客同榜較勁</span></h2>
         <ol id="leaderboard" class="board-list" data-testid="leaderboard" aria-labelledby="global-board-title"></ol>
+        <!-- V5.10: 最近挑戰 (read-only; built from each puzzle's public leaderboard rows: region・nickname, puzzle, result, time) -->
+        <h2 id="recent-title" class="global-title recent-title" data-testid="recent-title">最近挑戰<span class="global-scope">各局最新戰況</span></h2>
+        <ol id="recent-feed" class="recent-feed" data-testid="recent-feed" aria-labelledby="recent-title" aria-live="polite"><li class="recent-empty">載入中…</li></ol>
       </section>
 
       <details class="library" open>
@@ -267,6 +270,13 @@
             <span>即將開放</span>
           </button>
         </div>
+        <!-- V5.10: secondary mode — a full game from the opening (separate page, does not touch the puzzle board) -->
+        <a class="mode-entry" href="./duiyi.html" data-testid="duiyi-entry">
+          <span class="mode-entry-kicker">另一種玩法</span>
+          <span class="mode-entry-title">江湖對弈・從開局下一整盤</span>
+          <span class="mode-entry-sub">你執紅先走，三種難度：初入江湖・小有名氣・古譜高手</span>
+          <span class="mode-entry-cta" aria-hidden="true">開始對弈 →</span>
+        </a>
       </details>
 
       <nav class="follow" aria-labelledby="follow-title" data-testid="channel-footer">
@@ -362,6 +372,6 @@
   </div>
 
   <noscript><p class="boot-error">請開啟 JavaScript，才能擺上古譜殘局。</p></noscript>
-  <script type="module" src="./js/app.js?v=v5.9.4"></script>
+  <script type="module" src="./js/app.js?v=v5.10"></script>
 </body>
 </html>

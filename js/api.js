@@ -262,3 +262,34 @@ export async function fetchStats(puzzleId = DEFAULT_PUZZLE_ID) {
     return local;
   }
 }
+
+/**
+ * V5.10 最近挑戰: read-only. GETs each puzzle's public /api/stats (the same rows the leaderboard already shows:
+ * region・nickname, outcome, moves, time) and merges them newest first. No new endpoint, nothing written.
+ * Returns null when the remote is off (localhost without ?remote=1) or every request failed.
+ */
+export async function fetchRecent(puzzleIds, limit = 6) {
+  if (!API_BASE || !Array.isArray(puzzleIds) || !puzzleIds.length) return null;
+  const res = await Promise.all(puzzleIds.map(async (pid) => {
+    try {
+      const r = await fetch(API_BASE + "/api/stats?puzzle=" + encodeURIComponent(pid), withTimeout(8000));
+      if (!r.ok) return null;
+      const d = await r.json();
+      if (!d || !Array.isArray(d.leaderboard)) return null;
+      return d.leaderboard.map((row) => ({ ...row, puzzleId: pid }));
+    } catch {
+      return null;
+    }
+  }));
+  if (res.every((x) => x === null)) return null;
+  const seen = new Set();
+  const rows = [];
+  for (const row of res.flat()) {
+    if (!row || !row.at || seen.has(row.id)) continue;
+    seen.add(row.id);
+    rows.push(row);
+  }
+  const t = (row) => Date.parse(String(row.at).replace(" ", "T") + "Z") || 0;
+  rows.sort((a, b) => t(b) - t(a));
+  return rows.slice(0, limit).map((row) => ({ ...row, atMs: t(row) }));
+}

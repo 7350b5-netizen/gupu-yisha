@@ -1,11 +1,12 @@
 import { chooseMove } from "./fallback-ai.js";
-import { ENGINE_STATE, engineMove, lowDataConnection, preloadEngine } from "./engine.js?v=v5.9.3";
+import { ENGINE_STATE, engineMove, lowDataConnection, preloadEngine } from "./engine.js?v=v5.10";
 import { repetitionKind } from "./repeat.js?v=v5.9.3";
 import { CHANNEL, DEFAULT_SLUG, PUZZLES, puzzleUrl, slugFromSearch, videoLinkOf, walkthroughOf } from "./puzzles.js?v=v5.9.3";
 import { DIANGU } from "./diangu.js?v=v5.9.4";
 import {
   DEFAULT_REGION,
   cleanRegion,
+  fetchRecent,
   fetchStats,
   formatPlayerLabel,
   readCodex,
@@ -16,7 +17,7 @@ import {
   unlockCodex,
   writeFlag,
   writeProfile,
-} from "./api.js?v=v5.4";
+} from "./api.js?v=v5.10";
 import {
   GLYPH,
   Position,
@@ -871,6 +872,7 @@ async function finish(end, info, extra = {}) {
   });
   S.runId = rec.id;
   await refreshLeaderboard();
+  if (recentLoadedAt) setTimeout(() => loadRecent(true), 1500); // V5.10: show the new run in 最近挑戰
   if (S.status === "black_win") playLoss();
   else playWin();
   paint();
@@ -1378,6 +1380,115 @@ async function onCopy() {
   window.setTimeout(() => {
     btn.textContent = COPY_LABEL;
   }, 2200);
+}
+
+// V5.10 最近挑戰 feed: read-only, loaded when the panel nears the screen (or after a run is submitted).
+const RECENT_LIMIT = 6;
+let recentLoading = false;
+let recentLoadedAt = 0;
+function recentResult(row, meta) {
+  const goal = meta && meta.goal;
+  const clear = row.outcome === "draw" || row.outcome === "red_win";
+  if (goal === "survive") return row.outcome === "black_win" ? { text: "撐了 " + (row.moves || 0) + " 回合", tone: "survive" } : { text: "破局", tone: "clear" };
+  if (goal === "win") {
+    if (row.outcome === "red_win") return { text: row.pure ? "將死破局・純血" : "將死破局", tone: "clear" };
+    if (row.outcome === "draw") return { text: "下成和棋", tone: "draw" };
+    return { text: "被黑方絕殺", tone: "loss" };
+  }
+  if (clear) return { text: row.pure ? "守和破局・純血" : "守和破局", tone: "clear" };
+  return { text: "踩坑陣亡", tone: "loss" };
+}
+function timeAgo(ms) {
+  const d = Math.max(0, Date.now() - ms);
+  const m = Math.floor(d / 60000);
+  if (m < 1) return "剛剛";
+  if (m < 60) return m + " 分鐘前";
+  const h = Math.floor(m / 60);
+  if (h < 24) return h + " 小時前";
+  const days = Math.floor(h / 24);
+  if (days < 30) return days + " 天前";
+  const dt = new Date(ms);
+  return dt.getMonth() + 1 + "/" + dt.getDate();
+}
+async function loadRecent(force) {
+  const list = document.getElementById("recent-feed");
+  if (!list || recentLoading) return;
+  if (!force && recentLoadedAt && Date.now() - recentLoadedAt < 60000) return;
+  recentLoading = true;
+  const metas = Object.values(PUZZLES);
+  const byId = new Map(metas.map((m) => [m.id, m]));
+  let rows = null;
+  try {
+    rows = await fetchRecent(metas.map((m) => m.id), 40);
+  } catch {
+    rows = null;
+  }
+  recentLoading = false;
+  recentLoadedAt = Date.now();
+  const items = [];
+  if (!rows || !rows.length) {
+    const li = document.createElement("li");
+    li.className = "recent-empty";
+    li.textContent = rows ? "還沒有人留下戰績，搶下第一筆！" : "暫時連不上，稍後再看最近戰況";
+    items.push(li);
+  } else {
+    // Same player, same puzzle, same result in a row -> one line with 「×N」 (keeps the feed varied and short).
+    const groups = [];
+    for (const row of rows) {
+      const meta = byId.get(row.puzzleId);
+      const res = recentResult(row, meta);
+      const key = formatPlayerLabel(row.region, row.nickname) + "|" + row.puzzleId + "|" + res.text;
+      const g = groups[groups.length - 1];
+      if (g && g.key === key) g.n += 1;
+      else groups.push({ key, row, meta, res, n: 1 });
+    }
+    for (const { row, meta, res, n } of groups.slice(0, RECENT_LIMIT)) {
+      const li = document.createElement("li");
+      li.className = "recent-item";
+      li.dataset.tone = res.tone;
+      li.setAttribute("data-testid", "recent-item");
+      const who = document.createElement("span");
+      who.className = "rf-who";
+      who.textContent = formatPlayerLabel(row.region, row.nickname) || "匿名棋客";
+      const what = document.createElement("span");
+      what.className = "rf-what";
+      const title = document.createElement("b");
+      title.textContent = "《" + (meta ? meta.title : "古譜殘局") + "》";
+      const tag = document.createElement("span");
+      tag.className = "rf-res";
+      tag.textContent = res.text;
+      what.append(title, tag);
+      if (n > 1) {
+        const times = document.createElement("span");
+        times.className = "rf-times";
+        times.textContent = "×" + n;
+        what.append(times);
+      }
+      const when = document.createElement("time");
+      when.className = "rf-when";
+      when.dateTime = new Date(row.atMs).toISOString();
+      when.textContent = timeAgo(row.atMs);
+      li.append(who, what, when);
+      items.push(li);
+    }
+  }
+  list.replaceChildren(...items);
+  list.dataset.loaded = rows ? "1" : "0";
+}
+function wireRecent() {
+  const list = document.getElementById("recent-feed");
+  if (!list) return;
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        io.disconnect();
+        loadRecent();
+      }
+    }, { rootMargin: "600px 0px" });
+    io.observe(list);
+  } else {
+    setTimeout(() => loadRecent(), 2500);
+  }
 }
 
 function wire() {
@@ -1996,6 +2107,7 @@ async function main() {
   wireReview();
   wireScrollHint();
   wireDiangu();
+  wireRecent();
   wireEnginePlaque();
   for (const card of document.querySelectorAll("[data-puzzle]")) {
     card.addEventListener("click", async () => {
