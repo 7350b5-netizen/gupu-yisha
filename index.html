@@ -32,7 +32,7 @@
   <link rel="preload" href="./assets/v5/board-frame.svg?v=v5.2" as="image" type="image/svg+xml" />
   <link rel="preload" href="./assets/v52/piece-matte.svg?v=v5.2" as="image" type="image/svg+xml" />
   <link rel="preload" href="./assets/v52/btn-tile-walnut.svg?v=v5.2" as="image" type="image/svg+xml" />
-  <link rel="stylesheet" href="./css/app.css?v=v5.9.2" />
+  <link rel="stylesheet" href="./css/app.css?v=v5.9.3" />
 </head>
 <body>
   <svg class="defs-v4" width="0" height="0" aria-hidden="true" focusable="false">
@@ -60,6 +60,12 @@
         </div>
         <button type="button" id="nickname-chip" class="chip" data-testid="nickname-chip">匿名棋客</button>
       </header>
+
+      <!-- V5.9.3: always-visible per-puzzle video link (YouTube) + small IG link, under the puzzle title -->
+      <div class="video-bar" data-testid="video-bar">
+        <a id="main-yt" class="yt-cta main-yt" data-testid="main-yt" data-video-link="main" href="https://www.youtube.com/channel/UCfENJAS69bzh0CyrsihL-1g" target="_blank" rel="noopener noreferrer">看這局古譜解說</a>
+        <a id="main-ig" class="main-ig" data-testid="main-ig" data-video-link="ig" href="https://www.instagram.com/gupu_yisha/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">◎</span>追蹤 IG</a>
+      </div>
 
       <p id="global-top" class="global-top" data-testid="global-top" data-state="loading" aria-live="polite">全球累計人次挑戰・載入中…</p>
 
@@ -148,61 +154,94 @@
       <details class="library" open>
         <summary>古譜書庫・點棋局切換</summary>
         <div class="cards" data-testid="puzzle-cards">
-          <button type="button" class="card open active" data-puzzle="qixing" data-testid="card-qixing" aria-pressed="true">
+          <div class="card-row" data-row="qixing">
+            <button type="button" class="card open active" data-puzzle="qixing" data-testid="card-qixing" aria-pressed="true">
             <h3>七星聚會</h3>
             <p>江湖四大名局・紅先和</p>
             <span>挑戰中</span>
-          </button>
-          <button type="button" class="card open" data-puzzle="qiuyin" data-testid="card-qiuyin" aria-pressed="false">
+            </button>
+            <a class="card-video" data-testid="card-video-qixing" data-video-link="library" data-video-puzzle="qixing" href="https://www.youtube.com/channel/UCfENJAS69bzh0CyrsihL-1g" target="_blank" rel="noopener noreferrer">看解說影片</a>
+          </div>
+          <div class="card-row" data-row="qiuyin">
+            <button type="button" class="card open" data-puzzle="qiuyin" data-testid="card-qiuyin" aria-pressed="false">
             <h3>蚯蚓降龍</h3>
             <p>江湖四大名局・紅先和</p>
             <span>點我挑戰</span>
-          </button>
-          <button type="button" class="card open" data-puzzle="yema" data-testid="card-yema" aria-pressed="false">
+            </button>
+            <a class="card-video" data-testid="card-video-qiuyin" data-video-link="library" data-video-puzzle="qiuyin" href="https://www.youtube.com/channel/UCfENJAS69bzh0CyrsihL-1g" target="_blank" rel="noopener noreferrer">看解說影片</a>
+          </div>
+          <div class="card-row" data-row="yema">
+            <button type="button" class="card open" data-puzzle="yema" data-testid="card-yema" aria-pressed="false">
             <h3>野馬操田</h3>
             <p>江湖四大名局・紅先和</p>
             <span>點我挑戰</span>
-          </button>
-          <button type="button" class="card open" data-puzzle="qianli" data-testid="card-qianli" aria-pressed="false">
+            </button>
+            <a class="card-video" data-testid="card-video-yema" data-video-link="library" data-video-puzzle="yema" href="https://www.youtube.com/channel/UCfENJAS69bzh0CyrsihL-1g" target="_blank" rel="noopener noreferrer">看解說影片</a>
+          </div>
+          <div class="card-row" data-row="qianli">
+            <button type="button" class="card open" data-puzzle="qianli" data-testid="card-qianli" aria-pressed="false">
             <h3>千里獨行</h3>
             <p>江湖四大名局・紅先和</p>
             <span>點我挑戰</span>
-          </button>
-          <button type="button" class="card open" data-puzzle="paoda" data-testid="card-paoda" aria-pressed="false">
+            </button>
+            <a class="card-video" data-testid="card-video-qianli" data-video-link="library" data-video-puzzle="qianli" href="https://www.youtube.com/channel/UCfENJAS69bzh0CyrsihL-1g" target="_blank" rel="noopener noreferrer">看解說影片</a>
+          </div>
+          <div class="card-row" data-row="paoda">
+            <button type="button" class="card open" data-puzzle="paoda" data-testid="card-paoda" aria-pressed="false">
             <h3>炮打兩狼關</h3>
             <p>江湖八大排局・紅先和</p>
             <span>點我挑戰</span>
-          </button>
-          <button type="button" class="card open" data-puzzle="xiaozhengdong" data-testid="card-xiaozhengdong" aria-pressed="false">
+            </button>
+            <a class="card-video" data-testid="card-video-paoda" data-video-link="library" data-video-puzzle="paoda" href="https://www.youtube.com/channel/UCfENJAS69bzh0CyrsihL-1g" target="_blank" rel="noopener noreferrer">看解說影片</a>
+          </div>
+          <div class="card-row" data-row="xiaozhengdong">
+            <button type="button" class="card open" data-puzzle="xiaozhengdong" data-testid="card-xiaozhengdong" aria-pressed="false">
             <h3>小征東</h3>
             <p>江湖八大排局・紅先和</p>
             <span>點我挑戰</span>
-          </button>
-          <button type="button" class="card open" data-puzzle="dazhengxi" data-testid="card-dazhengxi" aria-pressed="false">
+            </button>
+            <a class="card-video" data-testid="card-video-xiaozhengdong" data-video-link="library" data-video-puzzle="xiaozhengdong" href="https://www.youtube.com/channel/UCfENJAS69bzh0CyrsihL-1g" target="_blank" rel="noopener noreferrer">看解說影片</a>
+          </div>
+          <div class="card-row" data-row="dazhengxi">
+            <button type="button" class="card open" data-puzzle="dazhengxi" data-testid="card-dazhengxi" aria-pressed="false">
             <h3>大征西</h3>
             <p>江湖八大排局・紅先和</p>
             <span>點我挑戰</span>
-          </button>
-          <button type="button" class="card open" data-puzzle="kaichuang" data-testid="card-kaichuang" aria-pressed="false">
+            </button>
+            <a class="card-video" data-testid="card-video-dazhengxi" data-video-link="library" data-video-puzzle="dazhengxi" href="https://www.youtube.com/channel/UCfENJAS69bzh0CyrsihL-1g" target="_blank" rel="noopener noreferrer">看解說影片</a>
+          </div>
+          <div class="card-row" data-row="kaichuang">
+            <button type="button" class="card open" data-puzzle="kaichuang" data-testid="card-kaichuang" aria-pressed="false">
             <h3>開窗邀月</h3>
             <p>適情雅趣・紅先勝</p>
             <span>點我挑戰</span>
-          </button>
-          <button type="button" class="card open" data-puzzle="cema" data-testid="card-cema" aria-pressed="false">
+            </button>
+            <a class="card-video" data-testid="card-video-kaichuang" data-video-link="library" data-video-puzzle="kaichuang" href="https://www.youtube.com/channel/UCfENJAS69bzh0CyrsihL-1g" target="_blank" rel="noopener noreferrer">看解說影片</a>
+          </div>
+          <div class="card-row" data-row="cema">
+            <button type="button" class="card open" data-puzzle="cema" data-testid="card-cema" aria-pressed="false">
             <h3>策馬入城</h3>
             <p>適情雅趣・紅先勝</p>
             <span>點我挑戰</span>
-          </button>
-          <button type="button" class="card open" data-puzzle="hongmen" data-testid="card-hongmen" aria-pressed="false">
+            </button>
+            <a class="card-video" data-testid="card-video-cema" data-video-link="library" data-video-puzzle="cema" href="https://www.youtube.com/channel/UCfENJAS69bzh0CyrsihL-1g" target="_blank" rel="noopener noreferrer">看解說影片</a>
+          </div>
+          <div class="card-row" data-row="hongmen">
+            <button type="button" class="card open" data-puzzle="hongmen" data-testid="card-hongmen" aria-pressed="false">
             <h3>鴻門宴</h3>
             <p>百局象棋譜・紅先黑勝</p>
             <span>點我挑戰</span>
-          </button>
-          <button type="button" class="card open" data-puzzle="huoshao" data-testid="card-huoshao" aria-pressed="false">
+            </button>
+            <a class="card-video" data-testid="card-video-hongmen" data-video-link="library" data-video-puzzle="hongmen" href="https://www.youtube.com/channel/UCfENJAS69bzh0CyrsihL-1g" target="_blank" rel="noopener noreferrer">看解說影片</a>
+          </div>
+          <div class="card-row" data-row="huoshao">
+            <button type="button" class="card open" data-puzzle="huoshao" data-testid="card-huoshao" aria-pressed="false">
             <h3>火燒連營</h3>
             <p>江湖排局・紅先黑勝</p>
             <span>點我挑戰</span>
-          </button>
+            </button>
+            <a class="card-video" data-testid="card-video-huoshao" data-video-link="library" data-video-puzzle="huoshao" href="https://www.youtube.com/channel/UCfENJAS69bzh0CyrsihL-1g" target="_blank" rel="noopener noreferrer">看解說影片</a>
+          </div>
           <button type="button" class="card locked" aria-disabled="true">
             <h3>街頭騙局系列</h3>
             <p>入門殺著</p>
@@ -224,7 +263,7 @@
   </div>
 
       <div id="scroll-hint" class="scroll-hint" data-testid="scroll-hint" aria-hidden="true" hidden>
-        <span class="scroll-hint-pill"><span class="scroll-hint-text">往下滑看更多</span><svg class="scroll-hint-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v13M6.5 11.5 12 17l5.5-5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="scroll-hint-pill"><span class="scroll-hint-text">往下滑，挑戰更多古譜殘局</span><svg class="scroll-hint-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v13M6.5 11.5 12 17l5.5-5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </div>
 
   <div id="toast" class="toast" data-testid="toast" role="status" hidden></div>
@@ -304,6 +343,6 @@
   </div>
 
   <noscript><p class="boot-error">請開啟 JavaScript，才能擺上古譜殘局。</p></noscript>
-  <script type="module" src="./js/app.js?v=v5.9.2"></script>
+  <script type="module" src="./js/app.js?v=v5.9.3"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 import { chooseMove } from "./fallback-ai.js";
-import { ENGINE_STATE, engineMove, lowDataConnection, preloadEngine } from "./engine.js?v=v5.9.2";
-import { repetitionKind } from "./repeat.js?v=v5.9.2";
-import { DEFAULT_SLUG, PUZZLES, puzzleUrl, slugFromSearch, walkthroughOf } from "./puzzles.js?v=v5.9.2";
+import { ENGINE_STATE, engineMove, lowDataConnection, preloadEngine } from "./engine.js?v=v5.9.3";
+import { repetitionKind } from "./repeat.js?v=v5.9.3";
+import { CHANNEL, DEFAULT_SLUG, PUZZLES, puzzleUrl, slugFromSearch, videoLinkOf, walkthroughOf } from "./puzzles.js?v=v5.9.3";
 import {
   DEFAULT_REGION,
   cleanRegion,
@@ -37,7 +37,7 @@ import {
   unlockAudio,
   wireAudioUnlock,
 } from "./sfx.js?v=v5.4";
-import { TAG, TONE, autoComment, buildBranches, buildLines, evalLabel, playerLine, plyLabel, shareNotes } from "./review.js?v=v5.9.2";
+import { TAG, TONE, autoComment, buildBranches, buildLines, evalLabel, playerLine, plyLabel, shareNotes } from "./review.js?v=v5.9.3";
 
 // V4 (Concept 3 craft): thinner sculpted frame lip so the grid and pieces grow ~4% and the
 // turned-wood discs can be ~9% chunkier without touching each other.
@@ -1510,7 +1510,7 @@ const treeCache = new Map();
 
 async function loadTree(meta) {
   if (treeCache.has(meta.slug)) return treeCache.get(meta.slug);
-  const res = await fetch(new URL(meta.tree + "?v=v5.9.2", document.baseURI));
+  const res = await fetch(new URL(meta.tree + "?v=v5.9.3", document.baseURI));
   if (!res.ok) throw new Error(String(res.status));
   const tree = await res.json();
   treeCache.set(meta.slug, tree);
@@ -1528,6 +1528,29 @@ function syncUrl(slug, { initial = false } = {}) {
     history.replaceState(history.state, "", url.pathname + url.search + url.hash);
   } catch {
     /* file:// or sandboxed: the game still works, only the URL stays */
+  }
+}
+
+// V5.9.3: per-puzzle video links. Main-screen button follows the current puzzle; every 古譜書庫 row links its own puzzle.
+function syncVideoLinks() {
+  const main = document.getElementById("main-yt");
+  if (main && S.meta) {
+    const v = videoLinkOf(S.meta);
+    main.href = v.url;
+    main.textContent = v.mainLabel;
+    main.dataset.exact = v.exact ? "1" : "0";
+    main.setAttribute("aria-label", v.mainLabel + "（YouTube，另開新分頁）");
+  }
+  const ig = document.getElementById("main-ig");
+  if (ig) ig.href = CHANNEL.instagram;
+  for (const a of document.querySelectorAll("a.card-video[data-video-puzzle]")) {
+    const meta = PUZZLES[a.dataset.videoPuzzle];
+    if (!meta) continue;
+    const v = videoLinkOf(meta);
+    a.href = v.url;
+    a.textContent = v.listLabel;
+    a.dataset.exact = v.exact ? "1" : "0";
+    a.setAttribute("aria-label", "《" + meta.title + "》" + v.listLabel + "（YouTube，另開新分頁）");
   }
 }
 
@@ -1583,6 +1606,7 @@ async function selectPuzzle(slug, { initial = false } = {}) {
   document.getElementById("codex-modal").hidden = true;
   syncUrl(slug, { initial });
   syncLibrary();
+  syncVideoLinks();
   renderCodex();
   paint();
   switching = false;
@@ -1606,7 +1630,7 @@ const TONE_COLOR = { good: "#3f8f52", bad: "#c4372c", warn: "#b5821f", plain: "#
 async function loadReview(meta) {
   if (!meta.review) return null;
   if (reviewCache.has(meta.slug)) return reviewCache.get(meta.slug);
-  const res = await fetch(new URL(meta.review + "?v=v5.9.2", document.baseURI));
+  const res = await fetch(new URL(meta.review + "?v=v5.9.3", document.baseURI));
   if (!res.ok) throw new Error(String(res.status));
   const data = await res.json();
   reviewCache.set(meta.slug, data);
@@ -1941,7 +1965,15 @@ async function main() {
     card.addEventListener("click", async () => {
       unlockAudio();
       const ok = await selectPuzzle(card.dataset.puzzle);
-      if (ok) document.querySelector(".board-wrap").scrollIntoView({ behavior: MOTION ? "auto" : "smooth", block: "center" });
+      if (ok) {
+        beginProgrammaticScroll();
+        // V5.9.3: on phones land at the top like a fresh load (centering the board left short / IG in-app screens
+        // ~100-150px down, which hid the hint); desktop keeps the old centring.
+        if (scrollHintMobile()) window.scrollTo({ top: 0, behavior: MOTION ? "auto" : "smooth" });
+        else document.querySelector(".board-wrap").scrollIntoView({ behavior: MOTION ? "auto" : "smooth", block: "center" });
+        // V5.9.3: the switch scrolls the page (often past 24px and back), which used to hide the hint for good.
+        settleProgrammaticScroll(() => resetScrollHintForPuzzle());
+      }
     });
   }
   for (const card of document.querySelectorAll(".card.locked")) {
@@ -1976,7 +2008,7 @@ const fmtNum = (n) => Number(n).toLocaleString("en-US");
 function engineStat() { return ENGINE_STATS && S.slug ? ENGINE_STATS[S.slug] || null : null; }
 async function loadEngineStats() {
   try {
-    const res = await fetch(new URL("./data/engine_stats.json?v=v5.9.2", document.baseURI));
+    const res = await fetch(new URL("./data/engine_stats.json?v=v5.9.3", document.baseURI));
     if (!res.ok) return;
     ENGINE_STATS = (await res.json()).puzzles || null;
     paintEnginePlaque();
@@ -2031,6 +2063,30 @@ function fillResultEngine() {
 const REVIEW_OPENED_KEY = "gupu.reviewOpened";
 const scrollHintMobile = () => window.matchMedia("(max-width: 600px)").matches;
 let scrollHintDone = false; // hidden for this page view (scrolled / tapped / review opened)
+let scrollHintProgrammatic = false; // V5.9.3: true while a puzzle switch scrolls the page by itself
+let scrollHintSettleTimer = 0;
+function beginProgrammaticScroll() { scrollHintProgrammatic = true; }
+/** Calls fn once scrolling has stopped (no scroll event for 180 ms), or after 2.5 s at most. */
+function settleProgrammaticScroll(fn) {
+  const start = Date.now();
+  let last = Date.now();
+  const onScroll = () => { last = Date.now(); };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  clearInterval(scrollHintSettleTimer);
+  scrollHintSettleTimer = setInterval(() => {
+    if (Date.now() - start < 450 || (Date.now() - last < 180 && Date.now() - start < 2500)) return;
+    clearInterval(scrollHintSettleTimer);
+    window.removeEventListener("scroll", onScroll);
+    scrollHintProgrammatic = false;
+    fn();
+  }, 60);
+}
+/** V5.9.3: after switching puzzle, show the hint again like a fresh load (if near the top and more below). */
+function resetScrollHintForPuzzle() {
+  scrollHintDone = false;
+  updateScrollHint();
+  setTimeout(updateScrollHint, 400);
+}
 let reviewOpenedMem = false;
 function reviewOpened() {
   try { return localStorage.getItem(REVIEW_OPENED_KEY) === "1"; } catch { return reviewOpenedMem; }
@@ -2060,7 +2116,7 @@ function placeScrollHint(el) {
   const anim = pill.style.animation;
   pill.style.animation = "none"; // measure without the bounce offset
   const r = el.getBoundingClientRect();
-  const hit = [".controls", "#review-open", "#goal"].some((sel) => {
+  const hit = [".controls", ".video-bar", "#review-open", "#goal"].some((sel) => {
     const t = document.querySelector(sel);
     if (!t || t.hidden) return false;
     const q = t.getBoundingClientRect();
@@ -2084,7 +2140,7 @@ function updateScrollHint() {
   if (!el) return;
   if (R.active) markReviewOpened();
   if (scrollHintDone || reviewOpened()) { el.hidden = true; return; }
-  if (window.scrollY > 24) { hideScrollHint(); return; }
+  if (window.scrollY > 24) { if (scrollHintProgrammatic) { el.hidden = true; return; } hideScrollHint(); return; }
   const overlayOpen = ["nick-modal", "result", "codex-modal", "rules-modal"].some((id) => { const o = document.getElementById(id); return o && !o.hidden; });
   // "more below": something under the controls (覆盤 button, goal line, library) is still out of view
   const ctl = document.querySelector(".controls");
@@ -2112,7 +2168,8 @@ function wireScrollHint() {
     });
   }
   window.addEventListener("scroll", () => {
-    if (!scrollHintDone && window.scrollY > 24) hideScrollHint();
+    if (scrollHintProgrammatic) updateScrollHint();
+    else if (!scrollHintDone && window.scrollY > 24) hideScrollHint();
     else updateScrollHint();
   }, { passive: true });
   window.addEventListener("resize", updateScrollHint, { passive: true });

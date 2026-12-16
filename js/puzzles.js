@@ -2,7 +2,7 @@
  * 古譜書庫：每盤棋一筆設定。網址 ?puzzle=<slug>（或完整 id）直接開那一盤；不帶參數開《七星聚會》。
  * 排行榜 / 全球累計用 id（qixing-juhui、qiuyin-xianglong、qianli-duxing…）分開計算，互不影響。
  */
-import { CODEX_ENTRIES, QIUYIN_CODEX_ENTRIES, QIANLI_CODEX_ENTRIES, YEMA_CODEX_ENTRIES, codexUnlockedBy, qiuyinCodexUnlockedBy, qianliCodexUnlockedBy, yemaCodexUnlockedBy, KAICHUANG_CODEX_ENTRIES, kaichuangCodexUnlockedBy, CEMA_CODEX_ENTRIES, cemaCodexUnlockedBy, PAODA_CODEX_ENTRIES, paodaCodexUnlockedBy, XIAOZHENGDONG_CODEX_ENTRIES, xiaozhengdongCodexUnlockedBy, DAZHENGXI_CODEX_ENTRIES, dazhengxiCodexUnlockedBy, HONGMEN_CODEX_ENTRIES, hongmenCodexUnlockedBy, HUOSHAO_CODEX_ENTRIES, huoshaoCodexUnlockedBy } from "./codex.js?v=v5.9.2";
+import { CODEX_ENTRIES, QIUYIN_CODEX_ENTRIES, QIANLI_CODEX_ENTRIES, YEMA_CODEX_ENTRIES, codexUnlockedBy, qiuyinCodexUnlockedBy, qianliCodexUnlockedBy, yemaCodexUnlockedBy, KAICHUANG_CODEX_ENTRIES, kaichuangCodexUnlockedBy, CEMA_CODEX_ENTRIES, cemaCodexUnlockedBy, PAODA_CODEX_ENTRIES, paodaCodexUnlockedBy, XIAOZHENGDONG_CODEX_ENTRIES, xiaozhengdongCodexUnlockedBy, DAZHENGXI_CODEX_ENTRIES, dazhengxiCodexUnlockedBy, HONGMEN_CODEX_ENTRIES, hongmenCodexUnlockedBy, HUOSHAO_CODEX_ENTRIES, huoshaoCodexUnlockedBy } from "./codex.js?v=v5.9.3";
 
 export const PUZZLES = {
   qixing: {
@@ -161,6 +161,15 @@ export const SITE_URL = "https://rayimagestudio.com/gupu-yisha/";
 export function walkthroughOf(meta) {
   if (meta && meta.youtubeUrl) return { url: meta.youtubeUrl, label: "看這盤完整解析（YouTube）", exact: true };
   return { url: CHANNEL.youtube, label: "看古譜一殺解析（YouTube）", exact: false };
+}
+
+/**
+ * V5.9.3 prominent video links (main screen + 古譜書庫 row buttons).
+ * exact → the puzzle's own YouTube video; otherwise the channel, labelled honestly 「看古譜一殺頻道」.
+ */
+export function videoLinkOf(meta) {
+  if (meta && meta.youtubeUrl) return { url: meta.youtubeUrl, mainLabel: "看這局古譜解說", listLabel: "看解說影片", exact: true };
+  return { url: CHANNEL.youtube, mainLabel: "看古譜一殺頻道", listLabel: "看古譜一殺頻道", exact: false };
 }
 
 /** Clean canonical link that opens this exact puzzle (七星聚會 is the bare site URL). */
