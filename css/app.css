@@ -1857,3 +1857,98 @@ a.card-video:focus-visible { outline: 2px solid #e6c47e; outline-offset: 2px; }
   a.card-video { min-width: 100px; font-size: 12.5px; right: 6px; }
   a.card-video[data-exact="0"] { font-size: 11.5px; }
 }
+
+/* ===== V5.9.4 per-puzzle 典故 ===== */
+/* Toggle sits at the right end of the subtitle line in the header (absolute), so the collapsed state costs no height. */
+header.top { position: relative; }
+.diangu-toggle {
+  min-height: 0;
+  height: 26px;
+  position: absolute;
+  right: 2px;
+  bottom: 0;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 0 2px;
+  padding: 2px 9px 3px;
+  border-radius: 999px;
+  border: 1px solid rgba(230, 196, 126, 0.55);
+  background: linear-gradient(180deg, rgba(90, 58, 30, 0.55), rgba(40, 24, 12, 0.65));
+  color: var(--champagne, #f0d9a4);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.35;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+.diangu-toggle > span[aria-hidden]:first-child { font-size: 9px; opacity: 0.85; }
+.diangu-toggle .diangu-caret { font-size: 10px; transition: transform 0.18s ease; display: inline-block; }
+.diangu-toggle.open .diangu-caret { transform: rotate(180deg); }
+.diangu-toggle.open { border-color: rgba(240, 214, 150, 0.9); background: linear-gradient(180deg, rgba(120, 78, 38, 0.7), rgba(56, 34, 16, 0.75)); }
+.diangu-toggle:focus-visible { outline: 2px solid #e6c47e; outline-offset: 2px; }
+.diangu-toggle[hidden] { display: none; }
+.diangu-card {
+  position: relative;
+  margin: 8px 0 2px;
+  padding: 12px 14px 13px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(214, 170, 100, 0.45);
+  background:
+    linear-gradient(180deg, rgba(255, 226, 170, 0.06), rgba(0, 0, 0, 0) 40%),
+    linear-gradient(180deg, #2a1c11, #1c120a);
+  box-shadow: inset 0 1px 0 rgba(255, 224, 170, 0.12), 0 4px 14px rgba(8, 3, 0, 0.35);
+  color: #ecdcb8;
+}
+.diangu-card::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 12px; bottom: 12px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(180deg, #f1cf86, #b47c36);
+}
+.diangu-card[hidden] { display: none; }
+.diangu-source {
+  margin: 0 0 7px;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed rgba(214, 170, 100, 0.35);
+  color: #f1cf86;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.5;
+}
+.diangu-story {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.75;
+  letter-spacing: 0.02em;
+  text-align: justify;
+}
+#game[data-review="1"] .diangu-card { display: none !important; }
+/* 古譜書庫: 出處 line on each card */
+.card .card-source {
+  margin: 0 0 6px;
+  color: #c9a86a;
+  font-size: 11.5px;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+}
+.card p + .card-source { margin-top: -3px; }
+/* V5.9.4: keep the 出處 line clear of the row's video button (long sources on 360px screens). */
+.card-row > button.card .card-source { padding-right: 10px; }
+@media (max-width: 380px) { .card-row > button.card { padding-right: 124px; } }
+@media (min-width: 601px) {
+  .diangu-toggle { position: static; height: 24px; margin: 0; }
+}
+/* V5.9.4 書庫: 書庫 video button anchored top-right; 出處 line below it uses the full card width. */
+a.card-video { top: 10px; transform: none; }
+.card-row > button.card { padding-right: 16px; }
+.card-row > button.card > p:not(.card-source) { padding-right: 112px; }
+.card-row > button.card .card-source { padding-right: 0; }
+@media (max-width: 380px) { .card-row > button.card { padding-right: 16px; } .card-row > button.card > p:not(.card-source) { padding-right: 108px; } }

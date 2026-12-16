@@ -2,6 +2,7 @@ import { chooseMove } from "./fallback-ai.js";
 import { ENGINE_STATE, engineMove, lowDataConnection, preloadEngine } from "./engine.js?v=v5.9.3";
 import { repetitionKind } from "./repeat.js?v=v5.9.3";
 import { CHANNEL, DEFAULT_SLUG, PUZZLES, puzzleUrl, slugFromSearch, videoLinkOf, walkthroughOf } from "./puzzles.js?v=v5.9.3";
+import { DIANGU } from "./diangu.js?v=v5.9.4";
 import {
   DEFAULT_REGION,
   cleanRegion,
@@ -1556,6 +1557,35 @@ function syncVideoLinks(metaArg) {
   }
 }
 
+// V5.9.4: per-puzzle 典故 card. Collapsed by default; the toggle sits on the subtitle line (no layout cost).
+function syncDiangu(slug) {
+  const d = DIANGU[slug];
+  const card = document.getElementById("diangu-card");
+  const btn = document.getElementById("diangu-toggle");
+  if (!card || !btn) return;
+  if (!d) { card.hidden = true; btn.hidden = true; return; }
+  btn.hidden = false;
+  document.getElementById("diangu-source").textContent = d.source;
+  document.getElementById("diangu-story").textContent = d.story;
+  card.dataset.puzzle = slug;
+}
+function setDianguOpen(open) {
+  const card = document.getElementById("diangu-card");
+  const btn = document.getElementById("diangu-toggle");
+  if (!card || !btn) return;
+  card.hidden = !open;
+  btn.setAttribute("aria-expanded", open ? "true" : "false");
+  btn.classList.toggle("open", open);
+}
+function wireDiangu() {
+  const btn = document.getElementById("diangu-toggle");
+  if (!btn) return;
+  btn.addEventListener("click", () => {
+    const card = document.getElementById("diangu-card");
+    setDianguOpen(card.hidden);
+  });
+}
+
 function syncLibrary() {
   for (const card of document.querySelectorAll("[data-puzzle]")) {
     const on = card.dataset.puzzle === S.slug;
@@ -1610,6 +1640,8 @@ async function selectPuzzle(slug, { initial = false } = {}) {
   syncUrl(slug, { initial });
   syncLibrary();
   syncVideoLinks();
+  syncDiangu(slug);
+  if (!initial) setDianguOpen(false); // V5.9.4: each puzzle starts with its 典故 collapsed
   renderCodex();
   paint();
   switching = false;
@@ -1963,6 +1995,7 @@ async function main() {
   wire();
   wireReview();
   wireScrollHint();
+  wireDiangu();
   wireEnginePlaque();
   for (const card of document.querySelectorAll("[data-puzzle]")) {
     card.addEventListener("click", async () => {
@@ -1988,7 +2021,8 @@ async function main() {
   S.muted = profile.muted;
   setMuted(S.muted);
   S.clockOn = true;
-  syncVideoLinks(PUZZLES[slugFromSearch(location.search)]); // V5.9.3: library links correct even if the tree fails to load
+  syncVideoLinks(PUZZLES[slugFromSearch(location.search)]);
+  syncDiangu(slugFromSearch(location.search)); // V5.9.3: library links correct even if the tree fails to load
   const ok = await selectPuzzle(slugFromSearch(location.search), { initial: true });
   if (!ok) return;
   if (!profile.nickname) {
