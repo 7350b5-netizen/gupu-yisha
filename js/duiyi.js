@@ -5,7 +5,8 @@
  */
 import { GLYPH, Position, parseSq, pieceColor, sqName } from "./xiangqi.js";
 import { chooseMove } from "./fallback-ai.js";
-import { ENGINE_STATE, engineAnalyse, lowDataConnection, preloadEngine } from "./engine.js?v=v5.10";
+import { ENGINE_STATE, engineAnalyse, lowDataConnection, preloadEngine } from "./engine.js?v=v5.11";
+import { fxAfterMove, showCheckFx, showMateFx } from "./fx.js?v=v5.11";
 import { isMuted, playCapture, playCheck, playClick, playLoss, playWin, setMuted, wireAudioUnlock } from "./sfx.js?v=v5.4";
 
 const CELL = 48;
@@ -433,6 +434,7 @@ function paint() {
 
 function newGame(msg) {
   G.gen += 1;
+  clearTimeout(G.resTimer); // V5.11
   G.pos = new Position(G.startFen);
   G.moves = [];
   G.hist = [];
@@ -542,10 +544,23 @@ function finish(res) {
   $("dy-r-next").hidden = !(kind === "win" && G.level !== "hard");
   const card = $("dy-result");
   card.dataset.kind = kind;
-  card.hidden = false;
+  // V5.11: on 絕殺 let the seal play on the board (~1 s) before the result card covers it.
+  clearTimeout(G.resTimer);
+  if (res.reason === "checkmate") {
+    card.hidden = true;
+    const gen = G.gen;
+    G.resTimer = setTimeout(() => { if (G.status === "over" && G.gen === gen) { card.hidden = false; $("dy-r-again").focus({ preventScroll: true }); } }, 1000);
+  } else card.hidden = false;
   setStatus(title + "　" + ((REASON_TEXT[res.reason] || {})[res.winner] || ""), kind);
   paint();
-  setTimeout(() => $("dy-r-again").focus({ preventScroll: true }), 50);
+  if (res.reason !== "checkmate") setTimeout(() => $("dy-r-again").focus({ preventScroll: true }), 50);
+}
+
+/** V5.11: 絕殺 when a move checkmates; otherwise the small 將 seal when it gives check. */
+function fxDuiyi(end, uci) {
+  const wrap = document.querySelector(".board-wrap");
+  if (end && end.reason === "checkmate") return showMateFx({ wrap });
+  if (!end && G.pos.isCheck()) showCheckFx(G.pos, { wrap, movedTo: uci.slice(2, 4) });
 }
 
 async function aiMove() {
@@ -573,6 +588,7 @@ async function aiMove() {
   applyMove(uci);
   G.status = "play";
   const end = checkEnd();
+  fxDuiyi(end, uci); // V5.11
   if (end) return finish(end);
   paint();
 }
@@ -583,6 +599,7 @@ function playerMove(uci) {
   S.selected = null;
   S.legal = [];
   const end = checkEnd();
+  fxDuiyi(end, uci); // V5.11
   if (end) return finish(end);
   aiMove();
 }

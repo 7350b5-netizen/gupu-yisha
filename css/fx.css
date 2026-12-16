@@ -1,0 +1,136 @@
+/* V5.11 將軍／絕殺 effects. Only transform + opacity are animated. The layer never receives clicks. */
+.fx-layer { position: absolute; inset: 0; pointer-events: none; z-index: 6; overflow: visible; container-type: inline-size; }
+.fx-layer > * { position: absolute; pointer-events: none; will-change: transform, opacity; }
+
+/* ripple ring on the checked king's square */
+.fx-ripple {
+  width: 11.4%; aspect-ratio: 1; border-radius: 50%;
+  border: 3px solid rgba(214, 62, 44, 0.85);
+  box-shadow: 0 0 0 1px rgba(255, 214, 160, 0.35), inset 0 0 6px rgba(214, 62, 44, 0.35);
+  transform: translate(-50%, -50%) scale(0.45);
+  opacity: 0;
+  animation: fxRipple 0.56s cubic-bezier(0.2, 0.7, 0.3, 1) 0.1s both;
+}
+@keyframes fxRipple {
+  0% { transform: translate(-50%, -50%) scale(0.45); opacity: 0.95; }
+  70% { opacity: 0.55; }
+  100% { transform: translate(-50%, -50%) scale(1.75); opacity: 0; }
+}
+
+/* glow on the checking piece */
+.fx-glow {
+  width: 13%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 196, 120, 0.75) 0%, rgba(214, 62, 44, 0.45) 45%, rgba(214, 62, 44, 0) 72%);
+  transform: translate(-50%, -50%) scale(0.8);
+  opacity: 0;
+  animation: fxGlow 0.58s ease-out 0.1s both;
+}
+@keyframes fxGlow {
+  0% { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
+  30% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
+  65% { opacity: 0.8; }
+  100% { transform: translate(-50%, -50%) scale(1.15); opacity: 0; }
+}
+
+/* small 朱砂印章「將」 near the checked king */
+.fx-seal {
+  width: 12.5%; aspect-ratio: 1;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 14%;
+  background: radial-gradient(circle at 35% 30%, #d8483a 0%, #c2332a 55%, #9e241d 100%);
+  border: 2px solid rgba(255, 226, 184, 0.85);
+  box-shadow: inset 0 0 0 2px rgba(120, 20, 14, 0.55), 0 2px 6px rgba(40, 8, 4, 0.45);
+  color: #fbe9c8;
+  font-family: "Kaiti TC", "STKaiti", "KaiTi", "楷體", "Noto Serif TC", "Songti TC", serif;
+  font-weight: 700;
+  font-size: 30px;
+  font-size: 8.2cqw;
+  line-height: 1;
+  transform: translate(-50%, -50%) scale(1.4) rotate(-6deg);
+  opacity: 0;
+  animation: fxStamp 0.58s cubic-bezier(0.18, 0.9, 0.3, 1.15) 0.1s both;
+}
+.fx-seal span { display: block; transform: translateY(-2%); text-shadow: 0 1px 0 rgba(90, 12, 8, 0.6); }
+@keyframes fxStamp {
+  0% { transform: translate(-50%, -50%) scale(1.4) rotate(-6deg); opacity: 0; }
+  18% { opacity: 0.86; }
+  42% { transform: translate(-50%, -50%) scale(0.94) rotate(-6deg); opacity: 0.88; }
+  56% { transform: translate(-50%, -50%) scale(1) rotate(-6deg); opacity: 0.86; }
+  80% { transform: translate(-50%, -50%) scale(1) rotate(-6deg); opacity: 0.8; }
+  100% { transform: translate(-50%, -50%) scale(1) rotate(-6deg); opacity: 0; }
+}
+
+/* 絕殺: bigger centred gold-edged seal + soft golden burst */
+.fx-burst {
+  left: 50%; top: 50%;
+  width: 62%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 226, 150, 0.85) 0%, rgba(242, 181, 68, 0.45) 35%, rgba(242, 181, 68, 0.12) 58%, rgba(242, 181, 68, 0) 72%);
+  transform: translate(-50%, -50%) scale(0.3);
+  opacity: 0;
+  animation: fxBurst 1.2s ease-out forwards;
+}
+@keyframes fxBurst {
+  0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+  22% { opacity: 0.95; }
+  60% { opacity: 0.55; }
+  100% { transform: translate(-50%, -50%) scale(1.25); opacity: 0; }
+}
+.fx-mate {
+  left: 50%; top: 50%;
+  width: 40%; aspect-ratio: 1.55;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 10%;
+  background: radial-gradient(ellipse at 35% 30%, #cf3f31 0%, #b82d24 55%, #8e1f18 100%);
+  border: 3px solid #f2c76a;
+  box-shadow: inset 0 0 0 3px rgba(110, 18, 12, 0.6), inset 0 0 0 5px rgba(242, 199, 106, 0.75), 0 4px 14px rgba(30, 6, 2, 0.55);
+  color: #fbe9c8;
+  font-family: "Kaiti TC", "STKaiti", "KaiTi", "楷體", "Noto Serif TC", "Songti TC", serif;
+  font-weight: 700;
+  font-size: 46px;
+  font-size: 13cqw;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  transform: translate(-50%, -50%) scale(1.35);
+  opacity: 0;
+  animation: fxMate 1.2s cubic-bezier(0.18, 0.9, 0.3, 1.12) forwards;
+}
+.fx-mate span { display: block; padding-left: 0.08em; text-shadow: 0 1px 0 rgba(90, 12, 8, 0.6); }
+@keyframes fxMate {
+  0% { transform: translate(-50%, -50%) scale(1.35); opacity: 0; }
+  12% { opacity: 0.96; }
+  26% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.96; }
+  34% { transform: translate(-50%, -50%) scale(1); }
+  78% { transform: translate(-50%, -50%) scale(1); opacity: 0.94; }
+  100% { transform: translate(-50%, -50%) scale(1.02); opacity: 0; }
+}
+
+/* prefers-reduced-motion: simple fade highlight, no movement */
+.fx-layer .fx-rm { animation-name: fxFade; animation-timing-function: ease-out; }
+.fx-layer .fx-ripple.fx-rm { transform: translate(-50%, -50%) scale(1.15); }
+.fx-layer .fx-glow.fx-rm { transform: translate(-50%, -50%) scale(1); }
+.fx-layer .fx-seal.fx-rm { transform: translate(-50%, -50%) scale(1) rotate(-6deg); }
+.fx-layer .fx-burst.fx-rm { transform: translate(-50%, -50%) scale(1); }
+.fx-layer .fx-mate.fx-rm { transform: translate(-50%, -50%) scale(1); }
+@keyframes fxFade {
+  0% { opacity: 0; }
+  20% { opacity: 0.85; }
+  75% { opacity: 0.8; }
+  100% { opacity: 0; }
+}
+
+/* V5.11b: thin cinnabar streak from the checking piece toward the checked king, ~0.2 s, before/while the seal stamps */
+.fx-streak {
+  height: 4px; margin-top: -2px; border-radius: 2px;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, rgba(196, 45, 32, 0.55), rgba(196, 45, 32, 0.95) 60%, rgba(214, 62, 44, 1));
+  box-shadow: 0 0 0 1px rgba(255, 232, 196, 0.55), 0 0 5px rgba(160, 30, 20, 0.5);
+  transform: rotate(var(--ang, 0deg)) scaleX(0);
+  opacity: 0;
+  animation: fxStreak 0.36s ease-out forwards;
+}
+@keyframes fxStreak {
+  0% { transform: rotate(var(--ang, 0deg)) scaleX(0); opacity: 0; }
+  25% { opacity: 0.85; }
+  58% { transform: rotate(var(--ang, 0deg)) scaleX(1); opacity: 0.8; }
+  100% { transform: rotate(var(--ang, 0deg)) scaleX(1); opacity: 0; }
+}

@@ -1,5 +1,5 @@
 import { chooseMove } from "./fallback-ai.js";
-import { ENGINE_STATE, engineMove, lowDataConnection, preloadEngine } from "./engine.js?v=v5.10";
+import { ENGINE_STATE, engineMove, lowDataConnection, preloadEngine } from "./engine.js?v=v5.11";
 import { repetitionKind } from "./repeat.js?v=v5.9.3";
 import { CHANNEL, DEFAULT_SLUG, PUZZLES, puzzleUrl, slugFromSearch, videoLinkOf, walkthroughOf } from "./puzzles.js?v=v5.9.3";
 import { DIANGU } from "./diangu.js?v=v5.9.4";
@@ -17,7 +17,7 @@ import {
   unlockCodex,
   writeFlag,
   writeProfile,
-} from "./api.js?v=v5.10";
+} from "./api.js?v=v5.11";
 import {
   GLYPH,
   Position,
@@ -39,6 +39,7 @@ import {
   unlockAudio,
   wireAudioUnlock,
 } from "./sfx.js?v=v5.4";
+import { clearAllFx, fxAfterMove, showCheckFx, showMateFx } from "./fx.js?v=v5.11";
 import { TAG, TONE, autoComment, buildBranches, buildLines, evalLabel, playerLine, plyLabel, shareNotes } from "./review.js?v=v5.9.3";
 
 // V4 (Concept 3 craft): thinner sculpted frame lip so the grid and pieces grow ~4% and the
@@ -591,7 +592,7 @@ function syncChrome() {
   }
 
   const result = document.getElementById("result");
-  result.hidden = S.status === "playing" || S.resultDismissed;
+  result.hidden = S.status === "playing" || S.resultDismissed || (fxHoldUntil > 0 && performance.now() < fxHoldUntil); // V5.11
   revealResultCard();
   if (S.status !== "playing") fillResult();
   const ms = S.clockOn ? Date.now() - S.startedAt : S.frozenMs;
@@ -835,6 +836,11 @@ async function finish(end, info, extra = {}) {
   if (S.reason === "stalemate" && S.status === "black_win" && !String(S.explain).includes("困斃")) {
     S.explain = "困斃，無子可走。" + S.explain;
   }
+  // V5.11: 絕殺 seal when the game ends by checkmate (either side); shown on the board, never blocks the result card.
+  if (S.status === "black_win" && (extra.reason === "checkmate" || (S.pos && S.pos.isCheck() && !S.pos.legalMoves().length && extra.reason !== "stalemate"))) {
+    showMateFx({ wrap: document.querySelector(".board-wrap") });
+    fxHoldResult();
+  }
   S.clockOn = false;
   S.frozenMs = S.startedAt ? Date.now() - S.startedAt : S.frozenMs;
   S.busy = false;
@@ -1014,6 +1020,7 @@ async function runTurn(uci) {
   await animateMove(uci);
   S.pos.make(uci);
   bump();
+  fxRedMoved(); // V5.11
 
   if (!S.pos.legalMoves().length) {
     await finish("red_win", null, { reason: S.pos.isCheck() ? "checkmate" : "stalemate" });
@@ -1051,6 +1058,7 @@ async function runTurn(uci) {
   if (replyDisc || replyCheck) playCheck();
   await animateMove(reply);
   S.pos.make(reply);
+  const fxReplyTo = reply.slice(2, 4);
   const repeats = bump();
   S.log[S.log.length - 1].k = S.pos.key();
 
@@ -1088,6 +1096,25 @@ async function runTurn(uci) {
   }
   S.busy = false;
   paint();
+  fxAfterMove(S.pos, { movedTo: fxReplyTo }); // V5.11: black's reply checks red (mate is handled in finish)
+}
+
+/** V5.11: red's move — 絕殺 when it mates, otherwise the small 將 seal when it checks. */
+/** V5.11: let the 絕殺 seal play on the board (~1 s) before the 戰報 card covers it. Submission is not delayed. */
+let fxHoldUntil = 0, fxHoldTimer = 0;
+function fxHoldResult() {
+  fxHoldUntil = performance.now() + 1000;
+  clearTimeout(fxHoldTimer);
+  fxHoldTimer = setTimeout(() => { fxHoldUntil = 0; if (S.status !== "playing") syncChrome(); }, 1010);
+}
+function fxRedMoved() {
+  const wrap = document.querySelector(".board-wrap");
+  const to = S.last ? S.last.to : "";
+  if (!S.pos.legalMoves().length) {
+    if (S.pos.isCheck()) { showMateFx({ wrap }); fxHoldResult(); }
+    return;
+  }
+  if (S.pos.isCheck()) showCheckFx(S.pos, { wrap, movedTo: to });
 }
 
 async function playerMove(uci) {
@@ -1962,6 +1989,14 @@ function reviewSound(p) {
 }
 
 /** Move the review cursor; returns true while more plies remain. */
+/** V5.11: review stepped forward onto a checking / mating ply. */
+function fxReviewPly(p) {
+  if (!p || !R.pos) return;
+  const wrap = document.querySelector(".board-wrap");
+  if (p.mate) showMateFx({ wrap });
+  else if (p.check || R.pos.isCheck()) showCheckFx(R.pos, { wrap, flip: !!R.flipped, movedTo: p.uci ? p.uci.slice(2, 4) : "" });
+}
+
 function reviewStep(delta) {
   const L = R.line;
   const n = R.idx + delta;
@@ -1969,6 +2004,7 @@ function reviewStep(delta) {
   R.idx = n;
   if (delta > 0) reviewSound(L.plies[n - 1]);
   paintReview();
+  if (delta > 0) fxReviewPly(L.plies[n - 1]); // V5.11
   return n < L.plies.length;
 }
 
