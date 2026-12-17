@@ -1988,3 +1988,118 @@ a.card-video { top: 10px; transform: none; }
 .panel h2.recent-title::before { display: none; }
 .panel h2.recent-title { padding-left: 0; }
 .recent-feed .rf-times { margin-left: 6px; color: #c9a86a; font-size: 12px; font-weight: 700; }
+
+/* ===================== V5.14 「分享給朋友」 ===================== */
+button.share-friend {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1.5px solid #fff1bf;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fff3c4 0%, #f6d27a 42%, #e2a948 100%);
+  color: #3a2108;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 0 0 1px rgba(120, 70, 10, 0.55), 0 0 14px rgba(255, 205, 100, 0.55), 0 3px 8px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  text-shadow: 0 1px 0 rgba(255, 245, 210, 0.6);
+  -webkit-tap-highlight-color: transparent;
+  transition: filter 0.15s ease, transform 0.12s ease;
+}
+button.share-friend .share-ico { flex: none; width: 18px; height: 18px; fill: #4a2a0a; }
+button.share-friend .share-label { white-space: nowrap; }
+button.share-friend:hover { filter: brightness(1.06); }
+button.share-friend:active { filter: brightness(0.95); transform: translateY(1px); }
+button.share-friend:focus-visible { outline: 2px solid #fff1bf; outline-offset: 2px; }
+
+/* index: share is the leftmost, widest button of the video bar; the row keeps its 49px height */
+.video-bar button.share-friend { flex: 1.25 1 0; min-width: 0; height: 49px; min-height: 44px; padding: 0 8px; }
+.video-bar a.yt-cta.main-yt {
+  flex: 1 1 0;
+  font-size: 0;
+  letter-spacing: 0;
+  gap: 5px;
+  padding: 0 4px;
+  border-width: 8px 10px 10px 10px;
+  border-image-width: 8px 10px 10px 10px;
+}
+.video-bar a.yt-cta.main-yt::after { content: "YT 頻道"; font-size: 13.5px; font-weight: 700; letter-spacing: 0.02em; white-space: nowrap; }
+.video-bar a.main-ig { flex: 0 0 auto; min-width: 0; padding: 6px 10px 10px 9px; }
+
+.gp-share-toast {
+  position: fixed;
+  z-index: 80;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 8px);
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 11px 18px;
+  border-radius: 999px;
+  border: 1.5px solid #fff1bf;
+  background: linear-gradient(180deg, #fff3c4 0%, #f3cc72 50%, #e0a644 100%);
+  color: #3a2108;
+  font-size: 15px;
+  font-weight: 800;
+  text-align: center;
+  box-shadow: 0 0 18px rgba(255, 205, 100, 0.55), 0 8px 22px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.gp-share-toast.in { opacity: 1; transform: translate(-50%, 0); }
+.gp-share-toast.out { opacity: 0; transform: translate(-50%, 6px); }
+.gp-share-manual {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(10, 6, 3, 0.62);
+}
+.gp-share-manual[hidden] { display: none; }
+.gp-share-manual-card {
+  width: min(360px, 100%);
+  padding: 16px 14px 14px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(246, 210, 122, 0.8);
+  background: linear-gradient(180deg, #3a2614, #241609);
+  color: #f6e3b8;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+}
+.gp-share-manual-title { margin: 0 0 10px; font-size: 15px; font-weight: 700; color: #f6d27a; }
+.gp-share-manual-text {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(246, 210, 122, 0.6);
+  background: #fff8ea;
+  color: #2a1a0a;
+  font: 15px/1.5 inherit;
+  resize: none;
+  -webkit-user-select: all;
+  user-select: all;
+}
+.gp-share-manual-close {
+  display: block;
+  margin: 10px 0 0 auto;
+  min-height: 40px;
+  padding: 0 20px;
+  border-radius: 10px;
+  border: 1px solid #fff1bf;
+  background: linear-gradient(180deg, #fff3c4, #e2a948);
+  color: #3a2108;
+  font: inherit;
+  font-weight: 800;
+}

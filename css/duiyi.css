@@ -168,3 +168,21 @@ body[data-dy-status="thinking"] #board .hit { cursor: progress; }
 }
 .dy-r-actions [hidden] { display: none; }
 .dy-r-actions:has(#dy-r-next:not([hidden])) [data-testid="dy-r-home"] { grid-column: 1 / -1; }
+
+/* ===================== V5.14 「分享給朋友」 ===================== */
+/* Phones: share sits above 「← 古譜殘局」 on the right of the header, absolutely placed so nothing below moves. */
+.dy-back-spacer { visibility: hidden; pointer-events: none; align-self: center; flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 6px 14px 8px; font-size: 13.5px; font-weight: 700; white-space: nowrap; }
+@media (max-width: 380px) { .dy-back-spacer { font-size: 12.5px; padding: 6px 11px 8px; } }
+.dy-top-actions { position: absolute; right: 0; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.dy-top-actions .dy-back { align-self: flex-end; }
+button.share-friend.dy-share { min-height: 40px; height: 40px; padding: 0 10px; font-size: 13.5px; border-radius: 11px; gap: 4px; }
+button.share-friend.dy-share .share-ico { width: 16px; height: 16px; }
+@media (max-width: 380px) {
+  button.share-friend.dy-share { padding: 0 8px; font-size: 13px; }
+}
+@media (min-width: 600px) {
+  .dy-back-spacer { display: none; }
+  .dy-top .brand { flex-shrink: 0; }
+  .dy-top-actions { position: static; transform: none; flex-direction: row-reverse; align-items: center; align-self: center; gap: 8px; flex: none; }
+  button.share-friend.dy-share { height: 42px; font-size: 14.5px; padding: 0 14px; }
+}

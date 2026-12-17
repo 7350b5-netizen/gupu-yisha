@@ -32,8 +32,8 @@
   <link rel="preload" href="./assets/v5/board-frame.svg?v=v5.2" as="image" type="image/svg+xml" />
   <link rel="preload" href="./assets/v52/piece-matte.svg?v=v5.2" as="image" type="image/svg+xml" />
   <link rel="preload" href="./assets/v52/btn-tile-walnut.svg?v=v5.2" as="image" type="image/svg+xml" />
-  <link rel="stylesheet" href="./css/app.css?v=v5.11" />
-  <link rel="stylesheet" href="./css/fx.css?v=v5.11" />
+  <link rel="stylesheet" href="./css/app.css?v=v5.14" />
+  <link rel="stylesheet" href="./css/fx.css?v=v5.14" />
 </head>
 <body>
   <svg class="defs-v4" width="0" height="0" aria-hidden="true" focusable="false">
@@ -66,6 +66,11 @@
 
       <!-- V5.9.3: always-visible per-puzzle video link (YouTube) + small IG link, under the puzzle title -->
       <div class="video-bar" data-testid="video-bar">
+        <!-- V5.14: 分享給朋友 (bright gold, first/leftmost = most visible) -->
+        <button type="button" id="share-friend" class="share-friend" data-testid="share-friend" aria-label="分享給朋友">
+          <svg class="share-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.2 7.4 7.8h3.1v6.7h3V7.8h3.1z"/><path d="M5 11.5h3v2H6.8v6.2h10.4v-6.2H16v-2h3V21a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/></svg>
+          <span class="share-label">分享給朋友</span>
+        </button>
         <a id="main-yt" class="yt-cta main-yt" data-testid="main-yt" data-video-link="main" href="https://www.youtube.com/watch?v=2ZbylGBSmGo" target="_blank" rel="noopener noreferrer">看這局古譜解說</a>
         <a id="main-ig" class="main-ig" data-testid="main-ig" data-video-link="ig" href="https://www.instagram.com/gupu_yisha/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">◎</span>追蹤 IG</a>
       </div>
@@ -373,6 +378,7 @@
   </div>
 
   <noscript><p class="boot-error">請開啟 JavaScript，才能擺上古譜殘局。</p></noscript>
-  <script type="module" src="./js/app.js?v=v5.11"></script>
+  <script type="module" src="./js/app.js?v=v5.14"></script>
+  <script type="module" src="./js/share-index.js?v=v5.14"></script>
 </body>
 </html>

@@ -13,9 +13,9 @@
   <link rel="apple-touch-icon" href="./assets/logo.svg" />
   <link rel="preload" href="./assets/v5/board-frame.svg?v=v5.2" as="image" type="image/svg+xml" />
   <link rel="preload" href="./assets/v52/piece-matte.svg?v=v5.2" as="image" type="image/svg+xml" />
-  <link rel="stylesheet" href="./css/app.css?v=v5.13" />
-  <link rel="stylesheet" href="./css/fx.css?v=v5.13" />
-  <link rel="stylesheet" href="./css/duiyi.css?v=v5.13" />
+  <link rel="stylesheet" href="./css/app.css?v=v5.14" />
+  <link rel="stylesheet" href="./css/fx.css?v=v5.14" />
+  <link rel="stylesheet" href="./css/duiyi.css?v=v5.14" />
 </head>
 <body class="duiyi-page">
   <div id="game" class="shell dy-shell" data-status="playing">
@@ -31,7 +31,16 @@
             </div>
           </div>
         </div>
-        <a class="dy-back" href="./" data-testid="dy-back">← 古譜殘局</a>
+        <!-- V5.14: invisible spacer keeps the header exactly as wide/tall as V5.13 (the old ← 古譜殘局 flex item) -->
+        <span class="dy-back-spacer" aria-hidden="true">← 古譜殘局</span>
+        <div class="dy-top-actions">
+          <!-- V5.14: 分享給朋友 (bright gold) -->
+          <button type="button" id="share-friend" class="share-friend dy-share" data-testid="share-friend" aria-label="分享給朋友">
+            <svg class="share-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.2 7.4 7.8h3.1v6.7h3V7.8h3.1z"/><path d="M5 11.5h3v2H6.8v6.2h10.4v-6.2H16v-2h3V21a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/></svg>
+            <span class="share-label">分享給朋友</span>
+          </button>
+          <a class="dy-back" href="./" data-testid="dy-back">← 古譜殘局</a>
+        </div>
       </header>
 
       <div class="dy-levels" role="group" aria-label="難度" data-testid="dy-levels">
@@ -117,6 +126,7 @@
   </div>
 
   <noscript><p class="boot-error">請開啟 JavaScript，才能下棋。</p></noscript>
-  <script type="module" src="./js/duiyi.js?v=v5.13"></script>
+  <script type="module" src="./js/duiyi.js?v=v5.14"></script>
+  <script type="module" src="./js/share-duiyi.js?v=v5.14"></script>
 </body>
 </html>
