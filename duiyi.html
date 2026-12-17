@@ -13,9 +13,9 @@
   <link rel="apple-touch-icon" href="./assets/logo.svg" />
   <link rel="preload" href="./assets/v5/board-frame.svg?v=v5.2" as="image" type="image/svg+xml" />
   <link rel="preload" href="./assets/v52/piece-matte.svg?v=v5.2" as="image" type="image/svg+xml" />
-  <link rel="stylesheet" href="./css/app.css?v=v5.12" />
-  <link rel="stylesheet" href="./css/fx.css?v=v5.12" />
-  <link rel="stylesheet" href="./css/duiyi.css?v=v5.12" />
+  <link rel="stylesheet" href="./css/app.css?v=v5.13" />
+  <link rel="stylesheet" href="./css/fx.css?v=v5.13" />
+  <link rel="stylesheet" href="./css/duiyi.css?v=v5.13" />
 </head>
 <body class="duiyi-page">
   <div id="game" class="shell dy-shell" data-status="playing">
@@ -58,9 +58,27 @@
 
       <ol id="dy-log" class="dy-log" data-testid="dy-log" aria-label="棋譜" hidden></ol>
 
+      <section id="dy-mine" class="dy-panel dy-mine" aria-label="我的戰績" data-testid="dy-mine">
+        <div class="dy-panel-head"><h2>我的戰績</h2><span class="dy-panel-note">只存在這台裝置・免登入</span></div>
+        <div id="dy-mine-grid" class="dy-mine-grid" data-testid="dy-mine-grid"></div>
+      </section>
+
+      <section id="dy-lb" class="dy-panel dy-lb" aria-label="江湖戰績榜" data-testid="dy-lb" data-state="idle">
+        <div class="dy-panel-head"><h2>江湖戰績榜</h2><span class="dy-panel-note">純實力優先・手數少優先</span></div>
+        <div class="dy-lb-tabs" role="tablist" aria-label="難度">
+          <button type="button" role="tab" data-lb="easy" data-testid="dy-lb-tab-easy" aria-selected="true">初入江湖</button>
+          <button type="button" role="tab" data-lb="mid" data-testid="dy-lb-tab-mid" aria-selected="false">小有名氣</button>
+          <button type="button" role="tab" data-lb="hard" data-testid="dy-lb-tab-hard" aria-selected="false">古譜高手</button>
+        </div>
+        <p id="dy-lb-sum" class="dy-lb-sum" data-testid="dy-lb-sum">江湖榜讀取中…</p>
+        <ol id="dy-lb-list" class="dy-lb-list" data-testid="dy-lb-list"></ol>
+        <p id="dy-lb-empty" class="dy-lb-empty" data-testid="dy-lb-empty" hidden></p>
+      </section>
+
       <section class="dy-rules" aria-label="對弈規則">
         <h2>對弈規則</h2>
-        <p>你執紅先走，黑方由引擎應對。不能走違規的棋（蹩馬腿、塞象眼、帥將照面、送將都不行）。將死或困斃對方就贏。同一局面出現第三次：一方一將再將不變著，判長將作負；否則判和。六十回合沒有吃子、或雙方都沒有能過河攻擊的子，也判和。悔棋一次退回一個回合。這裡的對局只記在本機，不上排行榜。</p>
+        <p>你執紅先走，黑方由引擎應對。不能走違規的棋（蹩馬腿、塞象眼、帥將照面、送將都不行）。將死或困斃對方就贏。同一局面出現第三次：一方一將再將不變著，判長將作負；否則判和。六十回合沒有吃子、或雙方都沒有能過河攻擊的子，也判和。悔棋一次退回一個回合。</p>
+        <p class="dy-privacy">每盤下完（或走了三手以上中途重開），會匿名記下難度、結果、手數、用時和提示／悔棋次數，用來統計全服勝率，不含任何個人資料。打贏後可以自願留暱稱上江湖榜；「我的戰績」只存在這台裝置。</p>
         <p class="dy-more"><a href="./">回古譜書庫挑戰殘局 →</a></p>
       </section>
     </main>
@@ -71,17 +89,34 @@
       <p id="dy-r-badge" class="dy-r-badge" data-testid="dy-r-badge">初入江湖</p>
       <h2 id="dy-r-title" data-testid="dy-r-title">勝利！</h2>
       <p id="dy-r-reason" class="dy-r-reason" data-testid="dy-r-reason"></p>
-      <p id="dy-r-stats" class="dy-r-stats" data-testid="dy-r-stats"></p>
+      <dl id="dy-r-stats" class="dy-r-stats" data-testid="dy-r-stats">
+        <div><dt>紅方手數</dt><dd id="dy-r-moves" data-testid="dy-r-moves">0 手</dd></div>
+        <div><dt>用時</dt><dd id="dy-r-time" data-testid="dy-r-time">00:00</dd></div>
+        <div><dt>提示</dt><dd id="dy-r-hints" data-testid="dy-r-hints">0 次</dd></div>
+        <div><dt>悔棋</dt><dd id="dy-r-undos" data-testid="dy-r-undos">0 次</dd></div>
+      </dl>
+      <p id="dy-r-pure" class="dy-r-pure" data-testid="dy-r-pure" hidden>純實力勝利・0 提示 0 悔棋</p>
+      <p id="dy-r-mine" class="dy-r-mine" data-testid="dy-r-mine" hidden></p>
+      <p id="dy-r-global" class="dy-r-global" data-testid="dy-r-global" hidden></p>
+      <div id="dy-claim" class="dy-claim" data-testid="dy-claim" data-state="wait" hidden>
+        <p id="dy-claim-msg" class="dy-claim-msg" data-testid="dy-claim-msg" aria-live="polite"></p>
+        <div class="dy-claim-row">
+          <input id="dy-claim-nick" data-testid="dy-claim-nick" type="text" maxlength="16" autocomplete="nickname" enterkeyhint="send" placeholder="你的暱稱（選填）" aria-label="暱稱（選填，最多 16 字）" />
+          <button type="button" id="dy-claim-btn" data-testid="dy-claim-btn" disabled>留名江湖榜</button>
+        </div>
+      </div>
+      <textarea id="dy-copy-fallback" class="dy-copy-fallback" data-testid="dy-copy-fallback" readonly rows="3" hidden></textarea>
       <div class="dy-r-actions">
-        <button type="button" id="dy-r-again" data-testid="dy-r-again">再來一盤</button>
+        <button type="button" id="dy-r-again" data-testid="dy-r-again">再戰一局</button>
+        <button type="button" id="dy-copy-btn" data-testid="dy-copy-btn">複製戰績</button>
         <button type="button" id="dy-r-next" data-testid="dy-r-next" hidden>挑戰下一級</button>
-        <button type="button" id="dy-r-review" class="ghost" data-testid="dy-r-review">看看棋盤</button>
+        <button type="button" id="dy-r-review" class="ghost" data-testid="dy-r-review">看棋盤</button>
         <a class="ghost" href="./" data-testid="dy-r-home">回古譜殘局</a>
       </div>
     </div>
   </div>
 
   <noscript><p class="boot-error">請開啟 JavaScript，才能下棋。</p></noscript>
-  <script type="module" src="./js/duiyi.js?v=v5.12"></script>
+  <script type="module" src="./js/duiyi.js?v=v5.13"></script>
 </body>
 </html>

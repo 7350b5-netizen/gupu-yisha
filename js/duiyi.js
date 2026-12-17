@@ -1,13 +1,15 @@
 /**
+ * V5.13：終局匿名紀錄＋江湖戰績榜＋我的戰績（js/duiyi-stats.js）。
  * V5.10 江湖對弈：從開局下一整盤（玩家執紅，黑方由瀏覽器內的引擎走）。
  * 三種難度用「搜尋深度＋從多個候選著法中挑」來調強弱；引擎載入失敗時改用內建 AI，遊戲不會卡住。
  * 對局結果只存在本機，不送到排行榜。棋盤畫法沿用 app.js（同一套木紋棋盤、棋子）。
  */
 import { GLYPH, Position, parseSq, pieceColor, sqName } from "./xiangqi.js";
 import { chooseMove } from "./fallback-ai.js";
-import { ENGINE_STATE, engineAnalyse, lowDataConnection, preloadEngine } from "./engine.js?v=v5.12";
-import { fxAfterMove, showCheckFx, showMateFx } from "./fx.js?v=v5.12";
+import { ENGINE_STATE, engineAnalyse, lowDataConnection, preloadEngine } from "./engine.js?v=v5.13";
+import { fxAfterMove, showCheckFx, showMateFx } from "./fx.js?v=v5.13";
 import { isMuted, playCapture, playCheck, playClick, playLoss, playWin, setMuted, wireAudioUnlock } from "./sfx.js?v=v5.4";
+import { DY, apiStats, copyText, detectSource, initPanels, onLevelChanged, randomId, readStats, recordFinish, submitGame, wireResultCard } from "./duiyi-stats.js?v=v5.13";
 
 const CELL = 48;
 const LEFT = 41;
@@ -392,6 +394,19 @@ function bumpRecord(level, kind) {
   rec[level] = r;
   try { localStorage.setItem(LS_RECORD, JSON.stringify(rec)); } catch { /* private mode */ }
 }
+/* V5.13: Red's move count (moves the player actually made on the board right now). */
+const redMoves = () => G.hist.filter((h) => h.by === "w").length;
+const elapsedSec = () => (G.t0 ? Math.max(0, Math.round((Date.now() - G.t0) / 1000)) : 0);
+/** V5.13: only full games from the opening count (test fixtures loaded with loadFen don't, unless asked). */
+const recordable = () => G.startFen === START_FEN || G.recordFixture === true;
+/** V5.13: a game that reached 3+ Red moves and is being thrown away (restart / level switch) → one anonymous 'abandon'. */
+function maybeAbandon() {
+  if (G.sent || G.status === "over" || !recordable()) return;
+  const n = redMoves();
+  if (n < 3) return;
+  G.sent = true;
+  submitGame({ id: G.gameId, level: G.level, result: "abandon", moves: n, durationSec: elapsedSec(), hints: G.hints || 0, undos: G.undos || 0 }).catch(() => {});
+}
 
 function setStatus(text, tone) {
   const s = $("dy-status");
@@ -422,8 +437,8 @@ function syncButtons() {
     b.setAttribute("aria-pressed", on ? "true" : "false");
   }
   $("dy-level-blurb").textContent = LEVELS[G.level].blurb;
-  const rec = readRecord()[G.level];
-  $("dy-record").textContent = rec ? "本機戰績・" + LEVELS[G.level].name + "：勝 " + rec.win + "・和 " + rec.draw + "・負 " + rec.loss : "";
+  const rec = readStats()[G.level];
+  $("dy-record").textContent = rec && rec.games ? "本機戰績・" + LEVELS[G.level].name + "：勝 " + rec.win + "・和 " + rec.draw + "・負 " + rec.loss : "";
   document.body.dataset.dyStatus = G.status;
 }
 
@@ -447,7 +462,13 @@ function paint() {
 }
 
 function newGame(msg) {
+  maybeAbandon(); // V5.13
   G.gen += 1;
+  G.gameId = randomId("dy_"); // V5.13: one id per game → the server ignores duplicates
+  G.sent = false;
+  G.counted = false;
+  G.hints = 0;
+  G.final = null;
   clearTimeout(G.resTimer); // V5.11
   G.pos = new Position(G.startFen);
   G.moves = [];
@@ -545,7 +566,10 @@ function finish(res) {
   S.selected = null;
   S.legal = [];
   const kind = res.winner === "red" ? "win" : res.winner === "draw" ? "draw" : "loss";
-  bumpRecord(G.level, kind);
+  // V5.13: once per game (an undo after the end and a second ending does not count again)
+  const first = !G.counted;
+  let mine = null;
+  if (first && recordable()) { G.counted = true; mine = recordFinish(G.level, kind, redMoves()); bumpRecord(G.level, kind); }
   if (kind === "win") playWin();
   else if (kind === "loss") playLoss();
   const title = kind === "win" ? "勝利！" : kind === "draw" ? "和棋" : "這盤輸了";
@@ -555,7 +579,12 @@ function finish(res) {
   $("dy-r-badge").textContent = LEVELS[G.level].name;
   $("dy-r-title").textContent = title;
   $("dy-r-reason").textContent = (REASON_TEXT[res.reason] || {})[res.winner] || "";
-  $("dy-r-stats").textContent = rounds + " 回合・用時 " + mmss + (G.undos ? "・悔棋 " + G.undos + " 次" : "・沒有悔棋");
+  // V5.13 結算卡：手數／用時／提示／悔棋 + 全服勝率 + 留名 + 複製戰績
+  const fin = { id: G.gameId, level: G.level, result: kind, moves: redMoves(), durationSec: secs, hints: G.hints || 0, undos: G.undos || 0, rounds, mmss, gen: G.gen };
+  G.final = fin;
+  wireResultCard(fin, { name: LEVELS[G.level].name, recordable: recordable() && first, mine });
+  if (first && recordable() && !G.sent) { G.sent = true; fin.claimToken = kind === "win" ? randomId("ct_", 32) : null; fin.pending = submitGame(fin); }
+  void mmss;
   $("dy-r-next").hidden = !(kind === "win" && G.level !== "hard");
   const card = $("dy-result");
   card.dataset.kind = kind;
@@ -660,8 +689,11 @@ function undo() {
 
 function setLevel(level) {
   if (!LEVELS[level] || level === G.level) return;
+  maybeAbandon(); // V5.13 (before the level changes, so the abandon is filed under the old level)
+  G.sent = true;
   G.level = level;
   try { localStorage.setItem(LS_LEVEL, level); } catch { /* ignore */ }
+  onLevelChanged(level); // V5.13: the 江湖戰績榜 tab follows the chosen level
   newGame(G.moves.length ? "已換成「" + LEVELS[level].name + "」，重新開局" : "");
 }
 
@@ -746,6 +778,7 @@ function boot() {
   const q = new URLSearchParams(location.search).get("level");
   if (q && LEVELS[q]) G.level = q;
   wire();
+  initPanels({ levels: LEVELS, getLevel: () => G.level, getFinal: () => G.final }); // V5.13
   newGame();
   if (!lowDataConnection()) {
     const warm = () => preloadEngine().catch(() => {});
@@ -756,7 +789,8 @@ function boot() {
   window.__duiyi = {
     G, LEVELS, engine: ENGINE_STATE,
     move: (uci) => { if (G.status === "play" && G.pos.side === "w") playerMove(uci); },
-    loadFen: (fen, blackQueue) => { G.startFen = fen; G.forceBlack = (blackQueue || []).slice(); newGame(); },
+    loadFen: (fen, blackQueue, opts) => { G.startFen = fen; G.forceBlack = (blackQueue || []).slice(); G.recordFixture = !!(opts && opts.record); newGame(); },
+    dy: DY, source: detectSource, apiStats, copyText, redMoves, // V5.13 test hooks
     hint: () => (S.hint ? { ...S.hint, ms: G.hintMs, src: G.hintSrc } : null), // V5.12
   };
 }
