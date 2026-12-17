@@ -13,9 +13,9 @@
   <link rel="apple-touch-icon" href="./assets/logo.svg" />
   <link rel="preload" href="./assets/v5/board-frame.svg?v=v5.2" as="image" type="image/svg+xml" />
   <link rel="preload" href="./assets/v52/piece-matte.svg?v=v5.2" as="image" type="image/svg+xml" />
-  <link rel="stylesheet" href="./css/app.css?v=v5.11" />
-  <link rel="stylesheet" href="./css/fx.css?v=v5.11" />
-  <link rel="stylesheet" href="./css/duiyi.css?v=v5.11" />
+  <link rel="stylesheet" href="./css/app.css?v=v5.12" />
+  <link rel="stylesheet" href="./css/fx.css?v=v5.12" />
+  <link rel="stylesheet" href="./css/duiyi.css?v=v5.12" />
 </head>
 <body class="duiyi-page">
   <div id="game" class="shell dy-shell" data-status="playing">
@@ -48,10 +48,11 @@
         <div id="dy-toast" class="dy-toast" role="status" hidden></div>
       </div>
 
-      <div class="dy-controls" role="toolbar" aria-label="對局操作">
-        <button type="button" id="dy-undo" data-testid="dy-undo" disabled>悔棋</button>
-        <button type="button" id="dy-restart" data-testid="dy-restart">重開</button>
-        <button type="button" id="dy-mute" data-testid="dy-mute" aria-pressed="false">音效：開</button>
+      <div class="controls dy-controls" role="toolbar" aria-label="對局操作">
+        <button type="button" id="dy-undo" data-testid="dy-undo" disabled><img class="ico" src="./assets/v52/ico-undo.svg?v=v5.2" width="44" height="44" alt="" aria-hidden="true" draggable="false" /><span class="btn-label">悔棋</span></button>
+        <button type="button" id="dy-restart" data-testid="dy-restart"><img class="ico" src="./assets/v52/ico-restart.svg?v=v5.2" width="44" height="44" alt="" aria-hidden="true" draggable="false" /><span class="btn-label">重開</span></button>
+        <button type="button" id="dy-hint" data-testid="dy-hint" disabled><img class="ico" src="./assets/v52/ico-bulb.svg?v=v5.2" width="44" height="44" alt="" aria-hidden="true" draggable="false" /><span class="btn-label" id="dy-hint-label">提示</span></button>
+        <button type="button" id="dy-mute" data-testid="dy-mute" aria-pressed="false"><img class="ico ico-on" src="./assets/v52/ico-sound.svg?v=v5.2" width="44" height="44" alt="" aria-hidden="true" draggable="false" /><img class="ico ico-off" src="./assets/v52/ico-mute.svg?v=v5.2" width="44" height="44" alt="" aria-hidden="true" draggable="false" /><span class="btn-label">音效</span></button>
       </div>
       <p id="dy-record" class="dy-record" data-testid="dy-record"></p>
 
@@ -81,6 +82,6 @@
   </div>
 
   <noscript><p class="boot-error">請開啟 JavaScript，才能下棋。</p></noscript>
-  <script type="module" src="./js/duiyi.js?v=v5.11"></script>
+  <script type="module" src="./js/duiyi.js?v=v5.12"></script>
 </body>
 </html>

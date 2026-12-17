@@ -5,8 +5,8 @@
  */
 import { GLYPH, Position, parseSq, pieceColor, sqName } from "./xiangqi.js";
 import { chooseMove } from "./fallback-ai.js";
-import { ENGINE_STATE, engineAnalyse, lowDataConnection, preloadEngine } from "./engine.js?v=v5.11";
-import { fxAfterMove, showCheckFx, showMateFx } from "./fx.js?v=v5.11";
+import { ENGINE_STATE, engineAnalyse, lowDataConnection, preloadEngine } from "./engine.js?v=v5.12";
+import { fxAfterMove, showCheckFx, showMateFx } from "./fx.js?v=v5.12";
 import { isMuted, playCapture, playCheck, playClick, playLoss, playWin, setMuted, wireAudioUnlock } from "./sfx.js?v=v5.4";
 
 const CELL = 48;
@@ -277,6 +277,9 @@ function renderBoard() {
       "L", x1 - px * (shaft + 2.2), y1 - py * (shaft + 2.2),
       "Z",
     ].join(" ");
+    // V5.12: dashed ring on the from-square, solid ring on the to-square, under the arrow.
+    root.append(el("circle", { cx: x1, cy: y1, r: RAD + 3, class: "dy-hint-from", "data-testid": "dy-hint-from" }));
+    root.append(el("circle", { cx: x2, cy: y2, r: RAD + 3, class: "dy-hint-to", "data-testid": "dy-hint-to" }));
     const g = el("g", { class: "hint-arrow" });
     g.append(el("path", { d: halo, fill: "#fff8ee" }));
     g.append(el("path", { d, fill: "#c4372c", "data-testid": "hint-arrow" }));
@@ -360,6 +363,9 @@ const G = {
   undos: 0,
   result: null,
   sinceCapture: 0,
+  hintBusy: false, // V5.12
+  hintText: "", // V5.12 「建議走法：…」 while a hint is shown
+  hintSeq: 0, // V5.12: any move / undo / restart / level switch bumps this, so a late hint result is dropped
 };
 // renderBoard() reads S / R / FLIP from the puzzle page; map them onto this game.
 const S = { get pos() { return G.pos; }, get last() { return G.last; }, selected: null, legal: [], hint: null };
@@ -396,12 +402,20 @@ function setStatus(text, tone) {
 function syncStatus() {
   if (G.status === "over") return;
   if (G.status === "thinking") return setStatus("黑方思考中…", "think");
+  if (G.hintBusy) return setStatus("算棋中…", "hinting"); // V5.12
+  if (S.hint && G.hintText) return setStatus(G.hintText, "hint"); // V5.12
   if (G.pos.isCheck()) return setStatus("將軍！快應將", "check");
   setStatus(G.moves.length ? "輪到你走（紅方）" : "紅先：點一顆紅子開始", "");
 }
 
 function syncButtons() {
   $("dy-undo").disabled = G.status === "thinking" || G.moves.length === 0;
+  // V5.12 提示: only on Red's turn, game running, Black not thinking, and not already computing.
+  const hb = $("dy-hint");
+  hb.disabled = G.status !== "play" || G.pos.side !== "w" || G.hintBusy;
+  hb.dataset.busy = G.hintBusy ? "1" : "0";
+  hb.dataset.on = S.hint ? "1" : "0";
+  $("dy-hint-label").textContent = G.hintBusy ? "算棋中…" : "提示";
   for (const b of document.querySelectorAll("[data-level]")) {
     const on = b.dataset.level === G.level;
     b.classList.toggle("on", on);
@@ -446,6 +460,7 @@ function newGame(msg) {
   G.sinceCapture = 0;
   S.selected = null;
   S.legal = [];
+  clearHint(); // V5.12
   $("dy-result").hidden = true;
   paint();
   if (msg) toast(msg);
@@ -595,6 +610,7 @@ async function aiMove() {
 
 function playerMove(uci) {
   if (!G.t0) G.t0 = Date.now();
+  clearHint(); // V5.12
   applyMove(uci);
   S.selected = null;
   S.legal = [];
@@ -629,6 +645,7 @@ function handleTap(sq) {
 function undo() {
   if (G.status === "thinking" || !G.moves.length) return;
   G.gen += 1;
+  clearHint(); // V5.12
   // Take back the player's last move and the reply to it (one full round).
   const keep = G.moves.slice(0, G.moves.length - (G.pos.side === "w" ? 2 : 1));
   replay(keep);
@@ -648,6 +665,56 @@ function setLevel(level) {
   newGame(G.moves.length ? "已換成「" + LEVELS[level].name + "」，重新開局" : "");
 }
 
+/* ===================== V5.12 提示 =====================
+ * Asks the same in-browser engine used for Black, at full strength (independent of the chosen Black level),
+ * for the best Red move. movetime keeps it short; the engine runs in its worker so the page never freezes.
+ * If the engine is unavailable, the built-in AI gives the suggestion instead. */
+const HINT_MS = 600;
+function clearHint() {
+  G.hintSeq += 1;
+  G.hintBusy = false;
+  G.hintText = "";
+  S.hint = null;
+}
+
+async function onHint() {
+  if (G.status !== "play" || G.pos.side !== "w" || G.hintBusy) return;
+  if (S.hint) { paint(); return; } // already showing: keep it
+  const seq = ++G.hintSeq;
+  const gen = G.gen;
+  const n = G.moves.length;
+  G.hintBusy = true;
+  paint();
+  const legal = G.pos.legalMoves().map((m) => m.uci);
+  const t0 = performance.now();
+  let uci = null, src = "engine";
+  try {
+    const cands = await engineAnalyse({ fen: G.startFen, moves: G.moves, legalUcis: legal, movetime: HINT_MS, multipv: 1, waitLoadMs: 2500 });
+    if (cands && cands.length && legal.includes(cands[0].uci)) uci = cands[0].uci;
+  } catch { uci = null; }
+  // stale? (player moved, undid, restarted, switched level, or game ended meanwhile)
+  if (seq !== G.hintSeq || gen !== G.gen || n !== G.moves.length || G.status !== "play" || G.pos.side !== "w") {
+    if (seq === G.hintSeq) { G.hintBusy = false; paint(); }
+    return;
+  }
+  if (!uci) {
+    src = "builtin";
+    try {
+      const fb = chooseMove(new Position(G.pos.fen()), { maxDepth: 4, minDepth: 2, budgetMs: 300 });
+      if (fb && legal.includes(fb.uci)) uci = fb.uci;
+    } catch { uci = null; }
+  }
+  G.hintBusy = false;
+  G.hintMs = Math.round(performance.now() - t0);
+  G.hintSrc = src;
+  if (!uci) { paint(); toast("暫時算不出建議走法，請稍後再試"); return; }
+  const cn = G.pos.notation(uci);
+  S.hint = { from: uci.slice(0, 2), to: uci.slice(2, 4), uci, cn };
+  G.hintText = "建議走法：" + cn;
+  G.hints = (G.hints || 0) + 1;
+  paint();
+}
+
 function wire() {
   board.addEventListener("click", (e) => {
     const hit = e.target.closest("[data-sq]");
@@ -656,6 +723,7 @@ function wire() {
   for (const b of document.querySelectorAll("[data-level]")) b.addEventListener("click", () => setLevel(b.dataset.level));
   $("dy-undo").addEventListener("click", undo);
   $("dy-restart").addEventListener("click", () => newGame(G.moves.length ? "重新開局" : ""));
+  $("dy-hint").addEventListener("click", onHint); // V5.12
   $("dy-r-again").addEventListener("click", () => newGame());
   $("dy-r-review").addEventListener("click", () => { $("dy-result").hidden = true; });
   $("dy-r-next").addEventListener("click", () => {
@@ -663,7 +731,8 @@ function wire() {
     setLevel(order[Math.min(2, order.indexOf(G.level) + 1)]);
   });
   const mute = $("dy-mute");
-  const syncMute = () => { mute.setAttribute("aria-pressed", isMuted() ? "true" : "false"); mute.textContent = isMuted() ? "音效：關" : "音效：開"; };
+  // V5.12: icon tile like the puzzle page; the icon itself shows on/off.
+  const syncMute = () => { mute.setAttribute("aria-pressed", isMuted() ? "true" : "false"); mute.setAttribute("aria-label", isMuted() ? "音效：關" : "音效：開"); mute.title = isMuted() ? "音效：關" : "音效：開"; };
   mute.addEventListener("click", () => { setMuted(!isMuted()); syncMute(); });
   syncMute();
   wireAudioUnlock();
@@ -688,6 +757,7 @@ function boot() {
     G, LEVELS, engine: ENGINE_STATE,
     move: (uci) => { if (G.status === "play" && G.pos.side === "w") playerMove(uci); },
     loadFen: (fen, blackQueue) => { G.startFen = fen; G.forceBlack = (blackQueue || []).slice(); newGame(); },
+    hint: () => (S.hint ? { ...S.hint, ms: G.hintMs, src: G.hintSrc } : null), // V5.12
   };
 }
 

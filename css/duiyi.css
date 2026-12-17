@@ -45,15 +45,27 @@ body[data-dy-status="thinking"] #board .hit { cursor: progress; }
   background: rgba(18, 10, 4, 0.9); color: #f6e6c2; font-size: 14px; font-weight: 700; line-height: 1.45;
   border: 1px solid rgba(214, 170, 100, 0.5); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); pointer-events: none; z-index: 5;
 }
-.dy-controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 4px; }
-.dy-controls button, .dy-r-actions button, .dy-r-actions a {
+/* V5.12: 4 tile buttons (悔棋／重開／提示／音效), same walnut tiles as the puzzle page (.controls in app.css). */
+.dy-controls { margin: 10px 0 4px; }
+.dy-r-actions button, .dy-r-actions a {
   min-height: 46px; padding: 6px 10px 9px; border: 0;
   background: transparent url("../assets/v52/plaque-pill-walnut.svg?v=v5.2") center / 100% 100% no-repeat;
   color: var(--champagne, #f0d9a4); font: inherit; font-size: 15px; font-weight: 700; letter-spacing: 0.06em;
   text-decoration: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.dy-controls button:disabled { opacity: 0.45; cursor: default; }
+.dy-controls button:disabled { opacity: 0.45; cursor: default; filter: grayscale(0.35); }
+.dy-controls button:disabled:active { transform: none; }
+#dy-mute .ico-off { display: none; }
+#dy-mute[aria-pressed="true"] .ico-on { display: none; }
+#dy-mute[aria-pressed="true"] .ico-off { display: block; }
+#dy-hint[data-busy="1"] .btn-label { font-size: 13px; letter-spacing: 0; }
+#dy-hint[data-on="1"] { filter: brightness(1.12); }
+/* V5.12 hint: from/to rings under the red hint arrow (arrow itself reuses the puzzle page's .hint-arrow). */
+.dy-hint-from { fill: none; stroke: #c4372c; stroke-width: 2.6; stroke-dasharray: 5 3.5; opacity: 0.9; }
+.dy-hint-to { fill: none; stroke: #c4372c; stroke-width: 3; opacity: 0.85; }
+.dy-status[data-tone="hint"] { color: #2a1a0c; background: linear-gradient(180deg, #f6dc9c, #d9a95a); border-color: rgba(255, 232, 176, 0.7); }
+.dy-status[data-tone="hinting"] { color: #f6e2b0; }
 .dy-record { margin: 2px 0 6px; text-align: center; color: #bfa77c; font-size: 12.5px; min-height: 1.2em; }
 .dy-log {
   margin: 4px 0 10px; padding: 8px 12px 8px 36px; max-height: 150px; overflow: auto;
