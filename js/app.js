@@ -1735,10 +1735,18 @@ function syncLibrary() {
     const tag = card.querySelector("span");
     if (tag) tag.textContent = on ? "挑戰中" : "點我挑戰";
   }
-  document.title = "古譜一殺｜" + S.meta.title;
+  // SEO: the bare site URL (no ?puzzle=) keeps the page's own <title> / description from index.html;
+  // a specific puzzle (?puzzle=…, or after switching puzzles) still shows 「古譜一殺｜<局名>」 and its own description.
+  let bareSite = false;
+  try {
+    bareSite = !new URLSearchParams(location.search).has("puzzle");
+  } catch {
+    bareSite = false;
+  }
+  if (!bareSite) document.title = "古譜一殺｜" + S.meta.title;
   board.setAttribute("aria-label", S.meta.title + "棋盤");
   const desc = document.querySelector('meta[name="description"]');
-  if (desc && S.puzzle) desc.setAttribute("content", "古譜一殺：" + S.meta.title + "互動殘局。" + S.puzzle.goal);
+  if (!bareSite && desc && S.puzzle) desc.setAttribute("content", "古譜一殺：" + S.meta.title + "互動殘局。" + S.puzzle.goal);
 }
 
 let switching = false;
