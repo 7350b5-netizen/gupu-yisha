@@ -2248,3 +2248,36 @@ button.share-friend:focus-visible { outline: 2px solid #fff1bf; outline-offset: 
 
 /* V5.15: 絕殺金章出現時先讓位，避免和印章重疊 */
 .board-wrap:has(.fx-mate) .callout { visibility: hidden; }
+
+/* ===================== V5.16 印章統一：印泥橘紅＋去標點＋正中央 ===================== */
+.co-cap, .co-check {
+  background:
+    radial-gradient(circle at 36% 28%, rgba(255, 196, 150, 0.32), rgba(255, 196, 150, 0) 55%),
+    linear-gradient(180deg, #e65124 0%, #d8471b 55%, #c43814 100%);
+  border: 2.5px solid rgba(255, 238, 214, 0.92);
+  box-shadow:
+    0 0 0 2px rgba(140, 40, 14, 0.75),
+    inset 0 2px 3px rgba(255, 220, 190, 0.35),
+    inset 0 -3px 7px rgba(110, 28, 8, 0.35),
+    0 5px 0 rgba(120, 34, 10, 0.5),
+    0 12px 26px rgba(0, 0, 0, 0.5);
+}
+.co-cap .co-text, .co-check .co-text {
+  display: block;
+  line-height: 1;
+  color: #fffaf0;
+  background: none;
+  -webkit-text-fill-color: #fffaf0;
+  -webkit-text-stroke: 0;
+  text-shadow: 0 2px 0 rgba(130, 36, 10, 0.55), 0 3px 6px rgba(60, 14, 2, 0.45);
+  filter: none;
+  transform: none;
+  letter-spacing: 0;
+  padding: 0;
+  margin: 0;
+}
+.co-cap .co-text { font-size: 50px; }
+/* 雙字方章：letter-spacing 會在最後一字後多留空隙，用等量左內距補回，讓兩字正中央 */
+.co-check .co-text { font-size: 42px; letter-spacing: 0.14em; padding-left: 0.14em; }
+.callout-multi .co-cap .co-text { font-size: 42px; }
+.callout-multi .co-check .co-text { font-size: 36px; }

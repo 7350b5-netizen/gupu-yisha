@@ -8,7 +8,7 @@ import { GLYPH, Position, parseSq, pieceColor, sqName } from "./xiangqi.js";
 import { chooseMove } from "./fallback-ai.js";
 import { ENGINE_STATE, engineAnalyse, lowDataConnection, preloadEngine } from "./engine.js?v=v5.13";
 import { fxAfterMove, showCheckFx, showMateFx } from "./fx.js?v=v5.13";
-import { isDiscoveredCheck, renderCallout } from "./callout.js?v=v5.15"; // V5.15 共用印章組件
+import { isDiscoveredCheck, renderCallout } from "./callout.js?v=v5.16"; // V5.15 共用印章組件
 import { isMuted, playCapture, playCheck, playClick, playLoss, playWin, setMuted, wireAudioUnlock } from "./sfx.js?v=v5.4";
 import { DY, apiStats, copyText, detectSource, initPanels, onLevelChanged, randomId, readStats, recordFinish, submitGame, wireResultCard } from "./duiyi-stats.js?v=v5.13";
 

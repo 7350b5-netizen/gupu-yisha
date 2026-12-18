@@ -41,7 +41,7 @@ import {
   wireAudioUnlock,
 } from "./sfx.js?v=v5.4";
 import { clearAllFx, fxAfterMove, showCheckFx, showMateFx } from "./fx.js?v=v5.11";
-import { isDiscoveredCheck, renderCallout } from "./callout.js?v=v5.15"; // V5.15
+import { isDiscoveredCheck, renderCallout } from "./callout.js?v=v5.16"; // V5.15
 import { TAG, TONE, autoComment, buildBranches, buildLines, evalLabel, playerLine, plyLabel, shareNotes } from "./review.js?v=v5.9.3";
 
 // V4 (Concept 3 craft): thinner sculpted frame lip so the grid and pieces grow ~4% and the

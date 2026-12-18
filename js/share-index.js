@@ -1,6 +1,6 @@
 // V5.14: 「分享給朋友」 on the 古譜殘局 page.
 import { PUZZLES, SITE_URL, slugFromSearch } from "./puzzles.js?v=v5.9.3";
-import { wireShare } from "./share.js?v=v5.15";
+import { wireShare } from "./share.js?v=v5.16";
 
 function payload() {
   const params = new URLSearchParams(location.search);

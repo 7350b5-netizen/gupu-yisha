@@ -48,7 +48,7 @@ export function renderCallout(el, text) {
     seal.dataset.kind = cap ? "capture" : /閃將/.test(p) ? "discovered" : "check";
     const t = document.createElement("span");
     t.className = "co-text";
-    t.textContent = p;
+    t.textContent = p.replace(/[！!？?。，,、]/g, ""); // V5.16 印章不帶標點
     seal.append(t);
     frag.append(seal);
   }
