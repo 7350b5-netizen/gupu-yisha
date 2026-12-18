@@ -8,6 +8,7 @@ import { GLYPH, Position, parseSq, pieceColor, sqName } from "./xiangqi.js";
 import { chooseMove } from "./fallback-ai.js";
 import { ENGINE_STATE, engineAnalyse, lowDataConnection, preloadEngine } from "./engine.js?v=v5.13";
 import { fxAfterMove, showCheckFx, showMateFx } from "./fx.js?v=v5.13";
+import { isDiscoveredCheck, renderCallout } from "./callout.js?v=v5.15"; // V5.15 共用印章組件
 import { isMuted, playCapture, playCheck, playClick, playLoss, playWin, setMuted, wireAudioUnlock } from "./sfx.js?v=v5.4";
 import { DY, apiStats, copyText, detectSource, initPanels, onLevelChanged, randomId, readStats, recordFinish, submitGame, wireResultCard } from "./duiyi-stats.js?v=v5.13";
 
@@ -462,6 +463,7 @@ function paint() {
 }
 
 function newGame(msg) {
+  clearDyCallout(); // V5.15
   maybeAbandon(); // V5.13
   G.gen += 1;
   G.gameId = randomId("dy_"); // V5.13: one id per game → the server ignores duplicates
@@ -496,6 +498,15 @@ function replay(moves) {
   G.moves = moves.slice();
 }
 
+let dyCalloutTimer = 0;
+function showDyCallout(text) {
+  const el = document.getElementById("callout");
+  if (!el) return;
+  clearTimeout(dyCalloutTimer);
+  renderCallout(el, text);
+}
+function clearDyCallout() { showDyCallout(""); }
+
 function applyMove(uci, silent) {
   const side = G.pos.side;
   const mv = G.pos.legalMoves().find((m) => m.uci === uci);
@@ -503,10 +514,17 @@ function applyMove(uci, silent) {
   const cn = G.pos.notation(uci);
   G.pos.make(uci);
   const chk = G.pos.isCheck();
+  // V5.15: 吃！／將軍！／閃將！（與殘局頁同一套印章組件）
+  const dyParts = [];
+  if (mv.captured) dyParts.push("吃！");
+  if (chk) dyParts.push(isDiscoveredCheck(G.pos, mv.to) ? "閃將！" : "將軍！");
   G.sinceCapture = mv.captured ? 0 : G.sinceCapture + 1;
   G.hist.push({ uci, cn, by: side, chk, key: G.pos.key(), cap: !!mv.captured });
   G.last = { from: mv.from, to: mv.to };
   if (!silent) {
+    // 將死時由 V5.11 的「絕殺」金章負責，不再疊印章。
+    const mated = chk && G.pos.legalMoves().length === 0;
+    showDyCallout(mated ? "" : dyParts.join("\n"));
     G.moves.push(uci);
     if (chk) playCheck();
     else if (mv.captured) playCapture();
@@ -675,6 +693,7 @@ function undo() {
   if (G.status === "thinking" || !G.moves.length) return;
   G.gen += 1;
   clearHint(); // V5.12
+  clearDyCallout(); // V5.15
   // Take back the player's last move and the reply to it (one full round).
   const keep = G.moves.slice(0, G.moves.length - (G.pos.side === "w" ? 2 : 1));
   replay(keep);

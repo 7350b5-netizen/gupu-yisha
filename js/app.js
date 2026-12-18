@@ -12,6 +12,7 @@ import {
   readCodex,
   readFlag,
   readProfile,
+  readRuns, // V5.15 挑戰下一局
   retractResult,
   submitResult,
   unlockCodex,
@@ -40,6 +41,7 @@ import {
   wireAudioUnlock,
 } from "./sfx.js?v=v5.4";
 import { clearAllFx, fxAfterMove, showCheckFx, showMateFx } from "./fx.js?v=v5.11";
+import { isDiscoveredCheck, renderCallout } from "./callout.js?v=v5.15"; // V5.15
 import { TAG, TONE, autoComment, buildBranches, buildLines, evalLabel, playerLine, plyLabel, shareNotes } from "./review.js?v=v5.9.3";
 
 // V4 (Concept 3 craft): thinner sculpted frame lip so the grid and pieces grow ~4% and the
@@ -560,8 +562,7 @@ function syncChrome() {
   const plaque = document.querySelector(".plaque");
   if (plaque) plaque.hidden = !S.scoreText && !!S.puzzle && S.comment === S.puzzle.goal;
   const call = document.getElementById("callout");
-  call.textContent = S.callout;
-  call.hidden = !S.callout;
+  renderCallout(call, S.callout); // V5.15 共用印章組件
   document.getElementById("fallback-badge").hidden = !S.fallback;
   const chipEl = document.getElementById("nickname-chip");
   chipEl.textContent = myLabel();
@@ -595,6 +596,7 @@ function syncChrome() {
   result.hidden = S.status === "playing" || S.resultDismissed || (fxHoldUntil > 0 && performance.now() < fxHoldUntil); // V5.11
   revealResultCard();
   if (S.status !== "playing") fillResult();
+  if (S.status !== "playing") syncNextPuzzleButton(); // V5.15
   const ms = S.clockOn ? Date.now() - S.startedAt : S.frozenMs;
   document.getElementById("timer").textContent = formatMs(ms);
 }
@@ -685,6 +687,7 @@ async function refreshLeaderboard() {
     if (next !== S.rank) {
       S.rank = next;
       if (S.status !== "playing") fillResult();
+      if (S.status !== "playing") syncNextPuzzleButton(); // V5.15
     }
   }
   const ol = document.getElementById("leaderboard");
@@ -1043,7 +1046,7 @@ async function runTurn(uci) {
 
   const parts = [];
   const replyCaps = info ? !!info.replyIsCapture : !!S.pos.pieceAtSq(reply.slice(2, 4));
-  const replyDisc = info ? !!info.replyDiscovered : false;
+  const replyDisc = info ? !!info.replyDiscovered : isDiscoveredCheck(S.pos, reply.slice(2, 4)); // V5.15: off-tree replies too
   const replyCheck = info ? !!info.replyIsCheck : moveGivesCheck(reply);
   if (replyCaps) parts.push("吃！");
   if (replyDisc) parts.push("閃將！");
@@ -1608,13 +1611,13 @@ function wire() {
   document.getElementById("nick-skip").addEventListener("click", () => confirmNick("", currentRegionInput()));
   document.getElementById("copy-taunt").addEventListener("click", onCopy);
   document.getElementById("rematch").addEventListener("click", onReset);
+  document.getElementById("result-next").addEventListener("click", goNextPuzzle); // V5.15
   document.getElementById("result-codex").addEventListener("click", openCodex);
   const dismissResult = () => {
     S.resultDismissed = true;
     document.getElementById("result").hidden = true;
   };
   document.getElementById("result-close").addEventListener("click", dismissResult);
-  document.getElementById("result-review").addEventListener("click", dismissResult);
   document.getElementById("result").addEventListener("click", (event) => {
     if (event.target.id === "result") dismissResult();
   });
@@ -2345,7 +2348,8 @@ function updateScrollHint() {
   const el = document.getElementById("scroll-hint");
   if (!el) return;
   if (R.active) markReviewOpened();
-  if (scrollHintDone || reviewOpened()) { el.hidden = true; return; }
+  // V5.15: 不再因為「曾經開過覆盤」就永久隱藏；每次新開頁面在頂端都正常顯示（與江湖對弈頁一致）。
+  if (scrollHintDone) { el.hidden = true; return; }
   if (window.scrollY > 24) { if (scrollHintProgrammatic) { el.hidden = true; return; } hideScrollHint(); return; }
   const overlayOpen = ["nick-modal", "result", "codex-modal", "rules-modal"].some((id) => { const o = document.getElementById(id); return o && !o.hidden; });
   // "more below": something under the controls (覆盤 button, goal line, library) is still out of view
@@ -2415,4 +2419,48 @@ function revealResultCard() {
     }
   }
   resultWasShown = !!shown;
+}
+
+
+/* ===================== V5.15 戰報彈窗「挑戰下一局」：一盤接一盤 ===================== */
+function libraryOrder() {
+  const slugs = [...document.querySelectorAll(".card[data-puzzle]")].map((c) => c.dataset.puzzle).filter((s) => PUZZLES[s]);
+  return slugs.length ? slugs : Object.keys(PUZZLES);
+}
+function clearedSlugs() {
+  const done = new Set();
+  let runs = [];
+  try { runs = readRuns(); } catch { runs = []; }
+  for (const r of runs) {
+    const id = r.puzzleId || "qixing-juhui";
+    const meta = Object.values(PUZZLES).find((p) => p.id === id);
+    if (!meta) continue;
+    // 破局：紅先勝只算將死（red_win）；其餘局 red_win 或守和（draw）。
+    if (r.outcome === "red_win" || (r.outcome === "draw" && meta.goal !== "win" && meta.goal !== "survive")) done.add(meta.slug);
+  }
+  return done;
+}
+function pickNextPuzzle() {
+  const order = libraryOrder();
+  const i = Math.max(0, order.indexOf(S.slug));
+  const after = order.slice(i + 1).concat(order.slice(0, i)); // 依關卡清單順序，最後一關循環回第一關
+  if (!after.length) return null;
+  const done = clearedSlugs();
+  return after.find((s) => !done.has(s)) || after[0];
+}
+function syncNextPuzzleButton() {
+  const btn = document.getElementById("result-next");
+  if (!btn) return;
+  const next = pickNextPuzzle();
+  btn.hidden = !next;
+  if (next) { btn.dataset.next = next; btn.textContent = "挑戰下一局：" + PUZZLES[next].title + " →"; }
+}
+async function goNextPuzzle() {
+  const btn = document.getElementById("result-next");
+  const next = (btn && btn.dataset.next) || pickNextPuzzle();
+  document.getElementById("result").hidden = true;
+  S.resultDismissed = true;
+  if (!next) return;
+  await selectPuzzle(next);
+  window.scrollTo({ top: 0, behavior: "auto" });
 }

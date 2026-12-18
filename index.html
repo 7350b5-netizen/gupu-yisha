@@ -32,8 +32,8 @@
   <link rel="preload" href="./assets/v5/board-frame.svg?v=v5.2" as="image" type="image/svg+xml" />
   <link rel="preload" href="./assets/v52/piece-matte.svg?v=v5.2" as="image" type="image/svg+xml" />
   <link rel="preload" href="./assets/v52/btn-tile-walnut.svg?v=v5.2" as="image" type="image/svg+xml" />
-  <link rel="stylesheet" href="./css/app.css?v=v5.14" />
-  <link rel="stylesheet" href="./css/fx.css?v=v5.14" />
+  <link rel="stylesheet" href="./css/app.css?v=v5.15" />
+  <link rel="stylesheet" href="./css/fx.css?v=v5.15" />
 </head>
 <body>
   <svg class="defs-v4" width="0" height="0" aria-hidden="true" focusable="false">
@@ -366,19 +366,26 @@
       <p id="result-codex-note" class="report-note" data-testid="result-codex-note"></p>
       <p id="result-rank" class="report-rank" data-testid="result-rank" hidden></p>
       <div class="report-actions">
+        <!-- V5.15: 一盤接一盤 -->
+        <button type="button" id="result-next" data-testid="result-next" hidden>挑戰下一局 →</button>
         <button type="button" id="copy-taunt" data-testid="copy-taunt">一鍵複製戰績</button>
         <textarea id="share-manual" class="share-manual" data-testid="share-manual" readonly rows="6" aria-label="戰績文字（長按全選後複製）" hidden></textarea>
         <a id="result-yt" class="yt-cta" data-testid="result-yt" href="https://www.youtube.com/channel/UCfENJAS69bzh0CyrsihL-1g" target="_blank" rel="noopener noreferrer">看這盤完整解析（YouTube）</a>
         <button type="button" id="result-review-open" data-testid="result-review-open" hidden>覆盤／看解說</button>
         <button type="button" id="rematch" data-testid="rematch">不服，再戰一次</button>
         <button type="button" id="result-codex" data-testid="result-codex">查看陷阱圖鑑</button>
-        <button type="button" id="result-review" data-testid="result-review">回到棋盤覆盤</button>
       </div>
     </div>
   </div>
 
   <noscript><p class="boot-error">請開啟 JavaScript，才能擺上古譜殘局。</p></noscript>
-  <script type="module" src="./js/app.js?v=v5.14"></script>
-  <script type="module" src="./js/share-index.js?v=v5.14"></script>
+  <script type="module" src="./js/app.js?v=v5.15"></script>
+  <script type="module" src="./js/share-index.js?v=v5.15"></script>
+
+  <!-- V5.15: 頁底落款＋版本號 -->
+  <footer class="site-credits" data-testid="site-credits">
+    <p class="credits-line">監製：閎叡　｜　製作：Koko</p>
+    <p class="credits-ver" data-testid="site-version">v5.15</p>
+  </footer>
 </body>
 </html>
