@@ -1,0 +1,10 @@
+# Local preview Wrangler config for gupu-yisha-api (DO NOT deploy without Koko & Ray approval)
+name = "gupu-yisha-api"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gupu-yisha-db"
+database_id = "03b08170-4b2d-4405-a54e-a646b6d384b9"
+migrations_dir = "migrations"
