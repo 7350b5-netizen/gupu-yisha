@@ -53,7 +53,9 @@ function placeScrollHint(el) {
     // vertical: disc bottom vs pill top at the highest point of its bob (7px)
     return cy + rad > restTop - BOUNCE_PX && d.top < r2.bottom;
   });
-  pill.style.pointerEvents = onPiece ? "none" : "auto";
+  // V5.17.1: the pill is a button ("往下滑…"); it must always take the tap, even when it overlaps a piece.
+  // (Previously it fell through to the board here, so on many phones the visible pill did nothing when tapped.)
+  pill.style.pointerEvents = "auto";
   el.dataset.onPiece = onPiece ? "1" : "0";
 }
 function updateScrollHint() {

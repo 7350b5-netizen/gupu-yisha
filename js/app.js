@@ -2443,10 +2443,11 @@ function placeScrollHint(el) {
     if (top > 0 && top + r.height < window.innerHeight) { el.style.top = top + "px"; el.style.bottom = "auto"; }
   }
   pill.style.animation = anim;
-  // if the pill still sits on a piece (very short screens), let taps fall through to the board
   const r2 = el.getBoundingClientRect();
   const onPiece = [...document.querySelectorAll("#board [data-piece-sq]")].some((p) => { const q = p.getBoundingClientRect(); return q.bottom > r2.top && q.top < r2.bottom && q.right > r2.left && q.left < r2.right; });
-  pill.style.pointerEvents = onPiece ? "none" : "auto";
+  // V5.17.1: the pill is a button ("往下滑…"); it must always take the tap, even when it overlaps a piece.
+  // (Previously it fell through to the board here, so on many phones the visible pill did nothing when tapped.)
+  pill.style.pointerEvents = "auto";
   el.dataset.onPiece = onPiece ? "1" : "0";
 }
 function updateScrollHint() {
