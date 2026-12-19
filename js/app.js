@@ -1,3 +1,6 @@
+import { applyPageI18n, getLang as i18nLang, puzzleText as i18nPuzzleText } from "./i18n.js?v=v5.17";
+import { dyn, playerLabel, localizeBanner, engineHighlightText, engineDetailTexts } from "./i18n-dyn.js?v=v5.17";
+import { res, localizeExplain } from "./i18n-result.js?v=v5.17";
 import { chooseMove } from "./fallback-ai.js";
 import { ENGINE_STATE, engineMove, lowDataConnection, preloadEngine } from "./engine.js?v=v5.11";
 import { repetitionKind } from "./repeat.js?v=v5.9.3";
@@ -182,6 +185,29 @@ function synthesize(info) {
   return info.cn + "。";
 }
 
+/** V5.17c: localized version of synthesize() for en / vi / zh-CN result cards. */
+function synthesizeLocalized(info) {
+  const R = res();
+  const mate = /^mate\s+(-?\d+)/.exec(info.score || "");
+  if (info.end === "black_win") return R.synLoss(info.cn, info.replyCn);
+  if (info.end === "draw") return R.synDraw(info.cn);
+  if (info.end === "red_win") return R.synRedWin(info.cn);
+  if (mate && Number(mate[1]) < 0) return R.synHold(info.cn, info.replyCn, -Number(mate[1]));
+  if (info.replyCn) return R.synReply(info.cn, info.replyCn);
+  return R.synPlain(info.cn);
+}
+function localizedExplain(text, spec) {
+  if (i18nLang() === "zh-TW" || !spec) return localizeExplain(text || "");
+  const R = res();
+  if (spec.kind === "syn") return synthesizeLocalized(spec.info);
+  if (spec.kind === "stalemate") return R.stalemateExplain;
+  if (spec.kind === "mate") return R.mateExplain;
+  if (spec.kind === "perpRed") return R.perpRedExplain;
+  if (spec.kind === "perpBlack") return R.perpBlackExplain;
+  if (spec.kind === "stalematePrefix") return R.stalemateExplain + localizedExplain(String(text || "").replace(/^困斃，無子可走。/, ""), spec.prev);
+  return localizeExplain(text || "");
+}
+
 function toast(text) {
   const node = document.getElementById("toast");
   node.textContent = text;
@@ -212,6 +238,7 @@ function snapshot() {
     treeEnd: S.treeEnd,
     decisiveCn: S.decisiveCn,
     explain: S.explain,
+    explainSpec: S.explainSpec || null,
   };
 }
 
@@ -234,6 +261,7 @@ function restore(snap) {
   S.treeEnd = snap.treeEnd;
   S.decisiveCn = snap.decisiveCn;
   S.explain = snap.explain;
+  S.explainSpec = snap.explainSpec || null;
   S.hint = null;
   S.selected = null;
   S.legal = [];
@@ -569,15 +597,16 @@ function syncChrome() {
   chipEl.title = myLabel();
   const purity = document.getElementById("purity");
   const assisted = S.assisted || S.usedUndo;
-  purity.textContent = assisted ? "已用輔助" : "純血挑戰中";
+  purity.textContent = assisted ? dyn().purityAssisted : dyn().purityPure;
   purity.classList.toggle("assisted", assisted);
   const sfx = document.getElementById("sfx");
   const sfxLabel = sfx.querySelector(".btn-label");
-  (sfxLabel || sfx).textContent = S.muted ? "靜音" : "音效";
+  (sfxLabel || sfx).textContent = S.muted ? dyn().sfxOff : dyn().sfxOn;
   sfx.setAttribute("aria-pressed", S.muted ? "true" : "false");
-  document.getElementById("goal").textContent = S.puzzle ? S.puzzle.goal : "";
-  document.getElementById("title").textContent = S.puzzle ? S.puzzle.title : S.meta.title;
-  document.getElementById("subtitle").textContent = S.puzzle ? S.puzzle.subtitle : "";
+  document.getElementById("goal").textContent = S.puzzle ? localizedGoal() : "";
+  document.getElementById("title").textContent = S.puzzle ? localizedTitle() : S.meta.title;
+  document.getElementById("subtitle").textContent = S.puzzle ? localizedSubtitle() : "";
+  localizeGoalComment();
   paintEnginePlaque();
 
   const log = document.getElementById("log");
@@ -601,6 +630,27 @@ function syncChrome() {
   document.getElementById("timer").textContent = formatMs(ms);
 }
 
+/** V5.17b: localized puzzle title/subtitle/goal. zh-TW shows the original text unchanged. */
+function localizedTitle() {
+  const pt = i18nPuzzleText(S.slug);
+  return i18nLang() !== "zh-TW" && pt ? pt.title : (S.puzzle ? S.puzzle.title : S.meta.title);
+}
+function localizedSubtitle() {
+  const pt = i18nPuzzleText(S.slug);
+  return i18nLang() !== "zh-TW" && pt ? pt.sub : (S.puzzle ? S.puzzle.subtitle : "");
+}
+function localizedGoal() {
+  const pt = i18nPuzzleText(S.slug);
+  return i18nLang() !== "zh-TW" && pt ? pt.goal : (S.puzzle ? S.puzzle.goal : "");
+}
+/** The opening comment is the puzzle goal; swap it for the localized goal while it is still untouched. */
+function localizeGoalComment() {
+  if (S.puzzle && S.comment === S.puzzle.goal && i18nLang() !== "zh-TW") {
+    const el = document.getElementById("comment");
+    if (el) el.textContent = localizedGoal();
+  }
+}
+
 function paint() {
   if (R.active) {
     syncChrome();
@@ -620,7 +670,7 @@ function renderCodex() {
     li.dataset.codex = entry.id;
     li.dataset.unlocked = on ? "1" : "0";
     const tag = document.createElement("span");
-    tag.textContent = on ? "已解鎖" : "未解鎖";
+    tag.textContent = on ? dyn().codexOn : dyn().codexOff;
     const title = document.createElement("strong");
     title.textContent = entry.title;
     const detail = document.createElement("p");
@@ -630,9 +680,9 @@ function renderCodex() {
   }
   const total = S.meta.codex.length;
   const have = S.meta.codex.filter((e) => S.codex.has(e.id)).length;
-  const text = "已解鎖 " + have + "/" + total;
+  const text = dyn().unlocked(have, total);
   const codexTitle = document.getElementById("codex-title");
-  if (codexTitle) codexTitle.textContent = "《" + S.meta.title + "》陷阱死法圖鑑";
+  if (codexTitle) codexTitle.textContent = dyn().codexTitle(i18nLang() !== "zh-TW" && i18nPuzzleText(S.slug) ? i18nPuzzleText(S.slug).title : S.meta.title);
   document.getElementById("codex-progress").textContent = text;
   const yt = walkthroughOf(S.meta);
   const codexYt = document.getElementById("codex-yt");
@@ -647,7 +697,7 @@ function renderCodex() {
 const REGION_CHIPS = ["台北", "新北", "桃園", "台中", "台南", "高雄", "花蓮", "新竹", "基隆", "宜蘭", "苗栗", "彰化", "南投", "雲林", "嘉義", "屏東", "台東", "澎湖", "香港", "澳門", "新加坡", "馬來西亞", "江湖"];
 
 function myLabel() {
-  return formatPlayerLabel(S.region || DEFAULT_REGION, S.nickname || "匿名棋客");
+  return playerLabel(S.region || DEFAULT_REGION, S.nickname || "匿名棋客");
 }
 
 let statsSeq = 0;
@@ -657,12 +707,12 @@ async function refreshLeaderboard() {
   const stats = await fetchStats(puzzleId);
   // The player may have switched puzzles while this request was in flight: drop stale answers.
   if (seq !== statsSeq || puzzleId !== S.meta.id) return;
-  document.getElementById("local-count").textContent = "本機已挑戰 " + stats.totalChallenges + " 局";
+  document.getElementById("local-count").textContent = dyn().localCount(stats.totalChallenges);
   // Ray wants 「全球」 wording everywhere; the API banner still says 「全服」, so rewrite it here.
   // Global counter uses 「人次」 (Ray, 2026-12-13); 「本機已挑戰 X 局」 stays 局.
   const bannerText = String(stats.banner || "").replace(/全服/g, "全球").replace(/公開積分榜/g, "全球排行榜")
     .replace(/(全球累計挑戰\s*[\d,]+\s*)局/g, "$1人次");
-  document.getElementById("remote-banner").textContent = bannerText;
+  document.getElementById("remote-banner").textContent = localizeBanner(bannerText, stats.globalChallenges);
   const top = document.getElementById("global-top");
   if (top) {
     if (stats.remote && Number.isFinite(stats.globalChallenges)) {
@@ -670,16 +720,16 @@ async function refreshLeaderboard() {
       const rate = Number.isFinite(stats.clearRate) ? Math.round(stats.clearRate * 1000) / 10 : null;
       // Same textContent as before, but the two numbers get their own big gold spans (Concept 3).
       const num = (t) => { const b = document.createElement("b"); b.className = "gnum"; b.textContent = t; return b; };
-      top.replaceChildren("全球累計 ", num(String(stats.globalChallenges)), " 人次挑戰");
-      if (rate != null) top.append("・破局率 ", num(rate + "%"));
+      top.replaceChildren(dyn().topLiveA, num(String(stats.globalChallenges)), dyn().topLiveB);
+      if (rate != null) top.append(dyn().topRate, num(rate + "%"));
       top.dataset.state = "live";
     } else {
-      top.textContent = "全球累計人次・暫時連不上";
+      top.textContent = dyn().topOffline;
       top.dataset.state = "offline";
     }
   }
   const scope = document.getElementById("global-board-scope");
-  if (scope) scope.textContent = stats.remote ? "各地棋客同榜較勁" : "暫時顯示本機戰績";
+  if (scope) scope.textContent = stats.remote ? dyn().scopeRemote : dyn().scopeLocal;
   // V5.4: the player's global rank for the share text (only when the remote board lists this run).
   if (S.runId && stats.remote) {
     const i = stats.leaderboard.findIndex((r) => r.id === S.runId);
@@ -694,15 +744,15 @@ async function refreshLeaderboard() {
   ol.replaceChildren();
   if (!stats.leaderboard.length) {
     const li = document.createElement("li");
-    li.textContent = "《" + S.meta.title + "》還沒有戰績，搶下第一名！";
+    li.textContent = dyn().lbEmpty(i18nLang() !== "zh-TW" && i18nPuzzleText(S.slug) ? i18nPuzzleText(S.slug).title : S.meta.title);
     ol.append(li);
     return;
   }
   for (const [rank, run] of stats.leaderboard.entries()) {
     const li = document.createElement("li");
     if (rank === 0) li.className = "rank1";
-    const badge = run.pure ? "純血" : run.outcome === "black_win" ? "陣亡" : "輔助";
-    li.textContent = badge + " " + formatMs(run.elapsedMs) + " · " + formatPlayerLabel(run.region, run.nickname) + " · " + run.moves + " 回合";
+    const badge = run.pure ? dyn().badgePure : run.outcome === "black_win" ? dyn().badgeLost : dyn().badgeAssist;
+    li.textContent = badge + " " + formatMs(run.elapsedMs) + " · " + playerLabel(run.region, run.nickname) + " · " + dyn().rounds(run.moves);
     ol.append(li);
   }
 }
@@ -714,25 +764,27 @@ function shareUrl(slug = S.slug) {
 
 /** V5.4 Wordle-style 戰績 text: title, 純血/輔助, outcome + moves + time, global rank, direct link. */
 function buildShare() {
-  const T = "《" + S.meta.title + "》";
+  const R = res();
+  const title = localizedTitle() || S.meta.title;
+  const T = R.titleWrap(title);
   const pureRun = !S.assisted && !S.usedUndo;
   const n = S.redUcis.length;
-  let outcome = S.perp ? "一將再將，長將作負" : "踩進陷阱，被黑方絕殺";
+  let outcome = S.perp ? R.outPerp : R.outTrap;
   // V5.9.2: 紅先黑勝 puzzles (meta.goal === "survive") are about how long Red holds out.
-  if (S.meta.goal === "survive" && S.status === "black_win" && !S.perp) outcome = "撐了 " + n + " 回合才被絕殺";
-  if (S.treeEnd === "draw") outcome = "破局成功・守和";
-  else if (S.status === "red_win") outcome = "破局成功・紅勝";
-  else if (S.status === "draw") outcome = "長局作和";
+  if (S.meta.goal === "survive" && S.status === "black_win" && !S.perp) outcome = R.outSurvive(n);
+  if (S.treeEnd === "draw") outcome = R.outHold;
+  else if (S.status === "red_win") outcome = R.outRedWin;
+  else if (S.status === "draw") outcome = R.outDraw;
   const win = S.treeEnd === "draw" || S.status === "red_win";
   const lines = [
-    "【古譜一殺】" + T,
-    (pureRun ? "🩸 純血（無悔棋・無提示）" : "🛠 輔助（用過提示／悔棋）") + "｜" + outcome,
-    "⏱ " + formatMs(S.frozenMs) + "・" + n + " 回合" + (S.decisiveCn ? "・" + (S.status === "black_win" ? "敗著" : "關鍵著") + "「" + S.decisiveCn + "」" : ""),
+    R.shareHead + T,
+    (pureRun ? R.sharePure : R.shareAssist) + "｜" + outcome,
+    "⏱ " + formatMs(S.frozenMs) + "・" + R.rounds(n) + (S.decisiveCn ? "・" + (S.status === "black_win" ? R.losingMove : R.keyMove) + "「" + S.decisiveCn + "」" : ""),
   ];
   const est = engineStat();
-  if (est) lines.push("🧠 引擎全盤演算 " + fmtNum(est.redMoves) + " 種走法・逐一驗證 " + est.errors + " 錯誤");
-  if (S.rank) lines.push("🏆 全球排行第 " + S.rank + " 名");
-  lines.push(myLabel() + (win ? "：你也走得出那一步嗎？" : S.meta.goal === "survive" ? "：你能撐得更久嗎？" : "：換你來破局！"));
+  if (est) lines.push(R.shareEngine(fmtNum(est.redMoves), est.errors));
+  if (S.rank) lines.push(R.shareRank(S.rank));
+  lines.push(myLabel() + (win ? R.askHold : S.meta.goal === "survive" ? R.askSurvive : R.askTry));
   lines.push(shareUrl());
   return lines.join("\n");
 }
@@ -761,24 +813,26 @@ function buildTaunt() {
 }
 
 function fillResult() {
+  const R = res();
+  const lTitle = localizedTitle();
   const victory = S.status === "red_win" || S.treeEnd === "draw";
   const pure = victory && !S.assisted && !S.usedUndo;
-  let title = S.perp ? "長將作負！一將再將被判負！" : "踩進陷阱！被黑方絕殺！";
-  if (S.treeEnd === "draw") title = "破局成功！成功守和《" + S.meta.title + "》！";
+  let title = S.perp ? R.perpLossTitle : R.trapTitle;
+  if (S.treeEnd === "draw") title = R.holdTitleA + R.holdTitleB(lTitle);
   else if (S.status === "draw") {
-    title = S.reason === "limit" ? "下得夠長了，這局先算和。" : "三次重複，這局先算和。";
+    title = S.reason === "limit" ? R.drawLimitTitle : R.drawRepeatTitle;
   } else if (S.status === "red_win") {
-    title = S.reason === "perpetual_black" ? "勝利！黑方長將判負！" : S.reason === "stalemate" ? "勝利！黑方困斃，無子可走！" : "勝利！你將死了黑方！";
+    title = S.reason === "perpetual_black" ? R.winPerpBlackTitle : S.reason === "stalemate" ? R.winStalemateTitle : R.winMateTitle;
   }
-  if (S.meta.goal === "survive" && S.status === "black_win" && !S.perp) title = "撐了 " + S.redUcis.length + " 回合！最後還是被黑方絕殺";
-  let badge = S.meta.goal === "survive" && S.status === "black_win" && !S.perp ? "撐過 " + S.redUcis.length + " 回合" : "踩坑陣亡";
-  if (pure) badge = "無悔棋・純血破局";
-  else if (victory) badge = "輔助破局";
-  else if (S.status === "draw") badge = "長局作和";
+  if (S.meta.goal === "survive" && S.status === "black_win" && !S.perp) title = R.surviveTitle(S.redUcis.length);
+  let badge = S.meta.goal === "survive" && S.status === "black_win" && !S.perp ? R.surviveBadge(S.redUcis.length) : R.trapBadge;
+  if (pure) badge = R.pureBadge;
+  else if (victory) badge = R.assistBadge;
+  else if (S.status === "draw") badge = R.drawBadge;
   const titleEl = document.getElementById("result-title");
   titleEl.replaceChildren();
   if (S.treeEnd === "draw") {
-    titleEl.append("破局成功！", document.createElement("br"), "成功守和《" + S.meta.title + "》！");
+    titleEl.append(R.holdTitleA, document.createElement("br"), R.holdTitleB(lTitle));
   } else {
     titleEl.textContent = title;
   }
@@ -786,27 +840,44 @@ function fillResult() {
   document.getElementById("result-badge").textContent = badge;
   const seal = document.getElementById("pure-badge");
   seal.hidden = !pure;
-  seal.textContent = "無悔棋・純血破局";
+  seal.textContent = R.pureSeal;
   document.getElementById("result-time").textContent = formatMs(S.frozenMs);
-  document.getElementById("result-moves").textContent = S.redUcis.length + " 回合";
-  const label = S.status === "black_win" ? "敗著" : "關鍵著";
-  document.getElementById("result-move").textContent = S.decisiveCn ? label + "：" + S.decisiveCn : "";
-  document.getElementById("result-explain").textContent = S.explain || "";
+  document.getElementById("result-moves").textContent = R.rounds(S.redUcis.length);
+  const label = S.status === "black_win" ? R.losingMove : R.keyMove;
+  document.getElementById("result-move").textContent = S.decisiveCn ? label + (i18nLang() === "en" || i18nLang() === "vi" ? ": " : "：") + S.decisiveCn : "";
+  document.getElementById("result-explain").textContent = localizedExplain(S.explain || "", S.explainSpec);
   fillResultEngine();
   const names = S.meta.codex.filter((e) => S.freshCodex.includes(e.id)).map((e) => e.title);
-  document.getElementById("result-codex-note").textContent = names.length ? "圖鑑新解鎖：" + names.join("、") : "";
+  document.getElementById("result-codex-note").textContent = names.length ? R.codexNew(names) : "";
   const rankEl = document.getElementById("result-rank");
   rankEl.hidden = !S.rank;
-  rankEl.textContent = S.rank ? "全球排行第 " + S.rank + " 名" : "";
+  rankEl.textContent = S.rank ? R.rank(S.rank) : "";
   const yt = walkthroughOf(S.meta);
   const ytBtn = document.getElementById("result-yt");
   ytBtn.href = yt.url;
-  ytBtn.textContent = yt.label;
+  ytBtn.textContent = i18nLang() === "zh-TW" ? yt.label : yt.exact ? R.ytExact : R.ytChannel;
   ytBtn.dataset.exact = yt.exact ? "1" : "0";
+  localizeResultChrome();
   const card = document.getElementById("result");
   card.dataset.taunt = S.taunt || "";
   card.dataset.share = buildShare();
   card.dataset.outcome = S.status;
+}
+
+/** V5.17c: static Result Modal chrome that JS may have overwritten (copy button, review button, aria labels). */
+function localizeResultChrome() {
+  const R = res();
+  const review = document.getElementById("result-review-open");
+  if (review) review.textContent = R.reviewBtn;
+  const copy = document.getElementById("copy-taunt");
+  if (copy && !copy.dataset.flash) copy.textContent = R.copyLabel;
+  const close = document.getElementById("result-close");
+  if (close) close.setAttribute("aria-label", R.closeAria);
+  const manual = document.getElementById("share-manual");
+  if (manual) {
+    manual.setAttribute("aria-label", R.shareManualAria);
+    if (!manual.hidden) manual.value = buildShare();
+  }
 }
 
 async function finish(end, info, extra = {}) {
@@ -829,15 +900,18 @@ async function finish(end, info, extra = {}) {
     const keys = S.meta.keyMovesCn || [S.meta.keyMoveCn];
     S.decisiveCn = info.end === "draw" && keys.includes(firstCn) ? firstCn : info.cn;
     S.explain = info.comment || synthesize(info);
+    S.explainSpec = info.comment ? null : { kind: "syn", info };
   } else if (!S.decisiveCn) {
     const lastRed = [...S.log].reverse().find((x) => x.side === "w");
     S.decisiveCn = lastRed ? lastRed.cn : "";
     S.explain = extra.reason === "stalemate" ? "困斃，無子可走。" : "將軍，無子可解。";
+    S.explainSpec = { kind: extra.reason === "stalemate" ? "stalemate" : "mate" };
   }
-  if (S.reason === "perpetual") S.explain = "紅方長將判負（依亞洲象棋規則：一方連續將軍造成重複局面且不變著，判負）。";
-  if (S.reason === "perpetual_black") S.explain = "黑方長將判負（依亞洲象棋規則：一方連續將軍造成重複局面且不變著，判負）。";
+  if (S.reason === "perpetual") { S.explain = "紅方長將判負（依亞洲象棋規則：一方連續將軍造成重複局面且不變著，判負）。"; S.explainSpec = { kind: "perpRed" }; }
+  if (S.reason === "perpetual_black") { S.explain = "黑方長將判負（依亞洲象棋規則：一方連續將軍造成重複局面且不變著，判負）。"; S.explainSpec = { kind: "perpBlack" }; }
   if (S.reason === "stalemate" && S.status === "black_win" && !String(S.explain).includes("困斃")) {
     S.explain = "困斃，無子可走。" + S.explain;
+    S.explainSpec = { kind: "stalematePrefix", prev: S.explainSpec };
   }
   // V5.11: 絕殺 seal when the game ends by checkmate (either side); shown on the board, never blocks the result card.
   if (S.status === "black_win" && (extra.reason === "checkmate" || (S.pos && S.pos.isCheck() && !S.pos.legalMoves().length && extra.reason !== "stalemate"))) {
@@ -1302,7 +1376,13 @@ function syncRegionUi() {
     b.setAttribute("aria-pressed", on ? "true" : "false");
   }
   const nick = document.getElementById("nick-input").value.trim() || "匿名棋客";
-  document.getElementById("nick-preview").textContent = "榜上顯示：" + formatPlayerLabel(region, nick);
+  document.getElementById("nick-preview").textContent = dyn().nickPreview(playerLabel(region, nick));
+}
+
+function regionChipLabel(name) {
+  const d = dyn();
+  if (name === "江湖") return d.jianghu;
+  return d.regions && d.regions[name] ? d.regions[name] : name;
 }
 
 function buildRegionChips() {
@@ -1311,7 +1391,7 @@ function buildRegionChips() {
   for (const name of REGION_CHIPS) {
     const b = document.createElement("button");
     b.type = "button";
-    b.textContent = name;
+    b.textContent = regionChipLabel(name);
     b.dataset.region = name;
     b.addEventListener("click", () => {
       document.getElementById("region-input").value = name;
@@ -1395,20 +1475,23 @@ async function onCopy() {
   const ok = await copyText(text);
   const btn = document.getElementById("copy-taunt");
   const manual = document.getElementById("share-manual");
+  const R = res();
   if (ok) {
     manual.hidden = true;
-    btn.textContent = "已複製！";
-    toast("已複製！貼去 Threads / IG / LINE 炫耀");
+    btn.textContent = R.copied;
+    toast(R.copiedToast);
   } else {
     // Last resort: show the text so the player can long-press → 全選 → 拷貝.
     manual.value = text;
     manual.hidden = false;
     try { manual.focus({ preventScroll: true }); manual.select(); } catch { /* ignore */ }
-    btn.textContent = "請長按下方文字複製";
-    toast("這個瀏覽器不讓自動複製：請長按下方文字 → 全選 → 拷貝");
+    btn.textContent = R.copyManual;
+    toast(R.copyManualToast);
   }
+  btn.dataset.flash = "1";
   window.setTimeout(() => {
-    btn.textContent = COPY_LABEL;
+    delete btn.dataset.flash;
+    btn.textContent = res().copyLabel;
   }, 2200);
 }
 
@@ -1419,24 +1502,26 @@ let recentLoadedAt = 0;
 function recentResult(row, meta) {
   const goal = meta && meta.goal;
   const clear = row.outcome === "draw" || row.outcome === "red_win";
-  if (goal === "survive") return row.outcome === "black_win" ? { text: "撐了 " + (row.moves || 0) + " 回合", tone: "survive" } : { text: "破局", tone: "clear" };
+  const d = dyn();
+  if (goal === "survive") return row.outcome === "black_win" ? { text: d.resSurvive(row.moves || 0), tone: "survive" } : { text: d.resClear, tone: "clear" };
   if (goal === "win") {
-    if (row.outcome === "red_win") return { text: row.pure ? "將死破局・純血" : "將死破局", tone: "clear" };
-    if (row.outcome === "draw") return { text: "下成和棋", tone: "draw" };
-    return { text: "被黑方絕殺", tone: "loss" };
+    if (row.outcome === "red_win") return { text: row.pure ? d.resMatePure : d.resMate, tone: "clear" };
+    if (row.outcome === "draw") return { text: d.resDrew, tone: "draw" };
+    return { text: d.resMated, tone: "loss" };
   }
-  if (clear) return { text: row.pure ? "守和破局・純血" : "守和破局", tone: "clear" };
-  return { text: "踩坑陣亡", tone: "loss" };
+  if (clear) return { text: row.pure ? d.resHoldPure : d.resHold, tone: "clear" };
+  return { text: d.resTrap, tone: "loss" };
 }
 function timeAgo(ms) {
-  const d = Math.max(0, Date.now() - ms);
-  const m = Math.floor(d / 60000);
-  if (m < 1) return "剛剛";
-  if (m < 60) return m + " 分鐘前";
+  const dd = Math.max(0, Date.now() - ms);
+  const m = Math.floor(dd / 60000);
+  const d = dyn();
+  if (m < 1) return d.agoNow;
+  if (m < 60) return d.agoMin(m);
   const h = Math.floor(m / 60);
-  if (h < 24) return h + " 小時前";
+  if (h < 24) return d.agoHour(h);
   const days = Math.floor(h / 24);
-  if (days < 30) return days + " 天前";
+  if (days < 30) return d.agoDay(days);
   const dt = new Date(ms);
   return dt.getMonth() + 1 + "/" + dt.getDate();
 }
@@ -1459,7 +1544,7 @@ async function loadRecent(force) {
   if (!rows || !rows.length) {
     const li = document.createElement("li");
     li.className = "recent-empty";
-    li.textContent = rows ? "還沒有人留下戰績，搶下第一筆！" : "暫時連不上，稍後再看最近戰況";
+    li.textContent = rows ? dyn().recentEmpty : dyn().recentOffline;
     items.push(li);
   } else {
     // Same player, same puzzle, same result in a row -> one line with 「×N」 (keeps the feed varied and short).
@@ -1479,11 +1564,11 @@ async function loadRecent(force) {
       li.setAttribute("data-testid", "recent-item");
       const who = document.createElement("span");
       who.className = "rf-who";
-      who.textContent = formatPlayerLabel(row.region, row.nickname) || "匿名棋客";
+      who.textContent = playerLabel(row.region, row.nickname) || dyn().anon;
       const what = document.createElement("span");
       what.className = "rf-what";
       const title = document.createElement("b");
-      title.textContent = "《" + (meta ? meta.title : "古譜殘局") + "》";
+      title.textContent = dyn().recentPuzzle(meta ? (i18nLang() !== "zh-TW" && i18nPuzzleText(meta.slug) ? i18nPuzzleText(meta.slug).title : meta.title) : dyn().genericPuzzle);
       const tag = document.createElement("span");
       tag.className = "rf-res";
       tag.textContent = res.text;
@@ -1790,6 +1875,7 @@ async function selectPuzzle(slug, { initial = false } = {}) {
   syncLibrary();
   syncVideoLinks();
   syncDiangu(slug);
+  applyPageI18n({ slug });
   if (!initial) setDianguOpen(false); // V5.9.4: each puzzle starts with its 典故 collapsed
   renderCodex();
   paint();
@@ -1797,7 +1883,7 @@ async function selectPuzzle(slug, { initial = false } = {}) {
   // Clear the old puzzle's numbers right away so nobody reads 七星聚會 stats under 蚯蚓降龍.
   const top = document.getElementById("global-top");
   if (top && !initial) {
-    top.textContent = "全球累計人次挑戰・載入中…";
+    top.textContent = dyn().topLoading;
     top.dataset.state = "loading";
   }
   refreshLeaderboard();
@@ -2216,14 +2302,25 @@ function paintEnginePlaque() {
   if (!wrap) return;
   const st = engineStat();
   if (!st) { wrap.hidden = true; return; }
-  if (wrap.dataset.slug === S.slug && !wrap.hidden) return;
-  wrap.dataset.slug = S.slug;
-  document.getElementById("ep-pos").textContent = fmtNum(st.positions);
-  document.getElementById("ep-mv").textContent = fmtNum(st.redMoves);
-  document.getElementById("ep-err").textContent = st.errors === 0 ? "・0 錯誤" : "・" + fmtNum(st.errors) + " 處待修";
-  document.getElementById("ep-hl").textContent = st.highlight;
+  const langKey = S.slug + "|" + i18nLang();
+  if (wrap.dataset.slug === langKey && !wrap.hidden) return;
+  wrap.dataset.slug = langKey;
+  const dd = dyn();
+  const label = document.querySelector("#engine-plaque .ep-label");
+  if (label) label.textContent = dd.epLabel;
+  const nums = document.querySelector("#engine-plaque .ep-nums");
+  if (nums) {
+    const bPos = document.getElementById("ep-pos");
+    const bMv = document.getElementById("ep-mv");
+    const bErr = document.getElementById("ep-err");
+    bPos.textContent = fmtNum(st.positions);
+    bMv.textContent = fmtNum(st.redMoves);
+    bErr.textContent = st.errors === 0 ? dd.epErr0 : dd.epErrN(fmtNum(st.errors));
+    nums.replaceChildren(bPos, dd.epPos, bMv, dd.epMv, bErr);
+  }
+  document.getElementById("ep-hl").textContent = engineHighlightText(st);
   const ul = document.getElementById("ep-detail");
-  ul.replaceChildren(...st.detail.map((t) => { const li = document.createElement("li"); li.textContent = t; return li; }));
+  ul.replaceChildren(...engineDetailTexts(st).map((t) => { const li = document.createElement("li"); li.textContent = t; return li; }));
   const btn = document.getElementById("engine-plaque");
   btn.setAttribute("aria-expanded", "false");
   document.getElementById("engine-detail").hidden = true;
@@ -2248,8 +2345,8 @@ function fillResultEngine() {
   el.hidden = !st;
   if (!st) { el.textContent = ""; return; }
   el.textContent = S.offTree
-    ? "引擎全盤演算了 " + fmtNum(st.redMoves) + " 種走法；你後來走到演算範圍之外，改由本地 AI 接手。"
-    : "你剛才走的，是引擎全盤演算 " + fmtNum(st.redMoves) + " 種走法中的其中一條。";
+    ? res().engineOffTree(fmtNum(st.redMoves))
+    : res().engineInTree(fmtNum(st.redMoves));
 }
 
 /* ===================== V5.5.1 手機往下滑提示 → V5.7 每次載入都提示 =====================
@@ -2461,7 +2558,12 @@ function syncNextPuzzleButton() {
   if (!btn) return;
   const next = pickNextPuzzle();
   btn.hidden = !next;
-  if (next) { btn.dataset.next = next; btn.textContent = "挑戰下一局：" + PUZZLES[next].title + " →"; }
+  if (next) {
+    btn.dataset.next = next;
+    const pt = i18nPuzzleText(next);
+    const nt = i18nLang() !== "zh-TW" && pt ? pt.title : PUZZLES[next].title;
+    btn.textContent = res().nextBtn(nt);
+  }
 }
 async function goNextPuzzle() {
   const btn = document.getElementById("result-next");
@@ -2472,3 +2574,39 @@ async function goNextPuzzle() {
   await selectPuzzle(next);
   window.scrollTo({ top: 0, behavior: "auto" });
 }
+
+
+/* V5.17b: re-render dynamic JS text when the player switches language. */
+window.addEventListener("gupu:langchange", () => {
+  try {
+    const topNow = document.getElementById("global-top");
+    if (topNow && topNow.dataset.state === "loading") topNow.textContent = dyn().topLoading;
+    const recentNow = document.getElementById("recent-feed");
+    const recentPh = recentNow && recentNow.querySelector("li.recent-empty");
+    if (recentPh && !recentNow.dataset.loaded && /^(載入中…|加载中…|Loading…|Đang tải…)$/.test(recentPh.textContent.trim())) recentPh.textContent = dyn().recentLoading;
+    for (const b of document.querySelectorAll("#region-chips button[data-region]")) b.textContent = regionChipLabel(b.dataset.region);
+    const fb = document.getElementById("fallback-badge");
+    if (fb) fb.textContent = dyn().fallbackBadge;
+    if (S.meta && S.meta.codex) renderCodex();
+    if (S.puzzle) paint();
+    if (S.status !== "playing") { fillResult(); syncNextPuzzleButton(); }
+    localizeResultChrome();
+    refreshLeaderboard();
+    loadRecent(true);
+  } catch { /* never break the game over a label refresh */ }
+});
+setTimeout(() => {
+  try {
+    const topInit = document.getElementById("global-top");
+    if (topInit && topInit.dataset.state === "loading") topInit.textContent = dyn().topLoading;
+    const recentInit = document.getElementById("recent-feed");
+    const recentInitPh = recentInit && recentInit.querySelector("li.recent-empty");
+    if (recentInitPh && !recentInit.dataset.loaded && recentInitPh.textContent.trim() === "載入中…") recentInitPh.textContent = dyn().recentLoading;
+    for (const b of document.querySelectorAll("#region-chips button[data-region]")) b.textContent = regionChipLabel(b.dataset.region);
+    const fb = document.getElementById("fallback-badge");
+    if (fb) fb.textContent = dyn().fallbackBadge;
+    if (S.meta && S.meta.codex) renderCodex();
+    if (S.puzzle) paint();
+    refreshLeaderboard();
+  } catch { /* ignore */ }
+}, 0);
