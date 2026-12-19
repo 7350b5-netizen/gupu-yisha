@@ -1,3 +1,6 @@
+import { dyd } from "./i18n-dyn.js?v=v5.17";
+import { dyr } from "./i18n-result.js?v=v5.17";
+import { dict as i18nDict, getLang as i18nLang } from "./i18n.js?v=v5.17";
 /**
  * V5.13 江湖對弈：我的戰績（localStorage）、江湖戰績榜（Worker /api/duiyi/stats）、終局結算卡與匿名對局紀錄。
  * 後台只收：難度、結果、紅方手數、秒數、提示／悔棋次數、來源（ig／mobile／desktop）；不收任何個人資料。
@@ -80,6 +83,11 @@ export function recordFinish(level, kind, moves) {
   return r;
 }
 
+function lvNameOf(k) {
+  const d = i18nDict();
+  return d.duiyiLevels && d.duiyiLevels[k] ? d.duiyiLevels[k].name : (DY.levels && DY.levels[k] ? DY.levels[k].name : k);
+}
+
 function renderMine() {
   const host = $("dy-mine-grid");
   if (!host || !DY.levels) return;
@@ -92,16 +100,18 @@ function renderMine() {
     col.className = "dy-mine-col" + (k === cur ? " on" : "");
     col.dataset.testid = "dy-mine-" + k;
     col.setAttribute("data-testid", "dy-mine-" + k);
-    const h = document.createElement("p"); h.className = "dy-mine-lv"; h.textContent = DY.levels[k].name;
+    const h = document.createElement("p"); h.className = "dy-mine-lv"; h.textContent = lvNameOf(k);
     const wl = document.createElement("p"); wl.className = "dy-mine-wl";
     wl.innerHTML = '<b class="w"></b><i>勝</i><b class="l"></b><i>敗</i><b class="d"></b><i>和</i>';
+    { const dd = dyd(); const ii = wl.querySelectorAll("i"); ii[0].textContent = dd.winS; ii[1].textContent = dd.lossS; ii[2].textContent = dd.drawS; ii[0].title = dd.win; ii[1].title = dd.loss; ii[2].title = dd.draw; }
     wl.querySelector(".w").textContent = r.win; wl.querySelector(".l").textContent = r.loss; wl.querySelector(".d").textContent = r.draw;
     const dl = document.createElement("dl"); dl.className = "dy-mine-dl";
     const add = (t, v, id) => { const dt = document.createElement("dt"); dt.textContent = t; const dd = document.createElement("dd"); dd.textContent = v; if (id) dd.setAttribute("data-testid", id); dl.append(dt, dd); };
-    add("總盤數", r.games, "dy-mine-" + k + "-games");
-    add("最快勝", r.fastestWin ? r.fastestWin + " 手" : "—", "dy-mine-" + k + "-fast");
-    add("連勝", r.streak, "dy-mine-" + k + "-streak");
-    add("最佳連勝", r.bestStreak, "dy-mine-" + k + "-best");
+    const dd = dyd();
+    add(dd.games, r.games, "dy-mine-" + k + "-games");
+    add(dd.fastest, r.fastestWin ? dd.movesN(r.fastestWin) : "—", "dy-mine-" + k + "-fast");
+    add(dd.streak, r.streak, "dy-mine-" + k + "-streak");
+    add(dd.best, r.bestStreak, "dy-mine-" + k + "-best");
     col.append(h, wl, dl);
     host.append(col);
   }
@@ -199,22 +209,23 @@ function renderBoard() {
     b.classList.toggle("on", on);
     b.setAttribute("aria-selected", on ? "true" : "false");
   }
-  const name = DY.levels[DY.tab].name;
+  const name = lvNameOf(DY.tab);
+  const dd = dyd();
   list.replaceChildren();
   empty.hidden = true;
   $("dy-lb").dataset.state = DY.state;
   if (DY.state === "off" || DY.state === "error") {
-    sum.textContent = "江湖榜暫時連不上，稍後再來看看（不影響下棋）";
+    sum.textContent = dd.lbOff;
     return;
   }
-  if (!DY.cache || !DY.cache.stats[DY.tab]) { sum.textContent = "江湖榜讀取中…"; return; }
+  if (!DY.cache || !DY.cache.stats[DY.tab]) { sum.textContent = dd.lbLoading; return; }
   const st = DY.cache.stats[DY.tab];
   sum.textContent = st.total_finished > 0
-    ? "全服完賽 " + st.total_finished + " 盤・紅方勝率 " + st.win_rate + "%（勝 " + st.wins + "・敗 " + st.losses + "・和 " + st.draws + "）"
-    : "「" + name + "」還沒有人下完一盤，等你開張！";
+    ? dd.lbSum(st.total_finished, st.win_rate, st.wins, st.losses, st.draws)
+    : dd.lbNone(name);
   const rows = DY.cache.boards[DY.tab] || [];
   if (!rows.length) {
-    empty.textContent = "還沒有人留名，成為第一位打贏「" + name + "」的高手！";
+    empty.textContent = dd.lbEmpty(name);
     empty.hidden = false;
     return;
   }
@@ -225,9 +236,9 @@ function renderBoard() {
     li.setAttribute("data-testid", "dy-lb-row");
     const rk = document.createElement("span"); rk.className = "rk"; rk.textContent = r.rank;
     const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = r.nickname;
-    const mv = document.createElement("span"); mv.className = "mv"; mv.textContent = r.moves + " 手・" + mmss(r.duration_sec | 0);
+    const mv = document.createElement("span"); mv.className = "mv"; mv.textContent = dd.movesN(r.moves) + "・" + mmss(r.duration_sec | 0);
     const tg = document.createElement("span"); tg.className = "tg" + (r.pure ? " pure" : "");
-    tg.textContent = r.pure ? "純實力" : [r.hints_used ? "提示 " + r.hints_used : "", r.undos_used ? "悔棋 " + r.undos_used : ""].filter(Boolean).join("・");
+    tg.textContent = r.pure ? dd.pure : [r.hints_used ? dd.hintsN(r.hints_used) : "", r.undos_used ? dd.undosN(r.undos_used) : ""].filter(Boolean).join("・");
     li.append(rk, nm, mv, tg);
     list.append(li);
   }
@@ -257,10 +268,10 @@ export async function copyText(text) {
 }
 
 function shareText(fin, name) {
-  const extra = "（" + fin.hints + " 提示 " + fin.undos + " 悔棋）";
-  if (fin.result === "win") return "我在《古譜一殺・江湖對弈》用 " + fin.moves + " 手擊敗「" + name + "」" + extra + "！來挑戰：" + SITE_URL;
-  if (fin.result === "draw") return "我在《古譜一殺・江湖對弈》和「" + name + "」苦戰 " + fin.moves + " 手下成和棋！你能贏嗎？來挑戰：" + SITE_URL;
-  return "我在《古譜一殺・江湖對弈》和「" + name + "」大戰 " + fin.moves + " 手，惜敗！你能贏嗎？來挑戰：" + SITE_URL;
+  const L = dyr();
+  if (fin.result === "win") return L.shareWin(fin.moves, name, fin.hints, fin.undos, SITE_URL);
+  if (fin.result === "draw") return L.shareDraw(fin.moves, name, SITE_URL);
+  return L.shareLoss(fin.moves, name, SITE_URL);
 }
 
 /* ---------------- 結算卡 ---------------- */
@@ -268,25 +279,27 @@ let CARD = null; // { fin, name }
 
 function globalLine(fin, name, st) {
   if (!okStats(st) || st.total_finished < 1) return "";
-  if (fin.result === "win" && st.wins <= 5) return "你是第 " + st.wins + " 位打贏「" + name + "」的玩家！（全服完賽 " + st.total_finished + " 盤）";
-  if (st.wins === 0) return "全服完賽 " + st.total_finished + " 盤，還沒有人打贏「" + name + "」，下一個就是你！";
-  return "全服完賽 " + st.total_finished + " 盤，目前 " + st.win_rate + "% 玩家贏過「" + name + "」";
+  const L = dyr();
+  if (fin.result === "win" && st.wins <= 5) return L.gEarly(st.wins, name, st.total_finished);
+  if (st.wins === 0) return L.gNone(st.total_finished, name);
+  return L.gRate(st.total_finished, st.win_rate, name);
 }
 
 export function wireResultCard(fin, ctx) {
-  CARD = { fin, name: ctx.name };
+  CARD = { fin, name: ctx.name, mine: ctx.mine || null };
   const set = (id, v) => { const e = $(id); if (e) e.textContent = v; };
-  set("dy-r-moves", fin.moves + " 手");
+  const dd = dyd();
+  set("dy-r-moves", dd.movesN(fin.moves));
   set("dy-r-time", fin.mmss);
-  set("dy-r-hints", fin.hints + " 次");
-  set("dy-r-undos", fin.undos + " 次");
+  set("dy-r-hints", dd.timesN(fin.hints));
+  set("dy-r-undos", dd.timesN(fin.undos));
   const gl = $("dy-r-global");
   gl.textContent = "";
   gl.hidden = true;
   const pure = fin.hints === 0 && fin.undos === 0;
   $("dy-r-pure").hidden = !(fin.result === "win" && pure);
   const mineLine = $("dy-r-mine");
-  if (ctx.mine && fin.result === "win") mineLine.textContent = ctx.mine.streak > 1 ? "「" + ctx.name + "」" + ctx.mine.streak + " 連勝中！" : ctx.mine.fastestWin === fin.moves ? "這是你在「" + ctx.name + "」最快的一勝！" : "";
+  if (ctx.mine && fin.result === "win") mineLine.textContent = ctx.mine.streak > 1 ? dd.streakLine(ctx.name, ctx.mine.streak) : ctx.mine.fastestWin === fin.moves ? dd.fastestLine(ctx.name) : "";
   else mineLine.textContent = "";
   mineLine.hidden = !mineLine.textContent;
   // 留名
@@ -295,19 +308,20 @@ export function wireResultCard(fin, ctx) {
   const btn = $("dy-claim-btn");
   form.hidden = fin.result !== "win" || !ctx.recordable;
   form.dataset.state = "wait";
-  msg.textContent = REMOTE ? "連線江湖榜中…" : "江湖榜暫時連不上，這盤已記在「我的戰績」";
+  msg.textContent = REMOTE ? dd.claimWait : dd.claimOff;
   btn.disabled = true;
-  btn.textContent = "留名江湖榜";
+  btn.textContent = dd.claimBtn;
   const inp = $("dy-claim-nick");
   try { inp.value = localStorage.getItem(LS_NICK) || ""; } catch { inp.value = ""; }
   $("dy-copy-fallback").hidden = true;
-  $("dy-copy-btn").textContent = "複製戰績";
+  $("dy-copy-btn").textContent = dd.copyBtn;
   // The server reply (if any) fills the global line and unlocks 留名.
   queueMicrotask(async () => {
     const reply = fin.pending ? await fin.pending : null;
     if (!CARD || CARD.fin !== fin) return;
     const st = reply && okStats(reply.stats) ? reply.stats : DY.cache && DY.cache.stats[fin.level];
     const line = reply ? globalLine(fin, ctx.name, st) : "";
+    CARD.globalStats = reply ? st : null;
     gl.textContent = line;
     gl.hidden = !line;
     if (fin.result === "win" && ctx.recordable) {
@@ -315,10 +329,10 @@ export function wireResultCard(fin, ctx) {
         fin.gameId = reply.game_id;
         form.dataset.state = "ready";
         btn.disabled = false;
-        msg.textContent = "想讓大家看到你嗎？留個暱稱（選填，最多 16 字）";
+        msg.textContent = dyd().claimReady;
       } else {
         form.dataset.state = "off";
-        msg.textContent = "江湖榜暫時連不上，這盤已記在「我的戰績」";
+        msg.textContent = dyd().claimOff;
       }
     }
   });
@@ -329,10 +343,10 @@ async function onClaim() {
   const { fin } = CARD;
   const btn = $("dy-claim-btn"), msg = $("dy-claim-msg"), inp = $("dy-claim-nick");
   const nick = Array.from(String(inp.value || "").replace(/\s+/g, " ").trim()).slice(0, 16).join("").trim();
-  if (!nick) { msg.textContent = "先輸入一個暱稱吧"; inp.focus(); return; }
-  if (!fin.gameId || !fin.claimToken) { msg.textContent = "江湖榜暫時連不上，稍後再試"; return; }
+  if (!nick) { msg.textContent = dyd().claimNeedNick; inp.focus(); return; }
+  if (!fin.gameId || !fin.claimToken) { msg.textContent = dyd().claimOffLater; return; }
   btn.disabled = true;
-  btn.textContent = "送出中…";
+  btn.textContent = dyd().claimSending;
   try { localStorage.setItem(LS_NICK, nick); } catch { /* ignore */ }
   try {
     const j = await req("POST", "/api/duiyi/leaderboard", { game_id: fin.gameId, claim_token: fin.claimToken, nickname: nick });
@@ -343,31 +357,32 @@ async function onClaim() {
     DY.state = "ok";
     renderBoard();
     $("dy-claim").dataset.state = "done";
-    msg.textContent = j.rank ? "已上榜！目前排第 " + j.rank + " 名" : "已留名！（這盤暫時沒進前 20）";
-    btn.textContent = "更新暱稱";
+    msg.textContent = j.rank ? dyd().claimRank(j.rank) : dyd().claimDone;
+    btn.textContent = dyd().claimUpdate;
+    CARD.claimRank = j.rank || null;
   } catch {
-    msg.textContent = "暫時送不出去，稍後再試一次";
-    btn.textContent = "留名江湖榜";
+    msg.textContent = dyd().claimFail;
+    btn.textContent = dyd().claimBtn;
   }
   btn.disabled = false;
 }
 
 async function onCopy() {
   if (!CARD) return;
-  const text = shareText(CARD.fin, CARD.name);
+  const text = shareText(CARD.fin, lvNameOf(CARD.fin.level));
   const btn = $("dy-copy-btn");
   const ok = await copyText(text);
   if (ok) {
-    btn.textContent = "已複製！";
+    btn.textContent = dyd().copied;
     clearTimeout(onCopy.t);
-    onCopy.t = setTimeout(() => { btn.textContent = "複製戰績"; }, 2200);
+    onCopy.t = setTimeout(() => { btn.textContent = dyd().copyBtn; }, 2200);
   } else {
     const fb = $("dy-copy-fallback");
     fb.hidden = false;
     fb.value = text;
     fb.focus();
     fb.select();
-    btn.textContent = "請長按文字複製";
+    btn.textContent = dyd().copyManual;
   }
 }
 
@@ -389,4 +404,64 @@ export function initPanels({ levels, getLevel }) {
   const go = () => apiStats().catch(() => {});
   if ("requestIdleCallback" in window) requestIdleCallback(go, { timeout: 1500 });
   else setTimeout(go, 600);
+}
+
+/* V5.17b: re-label the result card after a language switch (state-based, never resets the claim flow). */
+function refreshCardTexts() {
+  if (!CARD) return;
+  const dd = dyd();
+  const fin = CARD.fin;
+  const set = (id, v) => { const e = $(id); if (e) e.textContent = v; };
+  set("dy-r-moves", dd.movesN(fin.moves));
+  set("dy-r-hints", dd.timesN(fin.hints));
+  set("dy-r-undos", dd.timesN(fin.undos));
+  const pure = $("dy-r-pure");
+  if (pure) pure.textContent = dd.pureWin;
+  const form = $("dy-claim"), msg = $("dy-claim-msg"), btn = $("dy-claim-btn");
+  const st = form.dataset.state;
+  if (st === "wait") msg.textContent = REMOTE ? dd.claimWait : dd.claimOff;
+  else if (st === "ready") msg.textContent = dd.claimReady;
+  else if (st === "off") msg.textContent = dd.claimOff;
+  else if (st === "done") msg.textContent = CARD.claimRank ? dd.claimRank(CARD.claimRank) : dd.claimDone;
+  btn.textContent = st === "done" ? dd.claimUpdate : dd.claimBtn;
+  const cb = $("dy-copy-btn");
+  if (cb) cb.textContent = dd.copyBtn;
+  const gl = $("dy-r-global");
+  if (gl && CARD.globalStats) gl.textContent = globalLine(fin, lvNameOf(fin.level), CARD.globalStats);
+  const fb = $("dy-copy-fallback");
+  if (fb && !fb.hidden) fb.value = shareText(fin, lvNameOf(fin.level));
+  const mineLine = $("dy-r-mine");
+  if (mineLine) {
+    const name = lvNameOf(fin.level);
+    if (CARD.mine && fin.result === "win") mineLine.textContent = CARD.mine.streak > 1 ? dd.streakLine(name, CARD.mine.streak) : CARD.mine.fastestWin === fin.moves ? dd.fastestLine(name) : "";
+    else mineLine.textContent = "";
+    mineLine.hidden = !mineLine.textContent;
+  }
+}
+
+/* V5.17b: static panel labels on duiyi.html follow the active language. */
+function localizeDuiyiStatic() {
+  if (typeof document === "undefined" || !document.body || !document.body.classList.contains("duiyi-page")) return;
+  const dd = dyd();
+  const setSel = (sel, v) => { const e = document.querySelector(sel); if (e) e.textContent = v; };
+  setSel("#dy-mine .dy-panel-note", dd.mineNote);
+  setSel("#dy-lb .dy-panel-note", dd.lbNote);
+  const dts = document.querySelectorAll("#dy-r-stats dt");
+  [dd.rMoves, dd.rTime, dd.rHints, dd.rUndos].forEach((v, i) => { if (dts[i]) dts[i].textContent = v; });
+  setSel(".dy-rules h2", dd.rulesTitle);
+  const ps = document.querySelectorAll(".dy-rules > p");
+  if (ps[0]) ps[0].textContent = dd.rulesBody;
+  const priv = document.querySelector(".dy-rules .dy-privacy");
+  if (priv) priv.textContent = dd.privacy;
+  setSel(".dy-rules .dy-more a", dd.more);
+  const inp = document.getElementById("dy-claim-nick");
+  if (inp) { inp.placeholder = dd.nickPh; inp.setAttribute("aria-label", dd.nickAria); }
+  const pure = document.getElementById("dy-r-pure");
+  if (pure) pure.textContent = dd.pureWin;
+}
+if (typeof window !== "undefined") {
+  window.addEventListener("gupu:langchange", () => {
+    try { localizeDuiyiStatic(); renderMine(); renderBoard(); if (CARD) refreshCardTexts(); } catch { /* ignore */ }
+  });
+  setTimeout(() => { try { localizeDuiyiStatic(); renderMine(); renderBoard(); } catch { /* ignore */ } }, 0);
 }
