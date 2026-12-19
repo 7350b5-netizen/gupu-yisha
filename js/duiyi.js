@@ -1,3 +1,5 @@
+import { dict as i18nDict, onLangChange as onI18nChange } from "./i18n.js?v=v5.17";
+import { dyd } from "./i18n-dyn.js?v=v5.17";
 /**
  * V5.13：終局匿名紀錄＋江湖戰績榜＋我的戰績（js/duiyi-stats.js）。
  * V5.10 江湖對弈：從開局下一整盤（玩家執紅，黑方由瀏覽器內的引擎走）。
@@ -415,13 +417,21 @@ function setStatus(text, tone) {
   s.dataset.tone = tone || "";
 }
 
+/** V5.17b: localized level name (falls back to the Traditional name). */
+function lvName(level) {
+  const d = i18nDict();
+  return d.duiyiLevels && d.duiyiLevels[level] ? d.duiyiLevels[level].name : LEVELS[level].name;
+}
+
 function syncStatus() {
-  if (G.status === "over") return;
-  if (G.status === "thinking") return setStatus("黑方思考中…", "think");
-  if (G.hintBusy) return setStatus("算棋中…", "hinting"); // V5.12
+  if (G.status === "over") { if (G.result) setStatus(resultStatusText(G.result), resultKind(G.result)); return; }
+  const d = i18nDict();
+  const dd = dyd();
+  if (G.status === "thinking") return setStatus(d.duiyiStatusThink, "think");
+  if (G.hintBusy) return setStatus(d.btnHintBusy, "hinting"); // V5.12
   if (S.hint && G.hintText) return setStatus(G.hintText, "hint"); // V5.12
-  if (G.pos.isCheck()) return setStatus("將軍！快應將", "check");
-  setStatus(G.moves.length ? "輪到你走（紅方）" : "紅先：點一顆紅子開始", "");
+  if (G.pos.isCheck()) return setStatus(dd.check, "check");
+  setStatus(G.moves.length ? dd.yourTurn : d.duiyiStatusStart, "");
 }
 
 function syncButtons() {
@@ -431,15 +441,16 @@ function syncButtons() {
   hb.disabled = G.status !== "play" || G.pos.side !== "w" || G.hintBusy;
   hb.dataset.busy = G.hintBusy ? "1" : "0";
   hb.dataset.on = S.hint ? "1" : "0";
-  $("dy-hint-label").textContent = G.hintBusy ? "算棋中…" : "提示";
+  const d = i18nDict();
+  $("dy-hint-label").textContent = G.hintBusy ? d.btnHintBusy : d.btnHint;
   for (const b of document.querySelectorAll("[data-level]")) {
     const on = b.dataset.level === G.level;
     b.classList.toggle("on", on);
     b.setAttribute("aria-pressed", on ? "true" : "false");
   }
-  $("dy-level-blurb").textContent = LEVELS[G.level].blurb;
+  $("dy-level-blurb").textContent = (d.duiyiLevels && d.duiyiLevels[G.level] ? d.duiyiLevels[G.level].blurb : LEVELS[G.level].blurb);
   const rec = readStats()[G.level];
-  $("dy-record").textContent = rec && rec.games ? "本機戰績・" + LEVELS[G.level].name + "：勝 " + rec.win + "・和 " + rec.draw + "・負 " + rec.loss : "";
+  $("dy-record").textContent = rec && rec.games ? dyd().record(lvName(G.level), rec.win, rec.draw, rec.loss) : "";
   document.body.dataset.dyStatus = G.status;
 }
 
@@ -563,10 +574,32 @@ function checkEnd() {
     if (rep.kind === "black") return { winner: "red", reason: "perpetual" };
     return { winner: "draw", reason: "repetition" };
   }
-  if (rep && rep.count === 2 && rep.kind === "red") toast("一將再將：再重複一次就判長將作負");
+  if (rep && rep.count === 2 && rep.kind === "red") toast(dyd().perpWarn);
   if (G.sinceCapture >= 120) return { winner: "draw", reason: "nocapture" };
   if (noAttackers()) return { winner: "draw", reason: "material" };
   return null;
+}
+
+function resultKind(res) { return res.winner === "red" ? "win" : res.winner === "draw" ? "draw" : "loss"; }
+function reasonText(res) {
+  const dd = dyd();
+  const table = (dd.reasons && dd.reasons[res.reason]) || REASON_TEXT[res.reason] || {};
+  return table[res.winner] || "";
+}
+function resultStatusText(res) {
+  const dd = dyd();
+  const kind = resultKind(res);
+  const title = kind === "win" ? dd.titleWin : kind === "draw" ? dd.titleDraw : dd.titleLoss;
+  return title + "　" + reasonText(res);
+}
+function refreshResultTexts() {
+  const res = G.result;
+  if (!res) return;
+  const dd = dyd();
+  const kind = resultKind(res);
+  $("dy-r-badge").textContent = lvName(G.level);
+  $("dy-r-title").textContent = kind === "win" ? dd.titleWin : kind === "draw" ? dd.titleDraw : dd.titleLoss;
+  $("dy-r-reason").textContent = reasonText(res);
 }
 
 const REASON_TEXT = {
@@ -590,17 +623,18 @@ function finish(res) {
   if (first && recordable()) { G.counted = true; mine = recordFinish(G.level, kind, redMoves()); bumpRecord(G.level, kind); }
   if (kind === "win") playWin();
   else if (kind === "loss") playLoss();
-  const title = kind === "win" ? "勝利！" : kind === "draw" ? "和棋" : "這盤輸了";
+  const dd = dyd();
+  const title = kind === "win" ? dd.titleWin : kind === "draw" ? dd.titleDraw : dd.titleLoss;
   const rounds = Math.ceil(G.hist.length / 2);
   const secs = G.t0 ? Math.round((Date.now() - G.t0) / 1000) : 0;
   const mmss = String(Math.floor(secs / 60)).padStart(2, "0") + ":" + String(secs % 60).padStart(2, "0");
-  $("dy-r-badge").textContent = LEVELS[G.level].name;
+  $("dy-r-badge").textContent = lvName(G.level);
   $("dy-r-title").textContent = title;
-  $("dy-r-reason").textContent = (REASON_TEXT[res.reason] || {})[res.winner] || "";
+  $("dy-r-reason").textContent = reasonText(res);
   // V5.13 結算卡：手數／用時／提示／悔棋 + 全服勝率 + 留名 + 複製戰績
   const fin = { id: G.gameId, level: G.level, result: kind, moves: redMoves(), durationSec: secs, hints: G.hints || 0, undos: G.undos || 0, rounds, mmss, gen: G.gen };
   G.final = fin;
-  wireResultCard(fin, { name: LEVELS[G.level].name, recordable: recordable() && first, mine });
+  wireResultCard(fin, { name: lvName(G.level), recordable: recordable() && first, mine });
   if (first && recordable() && !G.sent) { G.sent = true; fin.claimToken = kind === "win" ? randomId("ct_", 32) : null; fin.pending = submitGame(fin); }
   void mmss;
   $("dy-r-next").hidden = !(kind === "win" && G.level !== "hard");
@@ -613,7 +647,7 @@ function finish(res) {
     const gen = G.gen;
     G.resTimer = setTimeout(() => { if (G.status === "over" && G.gen === gen) { card.hidden = false; $("dy-r-again").focus({ preventScroll: true }); } }, 1000);
   } else card.hidden = false;
-  setStatus(title + "　" + ((REASON_TEXT[res.reason] || {})[res.winner] || ""), kind);
+  setStatus(title + "　" + reasonText(res), kind);
   paint();
   if (res.reason !== "checkmate") setTimeout(() => $("dy-r-again").focus({ preventScroll: true }), 50);
 }
@@ -679,10 +713,10 @@ function handleTap(sq) {
     else {
       S.selected = sq;
       S.legal = G.pos.legalMoves().filter((m) => m.from === sq);
-      if (!S.legal.length) toast(G.pos.isCheck() ? "被將軍了：這顆子解不了將" : "這顆子現在沒有合法走法");
+      if (!S.legal.length) toast(G.pos.isCheck() ? dyd().noLegalCheck : dyd().noLegal);
     }
   } else {
-    if (S.selected) toast("這步不合規則");
+    if (S.selected) toast(dyd().illegal);
     S.selected = null;
     S.legal = [];
   }
@@ -713,7 +747,7 @@ function setLevel(level) {
   G.level = level;
   try { localStorage.setItem(LS_LEVEL, level); } catch { /* ignore */ }
   onLevelChanged(level); // V5.13: the 江湖戰績榜 tab follows the chosen level
-  newGame(G.moves.length ? "已換成「" + LEVELS[level].name + "」，重新開局" : "");
+  newGame(G.moves.length ? dyd().switched(lvName(level)) : "");
 }
 
 /* ===================== V5.12 提示 =====================
@@ -758,10 +792,11 @@ async function onHint() {
   G.hintBusy = false;
   G.hintMs = Math.round(performance.now() - t0);
   G.hintSrc = src;
-  if (!uci) { paint(); toast("暫時算不出建議走法，請稍後再試"); return; }
+  if (!uci) { paint(); toast(dyd().hintFail); return; }
   const cn = G.pos.notation(uci);
   S.hint = { from: uci.slice(0, 2), to: uci.slice(2, 4), uci, cn };
-  G.hintText = "建議走法：" + cn;
+  G.hintCn = cn;
+  G.hintText = dyd().hintPrefix + cn;
   G.hints = (G.hints || 0) + 1;
   paint();
 }
@@ -773,7 +808,7 @@ function wire() {
   });
   for (const b of document.querySelectorAll("[data-level]")) b.addEventListener("click", () => setLevel(b.dataset.level));
   $("dy-undo").addEventListener("click", undo);
-  $("dy-restart").addEventListener("click", () => newGame(G.moves.length ? "重新開局" : ""));
+  $("dy-restart").addEventListener("click", () => newGame(G.moves.length ? dyd().restarted : ""));
   $("dy-hint").addEventListener("click", onHint); // V5.12
   $("dy-r-again").addEventListener("click", () => newGame());
   $("dy-r-review").addEventListener("click", () => { $("dy-result").hidden = true; });
@@ -783,7 +818,8 @@ function wire() {
   });
   const mute = $("dy-mute");
   // V5.12: icon tile like the puzzle page; the icon itself shows on/off.
-  const syncMute = () => { mute.setAttribute("aria-pressed", isMuted() ? "true" : "false"); mute.setAttribute("aria-label", isMuted() ? "音效：關" : "音效：開"); mute.title = isMuted() ? "音效：關" : "音效：開"; };
+  const syncMute = () => { mute.setAttribute("aria-pressed", isMuted() ? "true" : "false"); const t = isMuted() ? dyd().muteOff : dyd().muteOn; mute.setAttribute("aria-label", t); mute.title = t; };
+  window.addEventListener("gupu:langchange", () => { try { syncMute(); } catch { /* ignore */ } });
   mute.addEventListener("click", () => { setMuted(!isMuted()); syncMute(); });
   syncMute();
   wireAudioUnlock();
@@ -798,6 +834,7 @@ function boot() {
   if (q && LEVELS[q]) G.level = q;
   wire();
   initPanels({ levels: LEVELS, getLevel: () => G.level, getFinal: () => G.final }); // V5.13
+  onI18nChange(() => { if (G.hintCn && S.hint) G.hintText = dyd().hintPrefix + G.hintCn; syncButtons(); syncStatus(); if (G.status === "over" && G.result) refreshResultTexts(); });
   newGame();
   if (!lowDataConnection()) {
     const warm = () => preloadEngine().catch(() => {});
