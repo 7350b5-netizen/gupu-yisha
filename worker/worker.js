@@ -186,7 +186,7 @@ async function insights(env, puzzle) {
 async function stats(env, puzzle) {
   const [tot, top] = await env.DB.batch([
     env.DB.prepare("SELECT COUNT(*) AS total, COALESCE(SUM(CASE WHEN " + CLEAR + " THEN 1 ELSE 0 END),0) AS clears, COALESCE(SUM(pure),0) AS pures FROM results WHERE puzzle = ?1").bind(puzzle),
-    env.DB.prepare("SELECT client_id, id, nickname, region, outcome, pure, assisted, used_undo, elapsed_ms, turns, ending_id, created_at FROM results WHERE puzzle = ?1 ORDER BY CASE WHEN pure = 1 THEN 0 WHEN outcome IN ('draw','red_win') THEN 1 ELSE 2 END, CASE WHEN outcome = 'black_win' THEN -turns ELSE 0 END ASC, elapsed_ms ASC, turns ASC, id ASC LIMIT 20").bind(puzzle),
+    env.DB.prepare("SELECT client_id, id, nickname, region, outcome, pure, assisted, used_undo, elapsed_ms, turns, ending_id, created_at FROM results WHERE puzzle = ?1 ORDER BY CASE WHEN pure = 1 THEN 0 WHEN outcome IN ('draw','red_win') THEN 1 ELSE 2 END, CASE WHEN outcome = 'black_win' THEN -turns ELSE turns END ASC, CASE WHEN elapsed_ms IS NULL OR elapsed_ms <= 0 THEN 1 ELSE 0 END ASC, elapsed_ms ASC, created_at ASC, id ASC LIMIT 20").bind(puzzle),
   ]);
   const t = tot.results[0] || { total: 0, clears: 0, pures: 0 };
   const total = t.total || 0, clears = t.clears || 0, pures = t.pures || 0;

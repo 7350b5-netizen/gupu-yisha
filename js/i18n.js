@@ -1245,7 +1245,9 @@ export function applyPageI18n(ctx = {}) {
   }
 
   // Library cards
-  setSelectorText(".library > summary", d.librarySummary);
+  // V5.18: the summary also holds the progress; only replace the title text.
+  if (document.querySelector(".library > summary > .library-title")) setSelectorText(".library > summary > .library-title", d.librarySummary);
+  else setSelectorText(".library > summary", d.librarySummary);
   for (const card of document.querySelectorAll(".card[data-puzzle]")) {
     const pSlug = card.dataset.puzzle;
     const info = puzzleText(pSlug);

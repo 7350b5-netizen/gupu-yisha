@@ -2298,3 +2298,110 @@ button.share-friend.copy-link { letter-spacing: 0.02em; }
 @media (max-width: 380px) {
   .video-bar button.share-friend { font-size: 14.5px; gap: 4px; }
 }
+
+/* ===================== V5.18 top dual-tab switcher 「古譜殘局｜江湖全盤」 ===================== */
+.mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  width: min(560px, calc(100% - 24px));
+  margin: 10px auto 0;
+  padding: 4px;
+  box-sizing: border-box;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(44, 28, 17, 0.92), rgba(29, 18, 11, 0.95));
+  border: 1px solid rgba(212, 166, 90, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 236, 198, 0.08), 0 3px 10px rgba(0, 0, 0, 0.25);
+}
+.mode-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 40px;
+  padding: 6px 8px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  color: #d8c19a;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mode-tab:hover { color: #f8e6bf; background: rgba(212, 166, 90, 0.12); }
+.mode-tab:focus-visible { outline: 2px solid #e6c47e; outline-offset: 1px; }
+.mode-tab[aria-current="page"] {
+  color: #2a1708;
+  cursor: default;
+  background: linear-gradient(180deg, #f0cf8c, #cf9a4a);
+  border-color: rgba(255, 236, 198, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 250, 235, 0.55), 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+html[lang="en"] .mode-tab, html[lang="vi"] .mode-tab { letter-spacing: 0.01em; font-size: 14px; }
+@media (max-width: 380px) {
+  .mode-tab { font-size: 14px; letter-spacing: 0.04em; padding: 6px 4px; }
+  html[lang="en"] .mode-tab, html[lang="vi"] .mode-tab { font-size: 13px; }
+}
+.mode-tabs + #game.shell, .mode-tabs + #game .shell { padding-top: 8px; }
+
+/* ===================== V5.18 破關進度「已破 X／N 局」 ===================== */
+.library > summary { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; }
+.library > summary .library-title { flex: 1 1 auto; min-width: 0; }
+.library > summary::marker, .library > summary::-webkit-details-marker { }
+.clear-progress {
+  flex: 0 0 auto;
+  margin-left: auto;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #f0d49a;
+  white-space: nowrap;
+}
+.clear-progress-bar {
+  display: block;
+  width: 84px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(212, 166, 90, 0.22);
+  overflow: hidden;
+}
+.clear-progress-bar > span {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #d9a955, #f3d79a);
+  transition: width 0.3s ease;
+}
+button.card.is-cleared > h3::before {
+  content: "✓";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin: 0 6px 0 0;
+  vertical-align: middle;
+  transform: translateY(-1px);
+  border-radius: 50%;
+  background: linear-gradient(180deg, #e9c37c, #c7923f);
+  color: #241407;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+@media (max-width: 380px) { .clear-progress { font-size: 12px; } .clear-progress-bar { width: 70px; } }
+
+button.card { position: relative; }

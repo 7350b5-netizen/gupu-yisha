@@ -1,4 +1,4 @@
-import { applyPageI18n, getLang as i18nLang, puzzleText as i18nPuzzleText } from "./i18n.js?v=v5.17";
+import { applyPageI18n, getLang as i18nLang, puzzleText as i18nPuzzleText } from "./i18n.js?v=v5.18";
 import { dyn, playerLabel, localizeBanner, engineHighlightText, engineDetailTexts } from "./i18n-dyn.js?v=v5.17";
 import { res, localizeExplain } from "./i18n-result.js?v=v5.17";
 import { chooseMove } from "./fallback-ai.js";
@@ -21,7 +21,7 @@ import {
   unlockCodex,
   writeFlag,
   writeProfile,
-} from "./api.js?v=v5.11";
+} from "./api.js?v=v5.18";
 import {
   GLYPH,
   Position,
@@ -150,6 +150,16 @@ function el(name, attrs = {}) {
     else node.setAttribute(k, String(v));
   }
   return node;
+}
+
+/** V5.18: leaderboard time with one decimal so same-second tie-breaks are visible: 42.8s / 1:02.3. */
+function formatBoardMs(ms) {
+  const tenths = Math.max(0, Math.floor((Number(ms) || 0) / 100));
+  const total = Math.floor(tenths / 10);
+  const d = tenths % 10;
+  if (total < 60) return total + "." + d + "s";
+  const m = Math.floor(total / 60);
+  return m + ":" + String(total % 60).padStart(2, "0") + "." + d;
 }
 
 function formatMs(ms) {
@@ -752,7 +762,7 @@ async function refreshLeaderboard() {
     const li = document.createElement("li");
     if (rank === 0) li.className = "rank1";
     const badge = run.pure ? dyn().badgePure : run.outcome === "black_win" ? dyn().badgeLost : dyn().badgeAssist;
-    li.textContent = badge + " " + formatMs(run.elapsedMs) + " · " + playerLabel(run.region, run.nickname) + " · " + dyn().rounds(run.moves);
+    li.textContent = badge + " " + formatBoardMs(run.elapsedMs) + " · " + playerLabel(run.region, run.nickname) + " · " + dyn().rounds(run.moves);
     ol.append(li);
   }
 }
@@ -955,6 +965,7 @@ async function finish(end, info, extra = {}) {
   });
   S.runId = rec.id;
   await refreshLeaderboard();
+  try { renderClearProgress(); } catch { /* ignore */ }
   if (recentLoadedAt) setTimeout(() => loadRecent(true), 1500); // V5.10: show the new run in 最近挑戰
   if (S.status === "black_win") playLoss();
   else playWin();
@@ -1353,6 +1364,7 @@ function onUndo() {
     retractResult(S.runId);
     S.runId = null;
     refreshLeaderboard();
+    try { renderClearProgress(); } catch { /* ignore */ }
   }
   paint();
 }
@@ -2577,6 +2589,78 @@ async function goNextPuzzle() {
 }
 
 
+/* ===================== V5.18 破關進度「已破 X／N 局」 ===================== */
+const CLEARED_KEY = "gupu-yisha:cleared";
+const sessionCleared = new Set(); // used when localStorage is unavailable
+const PROGRESS_TEXT = {
+  "zh-TW": { label: (x, n) => "已破 " + x + "／" + n + " 局", done: "已破局" },
+  "zh-CN": { label: (x, n) => "已破 " + x + "／" + n + " 局", done: "已破局" },
+  en: { label: (x, n) => "Cleared " + x + "/" + n, done: "Cleared" },
+  vi: { label: (x, n) => "Đã phá " + x + "/" + n + " ván", done: "Đã phá" },
+};
+/** Only puzzles that can be cleared count (紅先黑勝 goal "survive" puzzles are excluded). */
+function clearableSlugs() {
+  return Object.values(PUZZLES).filter((p) => p.goal !== "survive").map((p) => p.slug);
+}
+function readClearedStore() {
+  try {
+    const v = JSON.parse(localStorage.getItem(CLEARED_KEY) || "[]");
+    return Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+/** Monotonic set: union of the stored set, this session's clears and clearedSlugs(); never shrinks. */
+function clearedProgressSet() {
+  const ok = new Set(clearableSlugs());
+  const all = new Set([...readClearedStore(), ...sessionCleared, ...clearedSlugs()].filter((x) => ok.has(x)));
+  for (const x of all) sessionCleared.add(x);
+  try { localStorage.setItem(CLEARED_KEY, JSON.stringify([...all])); } catch { /* storage unavailable */ }
+  return all;
+}
+function renderClearProgress() {
+  const lib = document.querySelector("details.library");
+  const summary = lib && lib.querySelector(":scope > summary");
+  if (!summary) return;
+  let title = summary.querySelector(".library-title");
+  if (!title) {
+    title = document.createElement("span");
+    title.className = "library-title";
+    title.textContent = summary.textContent.trim();
+    summary.textContent = "";
+    summary.append(title);
+  }
+  let box = summary.querySelector(".clear-progress");
+  if (!box) {
+    box = document.createElement("span");
+    box.className = "clear-progress";
+    box.setAttribute("data-testid", "clear-progress");
+    const t = document.createElement("span");
+    t.className = "clear-progress-text";
+    const bar = document.createElement("span");
+    bar.className = "clear-progress-bar";
+    bar.setAttribute("aria-hidden", "true");
+    bar.append(document.createElement("span"));
+    box.append(t, bar);
+    summary.append(box);
+  }
+  const done = clearedProgressSet();
+  const total = clearableSlugs();
+  const x = total.filter((sl) => done.has(sl)).length;
+  const lang = i18nLang();
+  const txt = PROGRESS_TEXT[lang] || PROGRESS_TEXT["zh-TW"];
+  box.querySelector(".clear-progress-text").textContent = txt.label(x, total.length);
+  box.querySelector(".clear-progress-bar > span").style.width = (total.length ? Math.round((x / total.length) * 100) : 0) + "%";
+  box.dataset.cleared = String(x);
+  box.dataset.total = String(total.length);
+  for (const card of document.querySelectorAll(".card[data-puzzle]")) {
+    // V5.18: cleared state as a class; the check mark itself is drawn by CSS ::before on the title,
+    // so later text re-renders (language / card state) never wipe it.
+    card.classList.toggle("is-cleared", done.has(card.dataset.puzzle));
+  }
+}
+try { renderClearProgress(); } catch { /* progress is decorative; never block the game */ }
+
 /* V5.17b: re-render dynamic JS text when the player switches language. */
 window.addEventListener("gupu:langchange", () => {
   try {
@@ -2594,6 +2678,7 @@ window.addEventListener("gupu:langchange", () => {
     localizeResultChrome();
     refreshLeaderboard();
     loadRecent(true);
+    try { renderClearProgress(); } catch { /* ignore */ }
   } catch { /* never break the game over a label refresh */ }
 });
 setTimeout(() => {

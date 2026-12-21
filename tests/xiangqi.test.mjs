@@ -235,7 +235,7 @@ test("codex patterns and leaderboard ordering", () => {
   assert.equal(ranked[2].outcome, "draw");
   assert.equal(ranked[3].outcome, "black_win");
 
-  // Loss tier: surviving more moves ranks higher; equal moves → faster first. Clear tiers stay fastest-first.
+  // V5.18 Loss tier: surviving more moves ranks higher; equal moves → faster first. Clear tiers: fewer moves first, then faster.
   const losses = [
     { pure: false, outcome: "black_win", elapsedMs: 25000, moves: 1 },
     { pure: false, outcome: "black_win", elapsedMs: 44000, moves: 3 },
@@ -245,8 +245,8 @@ test("codex patterns and leaderboard ordering", () => {
     { pure: false, outcome: "draw", elapsedMs: 60000, moves: 40 },
   ].sort(compareRuns);
   assert.deepEqual(losses.map((r) => r.outcome + ":" + r.moves + ":" + r.elapsedMs), [
-    "draw:40:60000",
     "draw:30:90000",
+    "draw:40:60000",
     "black_win:4:46000",
     "black_win:4:47000",
     "black_win:3:44000",
@@ -278,4 +278,27 @@ test("蚯蚓降龍 tree: 21 first moves, only 兵一進一 survives, 12 mate-in-
   assert.deepEqual(qiuyinCodexUnlockedBy({ redUcis: ["i0h0", "x"], end: "black_win" }), ["slow"]);
   assert.deepEqual(qiuyinCodexUnlockedBy({ redUcis: ["i4i5", "i5i6", "x"], end: "black_win" }), ["rush"]);
   assert.deepEqual(qiuyinCodexUnlockedBy({ redUcis: ["i4i5", "i5h5"], end: "draw" }), ["hold"]);
+});
+
+// V5.18: leaderboard order = pure -> other clears -> losses; clears fewer moves first, then faster time
+// (missing / non-positive time last), then earlier at, then id. Mirrors the Worker's GET /api/stats ORDER BY.
+test("V5.18 leaderboard: fewer moves first, faster time tiebreak, missing time last", () => {
+  const tag = (r) => [r.pure ? "P" : r.outcome, r.moves, r.elapsedMs, r.tag].join(":");
+  const rows = [
+    { tag: "a", pure: false, outcome: "red_win", moves: 14, elapsedMs: 30000 },
+    { tag: "b", pure: false, outcome: "draw", moves: 19, elapsedMs: 50100 },
+    { tag: "c", pure: false, outcome: "draw", moves: 19, elapsedMs: 51100 },
+    { tag: "d", pure: true, outcome: "draw", moves: 40, elapsedMs: 200000 },
+    { tag: "e", pure: false, outcome: "red_win", moves: 14, elapsedMs: 20000 },
+    { tag: "f", pure: false, outcome: "draw", moves: 14, elapsedMs: 0 },
+    { tag: "g", pure: false, outcome: "black_win", moves: 2, elapsedMs: 1000 },
+    { tag: "h", pure: false, outcome: "black_win", moves: 9, elapsedMs: 90000 },
+  ].sort(compareRuns);
+  assert.deepEqual(rows.map((r) => r.tag), ["d", "e", "a", "f", "b", "c", "h", "g"]);
+  const tie = [
+    { tag: "late", pure: true, outcome: "draw", moves: 9, elapsedMs: 10000, at: "2026-12-20T00:00:00Z", id: "z" },
+    { tag: "early", pure: true, outcome: "draw", moves: 9, elapsedMs: 10000, at: "2026-12-19T00:00:00Z", id: "a" },
+  ].sort(compareRuns);
+  assert.deepEqual(tie.map((r) => r.tag), ["early", "late"]);
+  void tag;
 });

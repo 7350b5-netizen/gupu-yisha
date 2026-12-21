@@ -32,7 +32,7 @@
   <link rel="preload" href="./assets/v5/board-frame.svg?v=v5.2" as="image" type="image/svg+xml" />
   <link rel="preload" href="./assets/v52/piece-matte.svg?v=v5.2" as="image" type="image/svg+xml" />
   <link rel="preload" href="./assets/v52/btn-tile-walnut.svg?v=v5.2" as="image" type="image/svg+xml" />
-  <link rel="stylesheet" href="./css/app.css?v=v5.17.2" />
+  <link rel="stylesheet" href="./css/app.css?v=v5.18" />
   <link rel="stylesheet" href="./css/fx.css?v=v5.16" />
   <link rel="stylesheet" href="./css/community.css?v=v5.17" />
   <!-- SEO: 關於古譜一殺（頁底說明＋常見問題） -->
@@ -169,6 +169,11 @@
       </linearGradient>
     </defs>
   </svg>
+  <!-- V5.18: top dual-tab switcher -->
+  <nav class="mode-tabs" aria-label="遊戲模式" data-testid="mode-tabs">
+    <a class="mode-tab" data-mode="puzzles" data-testid="mode-tab-puzzles" aria-current="page">古譜殘局</a>
+    <a class="mode-tab" data-mode="full" data-testid="mode-tab-full" href="./duiyi.html">江湖全盤</a>
+  </nav>
   <div id="game" class="shell" data-busy="0" data-status="playing" data-turn="0" data-fallback="0">
     <main class="main">
       <header class="top">
@@ -507,9 +512,10 @@
   </div>
 
   <noscript><p class="boot-error">請開啟 JavaScript，才能擺上古譜殘局。</p></noscript>
-  <script type="module" src="./js/app.js?v=v5.17.1"></script>
+  <script type="module" src="./js/app.js?v=v5.18"></script>
+  <script type="module" src="./js/mode-tabs.js?v=v5.18"></script>
   <script type="module" src="./js/share-index.js?v=v5.17.2"></script>
-  <script type="module" src="./js/community.js?v=v5.17"></script>
+  <script type="module" src="./js/community.js?v=v5.18"></script>
 
 
   <!-- SEO: 關於古譜一殺（可見說明，放在遊戲區塊之後、落款之前，不影響棋盤與按鈕） -->

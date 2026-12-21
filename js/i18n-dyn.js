@@ -4,7 +4,7 @@
  * Engine-plaque highlight/detail lines are rebuilt from the structured numbers in
  * data/engine_stats.json (root.*), never by machine-translating the stored sentence.
  */
-import { getLang } from "./i18n.js?v=v5.17";
+import { getLang } from "./i18n.js?v=v5.18";
 
 const fmt = (n) => Number(n).toLocaleString("en-US");
 

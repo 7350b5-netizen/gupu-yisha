@@ -83,17 +83,30 @@ function readJson(key, fallback) {
 }
 
 export function compareRuns(a, b) {
+  // V5.18: same order as the Worker's GET /api/stats SQL.
+  // Group: pure clears (0) -> other clears (1) -> losses (2).
   const tier = (r) => (r.pure ? 0 : r.outcome === "draw" || r.outcome === "red_win" ? 1 : 2);
   const d = tier(a) - tier(b);
   if (d) return d;
-  // Loss tier (black_win): surviving more moves ranks higher, then faster (same as the Worker's SQL).
-  if (tier(a) === 2) {
-    const sa = a.outcome === "black_win" ? -(a.moves || 0) : 0;
-    const sb = b.outcome === "black_win" ? -(b.moves || 0) : 0;
-    if (sa !== sb) return sa - sb;
+  // Clear groups: fewer moves first. Loss group: surviving more moves first.
+  const key = (r) => (tier(r) === 2 ? (r.outcome === "black_win" ? -(r.moves || 0) : 0) : (r.moves || 0));
+  if (key(a) !== key(b)) return key(a) - key(b);
+  // Same moves: faster time first; missing / non-positive times go last.
+  const ta = Number(a.elapsedMs), tb = Number(b.elapsedMs);
+  const ma = !Number.isFinite(ta) || ta <= 0 ? 1 : 0;
+  const mb = !Number.isFinite(tb) || tb <= 0 ? 1 : 0;
+  if (ma !== mb) return ma - mb;
+  if (!ma && ta !== tb) return ta - tb;
+  // Everything equal: whoever got there first (created_at / at, then id).
+  const ca = String(a.at || ""), cb = String(b.at || "");
+  if (ca !== cb) return ca < cb ? -1 : 1;
+  const ia = a.id == null ? "" : a.id, ib = b.id == null ? "" : b.id;
+  if (ia !== ib) {
+    const na = Number(ia), nb = Number(ib);
+    if (Number.isFinite(na) && Number.isFinite(nb)) return na - nb;
+    return String(ia) < String(ib) ? -1 : 1;
   }
-  if ((a.elapsedMs || 0) !== (b.elapsedMs || 0)) return (a.elapsedMs || 0) - (b.elapsedMs || 0);
-  return (a.moves || 0) - (b.moves || 0);
+  return 0;
 }
 
 export function readRuns() {
