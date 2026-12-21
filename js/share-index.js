@@ -1,6 +1,6 @@
 // V5.14: 「分享給朋友」 on the 古譜殘局 page.
 import { PUZZLES, SITE_URL, slugFromSearch } from "./puzzles.js?v=v5.9.3";
-import { wireShare } from "./share.js?v=v5.16";
+import { wireShare, wireCopyLink } from "./share.js?v=v5.17.2";
 
 function payload() {
   const params = new URLSearchParams(location.search);
@@ -17,3 +17,6 @@ function payload() {
   };
 }
 wireShare(document.getElementById("share-friend"), payload);
+
+// V5.17.2: 「複製網址」 copies only the clean URL that 「分享給朋友」 shares (no caption).
+wireCopyLink(document.getElementById("copy-link"), () => payload().url);

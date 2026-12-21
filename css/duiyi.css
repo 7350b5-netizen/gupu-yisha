@@ -186,3 +186,26 @@ button.share-friend.dy-share .share-ico { width: 16px; height: 16px; }
   .dy-top-actions { position: static; transform: none; flex-direction: row-reverse; align-items: center; align-self: center; gap: 8px; flex: none; }
   button.share-friend.dy-share { height: 42px; font-size: 14.5px; padding: 0 14px; }
 }
+
+/* ===================== V5.17.2 「複製網址」 ===================== */
+/* Phones: the actions move into normal flow under the title as two tidy rows
+   ([share][copy] / [back]); the hidden spacer is no longer needed. */
+@media (max-width: 959px) {
+  .dy-top { flex-wrap: wrap; }
+  .dy-top .brand { flex: 1 1 100%; }
+  .dy-back-spacer { display: none; }
+  .dy-top-actions {
+    position: static;
+    transform: none;
+    flex: 1 1 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px 8px;
+    margin-top: 8px;
+  }
+  .dy-top-actions button.share-friend.dy-share { width: 100%; min-width: 0; height: 44px; min-height: 44px; padding: 0 8px; font-size: 14.5px; }
+  .dy-top-actions .dy-back { grid-column: 1 / -1; justify-self: end; align-self: center; }
+}
+@media (min-width: 960px) {
+  .dy-top-actions { flex-direction: row-reverse; }
+}

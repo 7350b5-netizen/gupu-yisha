@@ -32,7 +32,7 @@
   <link rel="preload" href="./assets/v5/board-frame.svg?v=v5.2" as="image" type="image/svg+xml" />
   <link rel="preload" href="./assets/v52/piece-matte.svg?v=v5.2" as="image" type="image/svg+xml" />
   <link rel="preload" href="./assets/v52/btn-tile-walnut.svg?v=v5.2" as="image" type="image/svg+xml" />
-  <link rel="stylesheet" href="./css/app.css?v=v5.16" />
+  <link rel="stylesheet" href="./css/app.css?v=v5.17.2" />
   <link rel="stylesheet" href="./css/fx.css?v=v5.16" />
   <link rel="stylesheet" href="./css/community.css?v=v5.17" />
   <!-- SEO: 關於古譜一殺（頁底說明＋常見問題） -->
@@ -193,6 +193,11 @@
         <button type="button" id="share-friend" class="share-friend" data-testid="share-friend" aria-label="分享給朋友">
           <svg class="share-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.2 7.4 7.8h3.1v6.7h3V7.8h3.1z"/><path d="M5 11.5h3v2H6.8v6.2h10.4v-6.2H16v-2h3V21a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/></svg>
           <span class="share-label">分享給朋友</span>
+        </button>
+        <!-- V5.17.2: 複製網址 (one tap copies the clean puzzle URL only) -->
+        <button type="button" id="copy-link" class="share-friend copy-link" data-testid="copy-link" aria-label="複製網址">
+          <svg class="share-ico copy-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/></svg>
+          <span class="share-label">複製網址</span>
         </button>
         <a id="main-yt" class="yt-cta main-yt" data-testid="main-yt" data-video-link="main" href="https://www.youtube.com/watch?v=2ZbylGBSmGo" target="_blank" rel="noopener noreferrer">看這局古譜解說</a>
         <a id="main-ig" class="main-ig" data-testid="main-ig" data-video-link="ig" href="https://www.instagram.com/gupu_yisha/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">◎</span>追蹤 IG</a>
@@ -503,7 +508,7 @@
 
   <noscript><p class="boot-error">請開啟 JavaScript，才能擺上古譜殘局。</p></noscript>
   <script type="module" src="./js/app.js?v=v5.17.1"></script>
-  <script type="module" src="./js/share-index.js?v=v5.16"></script>
+  <script type="module" src="./js/share-index.js?v=v5.17.2"></script>
   <script type="module" src="./js/community.js?v=v5.17"></script>
 
 
