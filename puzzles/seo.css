@@ -1,0 +1,46 @@
+/* V5.20 SEO 靜態內容頁：沿用首頁木紋金邊配色 */
+:root { --ink: #f4ead8; --ink-dim: #cbbba3; --gold: #e6b15a; --champagne: #e2b868; --card: #1d120b; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { min-height: 100vh; background: radial-gradient(900px 420px at 50% -8%, #32261f 0%, transparent 60%), #14110f; color: var(--ink); font-family: 'Songti TC', 'PMingLiU', 'Songti SC', 'Noto Serif CJK TC', 'Source Han Serif TC', 'PingFang TC', serif; font-size: 16px; line-height: 1.75; }
+a { color: var(--champagne); }
+.wrap { width: min(960px, 100%); margin: 0 auto; padding: 18px 14px 30px; }
+.site-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid rgba(214, 170, 100, 0.22); }
+.site-head .brand { display: flex; align-items: center; gap: 10px; color: var(--champagne); text-decoration: none; font-size: 20px; font-weight: 700; letter-spacing: 0.2em; }
+.site-head .brand img { width: 40px; height: 40px; border-radius: 50%; }
+.site-head nav a { margin-left: 14px; text-decoration: none; font-size: 14px; }
+.crumbs { margin: 14px 0 6px; font-size: 13px; color: var(--ink-dim); }
+.crumbs a { color: var(--ink-dim); }
+h1 { margin: 6px 0 4px; font-size: 28px; line-height: 1.35; letter-spacing: 0.06em; color: #f6dfa6; }
+.lead { margin: 0 0 10px; color: var(--ink-dim); }
+.series { display: inline-block; padding: 2px 12px; border: 1px solid rgba(214, 160, 84, 0.55); border-radius: 999px; color: var(--champagne); font-size: 13px; letter-spacing: 0.08em; }
+.card { margin: 16px 0; padding: 16px 16px 14px; border-radius: 14px; background: var(--card); border: 1px solid rgba(185, 138, 69, 0.32); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); }
+.card h2 { margin: 0 0 8px; font-size: 19px; letter-spacing: 0.1em; color: var(--champagne); }
+.card p { margin: 0 0 8px; }
+.card ul { margin: 0; padding-left: 1.3em; }
+.card li { margin: 4px 0; }
+.board-fig { margin: 16px auto; text-align: center; }
+.board-fig img { width: min(420px, 100%); height: auto; border-radius: 12px; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5); }
+.board-fig figcaption { margin-top: 6px; font-size: 13px; color: var(--ink-dim); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.stats li { padding: 10px 12px; border-radius: 10px; background: #26170d; border: 1px solid rgba(185, 138, 69, 0.25); }
+.stats b { display: block; font-size: 22px; color: #f6dfa6; }
+.stats span { font-size: 13px; color: var(--ink-dim); }
+.cta { display: block; margin: 22px auto; max-width: 420px; padding: 16px 20px; text-align: center; text-decoration: none; font-size: 21px; font-weight: 700; letter-spacing: 0.12em; color: #2a1808; border-radius: 14px; background: linear-gradient(180deg, #f6dc9c 0%, #e2b25c 55%, #c08a36 100%); border: 1px solid #f3d48c; box-shadow: 0 6px 0 #6e4517, 0 12px 24px rgba(0, 0, 0, 0.45); }
+.cta small { display: block; font-size: 13px; font-weight: 400; letter-spacing: 0.04em; }
+.links { display: flex; flex-wrap: wrap; gap: 8px 10px; margin: 0; padding: 0; list-style: none; }
+.links a { display: inline-block; padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(214, 160, 84, 0.45); text-decoration: none; font-size: 14px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.pcard { display: flex; flex-direction: column; padding: 12px; border-radius: 14px; background: var(--card); border: 1px solid rgba(185, 138, 69, 0.32); }
+.pcard img { width: 100%; height: auto; border-radius: 10px; }
+.pcard h3 { margin: 10px 0 2px; font-size: 20px; color: #f6dfa6; letter-spacing: 0.08em; }
+.pcard .src { margin: 0 0 4px; font-size: 13px; color: var(--ink-dim); }
+.pcard .hl { margin: 0 0 10px; font-size: 14px; }
+.pcard .btns { margin-top: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.pcard .btns a { flex: 1 1 auto; text-align: center; padding: 7px 10px; border-radius: 10px; text-decoration: none; font-size: 14px; border: 1px solid rgba(214, 160, 84, 0.5); }
+.pcard .btns a.play { color: #2a1808; font-weight: 700; background: linear-gradient(180deg, #f6dc9c, #c98f3a); border-color: #f3d48c; }
+.group-title { margin: 26px 0 4px; font-size: 22px; color: var(--champagne); letter-spacing: 0.1em; }
+.simp-note { margin: 22px 0 0; font-size: 13px; color: var(--ink-dim); }
+.site-foot { margin-top: 22px; padding-top: 14px; border-top: 1px solid rgba(214, 170, 100, 0.22); text-align: center; font-size: 14px; color: var(--ink-dim); }
+.site-foot a { margin: 0 8px; }
+@media (max-width: 480px) { h1 { font-size: 23px; } .cta { font-size: 19px; } }

@@ -8,13 +8,13 @@
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#1a120c" />
-  <meta name="description" content="古譜一殺：免費、免安裝的線上象棋古譜殘局遊戲，手機與電腦打開瀏覽器就能玩。收錄七星聚會、蚯蚓降龍、野馬操田、千里獨行等 12 局名局，每局附出典典故，著法經引擎逐手驗證。" />
-  <title>古譜一殺｜免費線上象棋古譜殘局・江湖四大名局互動挑戰</title>
+  <meta name="description" content="古譜一殺（古谱一杀）：免費、免安裝的線上象棋古譜殘局遊戲，手機與電腦打開瀏覽器就能玩。收錄七星聚會、蚯蚓降龍、野馬操田、千里獨行等 12 局名局，每局附出典典故，著法經引擎逐手驗證。" />
+  <title>古譜一殺｜免費線上象棋古譜殘局・12 局名局互動挑戰</title>
   <link rel="canonical" href="https://rayimagestudio.com/gupu-yisha/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="古譜一殺" />
   <meta property="og:locale" content="zh_TW" />
-  <meta property="og:title" content="古譜一殺｜免費線上象棋古譜殘局・江湖四大名局互動挑戰" />
+  <meta property="og:title" content="古譜一殺｜免費線上象棋古譜殘局・12 局名局互動挑戰" />
   <meta property="og:description" content="免費、免安裝的線上象棋古譜殘局。收錄江湖四大名局等 12 局名局，每局附出典典故，著法經引擎逐手驗證。手機、電腦都能直接挑戰。" />
   <meta property="og:url" content="https://rayimagestudio.com/gupu-yisha/" />
   <meta property="og:image" content="https://rayimagestudio.com/gupu-yisha/assets/og-cover.jpg" />
@@ -24,7 +24,7 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="古譜一殺｜免費線上象棋古譜殘局：霧面實木象棋盤" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="古譜一殺｜免費線上象棋古譜殘局・江湖四大名局互動挑戰" />
+  <meta name="twitter:title" content="古譜一殺｜免費線上象棋古譜殘局・12 局名局互動挑戰" />
   <meta name="twitter:description" content="免費、免安裝的線上象棋古譜殘局。收錄江湖四大名局等 12 局名局，每局附出典典故，著法經引擎逐手驗證。手機、電腦都能直接挑戰。" />
   <meta name="twitter:image" content="https://rayimagestudio.com/gupu-yisha/assets/og-cover.jpg" />
   <link rel="icon" href="./assets/logo.svg" type="image/svg+xml" />
@@ -70,6 +70,8 @@
     .about-site dl { margin: 0; }
     .about-site dt { margin-top: 8px; font-weight: 600; color: #ecd7ad; }
     .about-site dd { margin: 2px 0 0; }
+    .codex-entry { margin: 18px auto 0; text-align: center; font-size: 14px; letter-spacing: 0.06em; }
+    .codex-entry a { color: var(--champagne, #e2b868); text-underline-offset: 3px; }
   </style>
   <script type="application/ld+json">
   {
@@ -82,7 +84,10 @@
         ],
         "@id": "https://rayimagestudio.com/gupu-yisha/#game",
         "name": "古譜一殺",
-        "alternateName": "古譜一殺｜免費線上象棋古譜殘局",
+        "alternateName": [
+          "古譜一殺｜免費線上象棋古譜殘局",
+          "古谱一杀"
+        ],
         "url": "https://rayimagestudio.com/gupu-yisha/",
         "description": "古譜一殺：免費、免安裝的線上象棋古譜殘局遊戲，手機與電腦打開瀏覽器就能玩。收錄七星聚會、蚯蚓降龍、野馬操田、千里獨行等 12 局名局，每局附出典典故，著法經引擎逐手驗證。",
         "inLanguage": "zh-Hant",
@@ -180,9 +185,9 @@
         <div class="brand">
           <img class="logo" src="./assets/logo.svg" width="56" height="56" alt="古譜一殺" data-testid="brand-logo" />
           <div class="brand-text">
-            <h1 id="title">七星聚會</h1>
+            <h2 id="title">七星聚會</h2>
             <div class="brand-line">
-              <p class="brand-tag">古譜一殺</p>
+              <h1 class="brand-tag">古譜一殺</h1>
               <p id="subtitle" class="sub">江湖四大名局・紅先和</p>
               <!-- V5.9.4: 典故 toggle. Phones: absolute at the right end of the subtitle line. Wider screens: inline after the subtitle. -->
               <button type="button" id="diangu-toggle" class="diangu-toggle" data-testid="diangu-toggle" aria-expanded="false" aria-controls="diangu-card"><span aria-hidden="true">❖</span>典故<span class="diangu-caret" aria-hidden="true">▾</span></button>
@@ -532,7 +537,8 @@
     <div class="about-card">
       <h2 id="about-title">關於古譜一殺</h2>
       <p>《古譜一殺》是免費、免安裝的線上象棋古譜殘局遊戲，用手機或電腦的瀏覽器打開就能直接挑戰。目前收錄 12 局名局，包括江湖四大名局《七星聚會》《蚯蚓降龍》《野馬操田》《千里獨行》，每局都附出典與典故；各局著法經引擎逐手驗證。你執紅先行，在看似處處是陷阱的古譜局面裡，找出那一步活路。</p>
-      <p>想從開局下一整盤，可以到 <a href="./duiyi.html">江湖對弈</a>。</p>
+      <p>想從開局下一整盤，可以到 <a href="./duiyi.html">江湖對弈</a>。想先了解各局的出典與典故，可以看 <a href="./puzzles/">古譜圖鑑：12 局出典與解析</a>。</p>
+      <p>「古譜一殺」的簡體寫法是「古谱一杀」，同樣免費、免安裝，用手機瀏覽器就能直接挑戰。</p>
       <h3>常見問題</h3>
       <dl>
         <dt>古譜一殺需要付費或下載安裝嗎？</dt>
@@ -548,6 +554,9 @@
       </dl>
     </div>
   </section>
+
+  <!-- V5.20: 古譜圖鑑入口（頁底落款上方） -->
+  <p class="codex-entry" data-testid="codex-entry"><a href="./puzzles/">古譜圖鑑：12 局出典與解析</a></p>
 
   <!-- V5.15: 頁底落款＋版本號 -->
   <footer class="site-credits" data-testid="site-credits">

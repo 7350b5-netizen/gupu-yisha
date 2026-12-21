@@ -523,7 +523,7 @@ body {
   box-shadow: 0 0 0 1.5px rgba(233, 184, 102, 0.55), 0 6px 14px rgba(0, 0, 0, 0.55);
 }
 .brand-text { min-width: 0; }
-h1#title {
+h2#title {
   margin: 0;
   font-size: 29px;
   white-space: nowrap;
@@ -738,7 +738,7 @@ h1#title {
 
 @media (min-width: 960px) {
   .board-wrap { margin: 0; }
-  h1#title { font-size: 42px; }
+  h2#title { font-size: 42px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .piece.selected .lift, .piece.selected .pshadow { animation: none; }
@@ -879,7 +879,7 @@ body::before {
 }
 
 /* Title: warm gold emboss with soft bottom-right shadow. */
-h1#title {
+h2#title {
   text-shadow:
     -1px -1px 0 rgba(255, 238, 196, 0.45),
     1px 1px 0 rgba(90, 50, 14, 0.9),
@@ -938,7 +938,7 @@ h1#title {
   filter: drop-shadow(-0.5px -0.5px 0 rgba(255, 240, 200, 0.35)) drop-shadow(1.5px 2.5px 4.5px rgba(10, 4, 1, 0.5));
 }
 
-h1#title {
+h2#title {
   filter: drop-shadow(1.5px 3px 5px rgba(20, 9, 3, 0.55)) drop-shadow(3px 7px 12px rgba(8, 3, 1, 0.35));
   text-shadow:
     -1px -1px 1px rgba(255, 238, 196, 0.35),
@@ -988,7 +988,7 @@ body::before {
 
 /* Header: logo + sculpted gold title + carved plaque left, region pill right. */
 .top { margin-bottom: 10px; }
-h1#title { font-size: 34px; letter-spacing: 0.06em; }
+h2#title { font-size: 34px; letter-spacing: 0.06em; }
 .brand-tag {
   padding: 2px 12px 3px;
   font-size: 13px;
@@ -2405,3 +2405,8 @@ button.card.is-cleared > h3::before {
 @media (max-width: 380px) { .clear-progress { font-size: 12px; } .clear-progress-bar { width: 70px; } }
 
 button.card { position: relative; }
+
+/* V5.20: 品牌「古譜一殺」改為 h1，外觀與原本的 p.brand-tag 完全相同（歸零 h1 預設字級、邊界與行高）。 */
+h1.brand-tag {
+  line-height: inherit;
+}

@@ -12,3 +12,6 @@ engine/stockfish.wasm
 engine-kh/kuihuafish.wasm
 engine-kh/kuihuafish-nosimd.wasm
 engine-kh/xiangqi-net.data
+
+# V5.20: SEO board images are committed as puzzles/img/*.webp.b64 and decoded by the Pages workflow.
+puzzles/img/*.webp
