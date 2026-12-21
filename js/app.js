@@ -1,11 +1,11 @@
-import { applyPageI18n, getLang as i18nLang, puzzleText as i18nPuzzleText } from "./i18n.js?v=v5.18";
+import { applyPageI18n, getLang as i18nLang, puzzleText as i18nPuzzleText } from "./i18n.js?v=v5.19";
 import { dyn, playerLabel, localizeBanner, engineHighlightText, engineDetailTexts } from "./i18n-dyn.js?v=v5.17";
 import { res, localizeExplain } from "./i18n-result.js?v=v5.17";
 import { chooseMove } from "./fallback-ai.js";
 import { ENGINE_STATE, engineMove, lowDataConnection, preloadEngine } from "./engine.js?v=v5.11";
 import { repetitionKind } from "./repeat.js?v=v5.9.3";
-import { CHANNEL, DEFAULT_SLUG, PUZZLES, puzzleUrl, slugFromSearch, videoLinkOf, walkthroughOf } from "./puzzles.js?v=v5.9.3";
-import { DIANGU } from "./diangu.js?v=v5.9.4";
+import { CHANNEL, DEFAULT_SLUG, PUZZLES, puzzleUrl, slugFromSearch, videoLinkOf, walkthroughOf } from "./puzzles.js?v=v5.19";
+import { DIANGU } from "./diangu.js?v=v5.19";
 import {
   DEFAULT_REGION,
   cleanRegion,
@@ -21,7 +21,7 @@ import {
   unlockCodex,
   writeFlag,
   writeProfile,
-} from "./api.js?v=v5.18";
+} from "./api.js?v=v5.19";
 import {
   GLYPH,
   Position,
@@ -45,7 +45,7 @@ import {
 } from "./sfx.js?v=v5.4";
 import { clearAllFx, fxAfterMove, showCheckFx, showMateFx } from "./fx.js?v=v5.11";
 import { isDiscoveredCheck, renderCallout } from "./callout.js?v=v5.16"; // V5.15
-import { TAG, TONE, autoComment, buildBranches, buildLines, evalLabel, playerLine, plyLabel, shareNotes } from "./review.js?v=v5.9.3";
+import { TAG, TONE, autoComment, buildBranches, buildLines, evalLabel, playerLine, plyLabel, shareNotes } from "./review.js?v=v5.19";
 
 // V4 (Concept 3 craft): thinner sculpted frame lip so the grid and pieces grow ~4% and the
 // turned-wood discs can be ~9% chunkier without touching each other.
@@ -1990,7 +1990,8 @@ function renderReviewChips() {
     b.dataset.line = L.id;
     b.dataset.testid = "rv-line-" + L.id;
     b.setAttribute("data-testid", "rv-line-" + L.id);
-    b.textContent = L.short;
+    const _lang = i18nLang();
+    b.textContent = (_lang !== "zh-TW" && L.i18n && L.i18n[_lang] && L.i18n[_lang].short) || L.short;
     b.addEventListener("click", () => {
       stopReviewPlay();
       selectReviewLine(L.id, divergence(L));
@@ -2035,22 +2036,30 @@ function paintReview() {
       ev += (ev ? "・" : "") + p.nLegal + " 個合法著法中 " + p.nl + " 個不輸";
     }
     $("rv-eval").textContent = ev;
-    comment.textContent = p.note || autoComment(p);
-    comment.dataset.layer = p.note ? "1" : "2";
+    const _rl = i18nLang();
+    const _locNote = (_rl !== "zh-TW" && p.noteI18n && p.noteI18n[_rl]) || p.note;
+    comment.textContent = _locNote || autoComment(p);
+    comment.dataset.layer = _locNote ? "1" : "2";
   } else {
-    $("rv-ply").textContent = "開局";
-    $("rv-cn").textContent = L.title;
+    const _rl = i18nLang();
+    const _li = _rl !== "zh-TW" && L.i18n ? L.i18n[_rl] : null;
+    $("rv-ply").textContent = _rl === "en" ? "Start" : _rl === "vi" ? "Khai cuộc" : _rl === "zh-CN" ? "开局" : "開局";
+    $("rv-cn").textContent = (_li && _li.title) || L.title;
     tag.hidden = true;
     tag.textContent = "";
     $("rv-eval").textContent = "";
-    comment.textContent = L.intro || (L.kind === "mine" ? "你剛剛下的這一局，從第一手開始逐步覆盤。" : S.puzzle.goal);
-    comment.dataset.layer = L.intro ? "1" : "2";
+    comment.textContent = (_li && _li.intro) || L.intro || (L.kind === "mine" ? "你剛剛下的這一局，從第一手開始逐步覆盤。" : S.puzzle.goal);
+    comment.dataset.layer = ((_li && _li.intro) || L.intro) ? "1" : "2";
   }
+  const _rl2 = i18nLang();
+  const _li2 = _rl2 !== "zh-TW" && L.i18n ? L.i18n[_rl2] : null;
+  const _endTxt = (_li2 && _li2.end) || L.endText;
+  const _titleTxt = (_li2 && _li2.title) || L.title;
   const atEnd = R.idx === L.plies.length;
   const end = $("rv-end");
-  end.hidden = !(atEnd && L.endText);
-  end.textContent = atEnd ? L.endText : "";
-  $("rv-progress").textContent = L.title + "・" + R.idx + " / " + L.plies.length + " 手";
+  end.hidden = !(atEnd && _endTxt);
+  end.textContent = atEnd ? _endTxt : "";
+  $("rv-progress").textContent = _titleTxt + "・" + R.idx + " / " + L.plies.length + (_rl2 === "en" ? " ply" : _rl2 === "vi" ? " nước" : " 手");
   $("rv-first").disabled = R.idx === 0;
   $("rv-prev").disabled = R.idx === 0;
   $("rv-next").disabled = atEnd;
@@ -2060,7 +2069,8 @@ function paintReview() {
   btns.replaceChildren();
   box.hidden = !br;
   if (br) {
-    $("rv-branch-title").textContent = br.title || "這裡有 " + br.options.length + " 條路";
+    const _brLang = i18nLang();
+    $("rv-branch-title").textContent = (_brLang !== "zh-TW" && br.titleI18n && br.titleI18n[_brLang]) || br.title || "這裡有 " + br.options.length + " 條路";
     for (const o of br.options) {
       const b = document.createElement("button");
       b.type = "button";
@@ -2074,7 +2084,7 @@ function paintReview() {
       const t = document.createElement("span");
       t.textContent = o.cn;
       const s = document.createElement("small");
-      s.textContent = o.outcome;
+      s.textContent = (_brLang !== "zh-TW" && o.outcomeI18n && o.outcomeI18n[_brLang]) || o.outcome;
       t.append(s);
       b.append(n, t);
       b.addEventListener("click", () => {

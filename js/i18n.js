@@ -303,6 +303,36 @@ export const PUZZLE_I18N = {
       story: "Trích từ Quyển 4 Thích Tình Nhã Thú (1570). Đỏ chỉ còn một Mã, song Pháo và một Tốt trong khi Tốt đen áp sát cung Tướng, nhưng bắt đầu bằng nước thí Tốt đã tạo chuỗi chiếu sát không ngừng.",
     },
   },
+  beishui: {
+    "zh-TW": {
+      title: "背水戰勝",
+      sub: "適情雅趣・紅先勝",
+      goal: "紅先 49 種走法，47 種下一手就被殺。只有 1 手能贏：11 步之內將死黑方！",
+      source: "出處：明・隆慶四年（1570）《適情雅趣》卷一第 55 局",
+      story: "「背水戰勝」收錄於明代隆慶四年（1570）金陵徐芝編、會稽陳學禮校正的《適情雅趣》卷一第 55 局，古譜著法提要為「紅棄車，馬炮勝」。本局為紅先勝殺局：紅方底線面臨黑方多路一步殺，開局 49 種走法只有「車六平五」唯一能勝，隨後棄車開路、馬炮連將成殺。",
+    },
+    "zh-CN": {
+      title: "背水战胜",
+      sub: "适情雅趣・红先胜",
+      goal: "红先 49 种走法，47 种下一手就被杀。只有 1 手能赢：11 步之内将死黑方！",
+      source: "出处：明・隆庆四年（1570）《适情雅趣》卷一第 55 局",
+      story: "“背水战胜”收录于明代隆庆四年（1570）金陵徐芝编、会稽陈学礼校正的《适情雅趣》卷一第 55 局，古谱着法提要为“红弃车，马炮胜”。本局为红先胜杀局：红方底线面临黑方多路一步杀，开局 49 种走法只有“车六平五”唯一能胜，随后弃车开路、马炮连将成杀。",
+    },
+    en: {
+      title: "Victory with Back to the Water (背水戰勝)",
+      sub: "Shiqing Yaqu (1570) · Red to Win",
+      goal: "49 legal first moves—47 lose in 1 move. Only 1 move wins: force checkmate within 11 moves!",
+      source: "Source: Shiqing Yaqu, Vol. 1 No. 55 (1570, Ming Dynasty)",
+      story: "Recorded in the Ming Dynasty classic Shiqing Yaqu (1570), Vol. 1 No. 55, compiled by Xu Zhi and edited by Chen Xueli (original summary: Red sacrifices the Chariot; Horse and Cannons win). Facing five immediate mate threats, Red has only one winning move out of 49 before sacrificing the Chariot for a forced mating attack.",
+    },
+    vi: {
+      title: "Bối Thủy Chiến Thắng (背水戰勝)",
+      sub: "Thích Tình Nhã Thú · Đỏ đi trước thắng",
+      goal: "49 nước đi đầu—47 nước thua ngay sau 1 nước. Chỉ 1 nước thắng: chiếu bí Đen trong 11 nước!",
+      source: "Điển tích: Thích Tình Nhã Thú, Quyển 1 Cục 55 (1570, đời Minh)",
+      story: "Trích từ bộ cổ phổ đời Minh Thích Tình Nhã Thú (1570), Quyển 1 Cục 55 (tóm tắt cổ phổ: Đỏ thí Xe, Mã Pháo thắng). Trước 5 đòn chiếu bí ngay của Đen, Đỏ chỉ có duy nhất 1 nước thắng trong 49 nước rồi thí Xe mở đường liên chiếu sát cục.",
+    },
+  },
   paoda: {
     "zh-TW": {
       title: "炮打兩狼關",
@@ -535,7 +565,7 @@ export const UI_STRINGS = {
     resultCodex: "查看陷阱圖鑑",
     // About SEO section
     aboutTitle: "關於古譜一殺",
-    aboutP1: "《古譜一殺》是免費、免安裝的線上象棋古譜殘局遊戲，用手機或電腦的瀏覽器打開就能直接挑戰。目前收錄 11 局名局，包括江湖四大名局《七星聚會》《蚯蚓降龍》《野馬操田》《千里獨行》，每局都附出典與典故；各局著法經引擎逐手驗證。你執紅先行，在看似處處是陷阱的古譜局面裡，找出那一步活路。",
+    aboutP1: "《古譜一殺》是免費、免安裝的線上象棋古譜殘局遊戲，用手機或電腦的瀏覽器打開就能直接挑戰。目前收錄 12 局名局，包括江湖四大名局《七星聚會》《蚯蚓降龍》《野馬操田》《千里獨行》，每局都附出典與典故；各局著法經引擎逐手驗證。你執紅先行，在看似處處是陷阱的古譜局面裡，找出那一步活路。",
     aboutP2Prefix: "想從開局下一整盤，可以到 ",
     aboutP2Link: "江湖對弈",
     aboutP2Suffix: "。",
@@ -599,7 +629,7 @@ export const UI_STRINGS = {
       },
       {
         q: "目前收錄哪些經典古譜棋局？",
-        a: "目前收錄 11 局明清與江湖名局：江湖四大名局《七星聚會》《蚯蚓降龍》《野馬操田》《千里獨行》、江湖八大排局《炮打兩狼關》《小征東》《大征西》、明代《適情雅趣》的《開窗邀月》《策馬入城》，以及《鴻門宴》《火燒連營》，每局皆附出典與典故。",
+        a: "目前收錄 12 局明清與江湖名局：江湖四大名局《七星聚會》《蚯蚓降龍》《野馬操田》《千里獨行》、江湖八大排局《炮打兩狼關》《小征東》《大征西》、明代《適情雅趣》的《開窗邀月》《策馬入城》《背水戰勝》，以及《鴻門宴》《火燒連營》，每局皆附出典與典故。",
       },
       {
         q: "棋局的著法有經過驗證嗎？",
@@ -694,7 +724,7 @@ export const UI_STRINGS = {
     rematch: "不服，再战一次",
     resultCodex: "查看陷阱图鉴",
     aboutTitle: "关于古谱一杀",
-    aboutP1: "《古谱一杀》是免费、免安装的在线象棋古谱残局游戏，用手机或电脑的浏览器打开就能直接挑战。目前收录 11 局名局，包括江湖四大名局《七星聚会》《蚯蚓降龙》《野马操田》《千里独行》，每局都附出典与典故；各局着法经引擎逐手验证。你执红先行，在看似处处是陷阱的古谱局面里，找出那一步活路。",
+    aboutP1: "《古谱一杀》是免费、免安装的在线象棋古谱残局游戏，用手机或电脑的浏览器打开就能直接挑战。目前收录 12 局名局，包括江湖四大名局《七星聚会》《蚯蚓降龙》《野马操田》《千里独行》，每局都附出典与典故；各局着法经引擎逐手验证。你执红先行，在看似处处是陷阱的古谱局面里，找出那一步活路。",
     aboutP2Prefix: "想从开局下一整盘，可以到 ",
     aboutP2Link: "江湖对弈",
     aboutP2Suffix: "。",
@@ -756,7 +786,7 @@ export const UI_STRINGS = {
       },
       {
         q: "目前收录哪些经典古谱棋局？",
-        a: "目前收录 11 局明清与江湖名局：江湖四大名局《七星聚会》《蚯蚓降龙》《野马操田》《千里独行》、江湖八大排局《炮打两狼关》《小征东》《大征西》、明代《适情雅趣》的《开窗邀月》《策马入城》，以及《鸿门宴》《火烧连营》，每局皆附出典与典故。",
+        a: "目前收录 12 局明清与江湖名局：江湖四大名局《七星聚会》《蚯蚓降龙》《野马操田》《千里独行》、江湖八大排局《炮打两狼关》《小征东》《大征西》、明代《适情雅趣》的《开窗邀月》《策马入城》《背水战胜》，以及《鸿门宴》《火烧连营》，每局皆附出典与典故。",
       },
       {
         q: "棋局的着法有经过验证吗？",
@@ -833,7 +863,7 @@ export const UI_STRINGS = {
       ["Ordinary Repetition", "Non-checking repetitions are a draw (2nd time inside a drawing loop; 3rd time off-tree)."],
       ["Long Game", "Off-tree games reaching 80 Red moves without a decisive result are adjudicated a draw."],
       ["Red to Draw", "Puzzles marked 'Red to Draw' (Four Great Endgames, Eight Great Puzzles) are cleared by holding the draw."],
-      ["Red to Win", "Puzzles marked 'Red to Win' (Open Window, Spur the Horse) require checkmate—a draw does not clear."],
+      ["Red to Win", "Puzzles marked 'Red to Win' (Open Window, Spur the Horse, Victory with Back to the Water) require checkmate—a draw does not clear."],
       ["Red to Survive", "In 'Red to Survive' puzzles (Feast at Hong Gate, Burning Camps), engine verification shows Black wins best play; survive as many rounds as you can."],
     ],
     nickTitle: "Set Your Player Name",
@@ -851,7 +881,7 @@ export const UI_STRINGS = {
     rematch: "Play Again",
     resultCodex: "View Trap Codex",
     aboutTitle: "About Gupu Yisha",
-    aboutP1: "Gupu Yisha is a free, no-install browser game for classic Chinese chess (Xiangqi) endgames. It features 11 Ming-Qing and Jianghu puzzles—including Seven Stars Gathering, Earthworm Tames the Dragon, Wild Horse Ploughs the Field, and Solitary Journey—each with historical lore and engine-verified move trees.",
+    aboutP1: "Gupu Yisha is a free, no-install browser game for classic Chinese chess (Xiangqi) endgames. It features 12 Ming-Qing and Jianghu puzzles—including Seven Stars Gathering, Earthworm Tames the Dragon, Wild Horse Ploughs the Field, and Solitary Journey—each with historical lore and engine-verified move trees.",
     aboutP2Prefix: "Want to play a full game from the opening? Try ",
     aboutP2Link: "Free-Play Match",
     aboutP2Suffix: ".",
@@ -913,7 +943,7 @@ export const UI_STRINGS = {
       },
       {
         q: "Which classic Xiangqi puzzles are included?",
-        a: "11 classic Ming-Qing and Jianghu endgames: the Four Great Endgames (Seven Stars Gathering, Earthworm Tames the Dragon, Wild Horse Ploughs the Field, Solitary Journey), Three of the Eight Great Puzzles (Twin Wolf Pass, Lesser Eastern Campaign, Grand Western Campaign), two Ming mates from Shiqing Yaqu (Open Window, Spur the Horse), plus Feast at Hong Gate and Burning the Connected Camps—each with historical lore.",
+        a: "12 classic Ming-Qing and Jianghu endgames: the Four Great Endgames (Seven Stars Gathering, Earthworm Tames the Dragon, Wild Horse Ploughs the Field, Solitary Journey), Three of the Eight Great Puzzles (Twin Wolf Pass, Lesser Eastern Campaign, Grand Western Campaign), three Ming mates from Shiqing Yaqu (Open Window, Spur the Horse, Victory with Back to the Water), plus Feast at Hong Gate and Burning the Connected Camps—each with historical lore.",
       },
       {
         q: "Are the move lines verified?",
@@ -990,7 +1020,7 @@ export const UI_STRINGS = {
       ["Lặp hình cờ thường", "Lặp hình không kèm trường chiếu tính hòa (lần 2 trong vòng hòa cổ phổ; lần 3 ngoài cây biến)."],
       ["Ván dài", "Ngoài cây biến cổ phổ, đi đủ 80 nước Đỏ chưa phân thắng bại sẽ xử hòa."],
       ["Đỏ đi trước hòa", "Các thế cờ hòa (Tứ đại cờ thế, Bát đại bài cục) chỉ cần đỡ hòa đúng chuẩn là phá giải thành công."],
-      ["Đỏ đi trước thắng", "Các thế sát cục (Khai Song Yêu Nguyệt, Sách Mã Nhập Thành) bắt buộc chiếu bí Đen, hòa không tính qua màn."],
+      ["Đỏ đi trước thắng", "Các thế sát cục (Khai Song Yêu Nguyệt, Sách Mã Nhập Thành, Bối Thủy Chiến Thắng) bắt buộc chiếu bí Đen, hòa không tính qua màn."],
       ["Đỏ đi trước đen thắng", "Các thế tuyệt cảnh (Hồng Môn Yến, Hỏa Thiêu Liên Doanh) thử thách xem bạn trụ được bao nhiêu hiệp; trụ càng lâu xếp hạng càng cao."],
     ],
     nickTitle: "Đặt danh xưng kỳ thủ",
@@ -1008,7 +1038,7 @@ export const UI_STRINGS = {
     rematch: "Chơi lại",
     resultCodex: "Xem Bẫy sát cục",
     aboutTitle: "Giới thiệu Cổ Phổ Nhất Sát",
-    aboutP1: "Cổ Phổ Nhất Sát là trò chơi cờ tướng & cờ thế cổ phổ trực tuyến miễn phí, không cần tải hay cài đặt. Quy tụ 11 thế cờ kinh điển đời Minh–Thanh và giang hồ như Thất Tinh Tụ Hội, Khâu Dẫn Hàng Long, Dã Mã Thao Điền, Thiên Lý Độc Hành, kèm điển tích lịch sử và biến hóa được kiểm chứng từng nước bằng công cụ tính cờ.",
+    aboutP1: "Cổ Phổ Nhất Sát là trò chơi cờ tướng & cờ thế cổ phổ trực tuyến miễn phí, không cần tải hay cài đặt. Quy tụ 12 thế cờ kinh điển đời Minh–Thanh và giang hồ như Thất Tinh Tụ Hội, Khâu Dẫn Hàng Long, Dã Mã Thao Điền, Thiên Lý Độc Hành, kèm điển tích lịch sử và biến hóa được kiểm chứng từng nước bằng công cụ tính cờ.",
     aboutP2Prefix: "Muốn chơi trọn một ván từ khai cuộc? Hãy thử chế độ ",
     aboutP2Link: "Đấu tự do",
     aboutP2Suffix: ".",
@@ -1070,7 +1100,7 @@ export const UI_STRINGS = {
       },
       {
         q: "Trang hiện có những thế cờ cổ phổ nào?",
-        a: "Hiện có 11 thế cờ kinh điển đời Minh–Thanh và giang hồ: Tứ đại cờ thế (Thất Tinh Tụ Hội, Khâu Dẫn Hàng Long, Dã Mã Thao Điền, Thiên Lý Độc Hành), 3 thế trong Bát đại bài cục (Pháo Đả Lưỡng Lang Quan, Tiểu Chinh Đông, Đại Chinh Tây), 2 thế sát cục Thích Tình Nhã Thú (Khai Song Yêu Nguyệt, Sách Mã Nhập Thành), cùng Hồng Môn Yến và Hỏa Thiêu Liên Doanh—mỗi thế đều có điển tích rõ ràng.",
+        a: "Hiện có 12 thế cờ kinh điển đời Minh–Thanh và giang hồ: Tứ đại cờ thế (Thất Tinh Tụ Hội, Khâu Dẫn Hàng Long, Dã Mã Thao Điền, Thiên Lý Độc Hành), 3 thế trong Bát đại bài cục (Pháo Đả Lưỡng Lang Quan, Tiểu Chinh Đông, Đại Chinh Tây), 3 thế sát cục Thích Tình Nhã Thú (Khai Song Yêu Nguyệt, Sách Mã Nhập Thành, Bối Thủy Chiến Thắng), cùng Hồng Môn Yến và Hỏa Thiêu Liên Doanh—mỗi thế đều có điển tích rõ ràng.",
       },
       {
         q: "Các nước đi trong cờ thế có được kiểm chứng không?",

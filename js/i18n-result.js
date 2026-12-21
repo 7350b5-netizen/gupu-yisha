@@ -8,7 +8,7 @@
  * is kept as written, the same way EN/VI puzzle titles keep the original title in parentheses.
  * The review-mode commentary and the trap codex entries stay Traditional (Phase 2).
  */
-import { getLang } from "./i18n.js?v=v5.18";
+import { getLang } from "./i18n.js?v=v5.19";
 
 export const RES = {
   "zh-TW": {

@@ -59,3 +59,26 @@ test("V5.5 Layer 2 tags from the tree (both puzzles)", () => {
   assert.equal(mine.plies[0].tag, "blunder");
   assert.equal(mine.plies[1].tag, "reply");
 });
+
+
+test("V5.19 背水戰勝 review: 5 lines replay legally to checkmate, 3 branches, 4 languages, no brand names", () => {
+  const bsTree = load("../data/beishui_tree.json");
+  const bsRev = load("../data/beishui_review.json");
+  const lines = buildLines(bsRev, bsTree);
+  shareNotes(lines);
+  assert.deepEqual(lines.map((l) => l.id), ["main", "book", "refuse2", "trap_horse", "trap_mate1"]);
+  assert.equal(lines[0].plies.length, 21);
+  assert.equal(lines[1].plies.length, 13);
+  assert.equal(lines[2].plies.length, 5);
+  assert.equal(lines[3].plies.length, 14);
+  assert.equal(lines[4].plies.length, 2);
+  for (const L of lines) {
+    assert.ok(L.plies.at(-1).mate, L.id + " must end in mate");
+    assert.ok(L.i18n && L.i18n["zh-CN"] && L.i18n.en && L.i18n.vi, L.id + " has 4-lang i18n");
+    for (const p of L.plies) assert.ok((p.note || autoComment(p)).length > 0, L.id + " " + p.cn);
+  }
+  const branches = buildBranches(bsRev, lines);
+  assert.equal(branches.size, 3);
+  const raw = JSON.stringify(bsRev).toLowerCase();
+  assert.equal(raw.includes("pikafish") || raw.includes("皮卡"), false);
+});

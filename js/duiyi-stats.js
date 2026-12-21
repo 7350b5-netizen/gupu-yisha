@@ -1,6 +1,6 @@
 import { dyd } from "./i18n-dyn.js?v=v5.17";
 import { dyr } from "./i18n-result.js?v=v5.17";
-import { dict as i18nDict, getLang as i18nLang } from "./i18n.js?v=v5.18";
+import { dict as i18nDict, getLang as i18nLang } from "./i18n.js?v=v5.19";
 /**
  * V5.13 江湖對弈：我的戰績（localStorage）、江湖戰績榜（Worker /api/duiyi/stats）、終局結算卡與匿名對局紀錄。
  * 後台只收：難度、結果、紅方手數、秒數、提示／悔棋次數、來源（ig／mobile／desktop）；不收任何個人資料。

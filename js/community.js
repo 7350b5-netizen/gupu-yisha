@@ -2,7 +2,7 @@
  * V5.17: Compact 4-language switcher + Lightweight Q&A Modal + Guest Feedback & Official Replies Board.
  * Shared across index.html and duiyi.html. 100% XSS-safe DOM rendering (textContent only, never raw innerHTML).
  */
-import { API_BASE } from "./api.js?v=v5.18";
+import { API_BASE } from "./api.js?v=v5.19";
 import {
   SUPPORTED_LANGS,
   LANG_SHORT,
@@ -13,12 +13,12 @@ import {
   dict,
   puzzleText,
   applyPageI18n,
-} from "./i18n.js?v=v5.18";
+} from "./i18n.js?v=v5.19";
 
 const LOCAL_FB_KEY = "gupu-yisha:local-feedback";
 const PUZZLE_SLUGS = [
   "qixing", "qiuyin", "qianli", "yema",
-  "kaichuang", "cema", "paoda", "xiaozhengdong", "dazhengxi",
+  "kaichuang", "cema", "beishui", "paoda", "xiaozhengdong", "dazhengxi",
   "hongmen", "huoshao",
 ];
 const CATEGORY_KEYS = ["move_discussion", "suggestion", "bug_report", "puzzle_request"];

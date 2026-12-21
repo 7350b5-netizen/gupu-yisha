@@ -204,6 +204,43 @@
     "red_win_end": 1
    }
   },
+  "beishui": {
+   "positions": 32,
+   "redMoves": 1115,
+   "errors": 0,
+   "highlight": "49 種走法，47 種一步就被殺，只有 1 手能贏",
+   "goalType": "win",
+   "detail": [
+    "起手 49 種走法：1 種能贏（最快 11 步殺），48 種注定輸。",
+    "輸的走法最快 1 步被殺，最慢 7 步。",
+    "引擎對起手局面搜索 30 層；樹裡每個局面的全部合法走法都算過，每一手都配好黑方的最佳應手。",
+    "逐一驗證：走法合法、中文記譜、將軍／吃子標記、黑方應手合法、結局判定、全部局面都走得到，錯誤 0 處。",
+    "其中 20 條走法走到樹的盡頭，之後交給本地 AI 接手。"
+   ],
+   "root": {
+    "legal": 49,
+    "holding": 1,
+    "holdingCn": [
+     "車六平五"
+    ],
+    "winning": 1,
+    "mateIn": 11,
+    "drawing": 0,
+    "mate1": 47,
+    "minMate": 1,
+    "maxMate": 7,
+    "depth": 30
+   },
+   "endings": {
+    "moves": 1115,
+    "replies": 1112,
+    "linked": 31,
+    "mate": 1055,
+    "ongoing": 20,
+    "loop": 6,
+    "red_win_end": 3
+   }
+  },
   "paoda": {
    "positions": 80,
    "redMoves": 1492,

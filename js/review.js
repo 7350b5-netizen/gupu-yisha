@@ -171,7 +171,7 @@ export function buildLines(review, tree) {
     const plies = r.facts.map((f, i) => {
       const d = (L.plies && L.plies[i]) || {};
       const before = new Position(r.fens[i]);
-      const p = { ...f, s: d.s || "", d: d.d || 0, tag: d.tag || "", note: d.note || "", nl: d.nl, best: d.best || "" };
+      const p = { ...f, s: d.s || "", d: d.d || 0, tag: d.tag || "", note: d.note || "", noteI18n: d.i18n || null, nl: d.nl, best: d.best || "" };
       if (d.n) p.nLegal = d.n;
       if (!p.tag && L.fromTree) {
         const t = treePly(tree, r.keys[i], f, prevInfo);
@@ -186,7 +186,7 @@ export function buildLines(review, tree) {
       }
       return p;
     });
-    lines.push({ id: L.id, title: L.title, short: L.short || L.title, kind: L.kind || "line", intro: L.intro || "", endText: L.end || "", moves: L.moves.slice(), keys: r.keys, fens: r.fens, plies });
+    lines.push({ id: L.id, title: L.title, short: L.short || L.title, kind: L.kind || "line", intro: L.intro || "", endText: L.end || "", i18n: L.i18n || null, moves: L.moves.slice(), keys: r.keys, fens: r.fens, plies });
   }
   return lines;
 }
@@ -236,7 +236,7 @@ export function shareNotes(lines) {
     L.plies.forEach((p, i) => {
       if (p.note) return;
       const hit = idx.get(L.keys[i] + "|" + p.uci);
-      if (hit && hit.note) p.note = hit.note;
+      if (hit && hit.note) { p.note = hit.note; if (hit.noteI18n && !p.noteI18n) p.noteI18n = hit.noteI18n; }
     });
   }
   return idx;
@@ -253,7 +253,7 @@ export function playerLine(tree, log, idx, endText) {
     if (!f) return;
     const key = r.keys[i];
     const l1 = idx ? idx.get(key + "|" + f.uci) : null;
-    const p = { ...f, s: "", d: 0, tag: "", note: l1 && l1.note ? l1.note : "" };
+    const p = { ...f, s: "", d: 0, tag: "", note: l1 && l1.note ? l1.note : "", noteI18n: l1 && l1.noteI18n ? l1.noteI18n : null };
     if (f.side === "w") {
       const node = tree.nodes[key];
       const info = node && node.moves.find((m) => m.uci === f.uci);
@@ -304,9 +304,9 @@ export function buildBranches(review, lines) {
       const OL = byId.get(o.line);
       if (!OL || OL.keys[b.ply] !== key) return;
       const uci = OL.moves[b.ply];
-      options.push({ n: i + 1, line: o.line, uci, cn: pos.notation(uci), outcome: o.outcome || "", tone: o.tone || "plain" });
+      options.push({ n: i + 1, line: o.line, uci, cn: pos.notation(uci), outcome: o.outcome || "", outcomeI18n: o.i18n || null, tone: o.tone || "plain" });
     });
-    map.set(key, { key, ply: b.ply, title: b.title || "", options });
+    map.set(key, { key, ply: b.ply, title: b.title || "", titleI18n: b.i18n || null, options });
   }
   return map;
 }

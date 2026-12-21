@@ -249,7 +249,7 @@ const FB_LANGS = new Set(["zh-TW", "zh-CN", "en", "vi"]);
 const FB_PUZZLES = new Set([
   "general", "duiyi",
   "qixing", "qiuyin", "qianli", "yema",
-  "kaichuang", "cema", "paoda", "xiaozhengdong", "dazhengxi",
+  "kaichuang", "cema", "beishui", "paoda", "xiaozhengdong", "dazhengxi",
   "hongmen", "huoshao",
 ]);
 const FB_RATE_WINDOW_MIN = 10;

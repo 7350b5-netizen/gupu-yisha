@@ -302,3 +302,66 @@ test("V5.18 leaderboard: fewer moves first, faster time tiebreak, missing time l
   assert.deepEqual(tie.map((r) => r.tag), ["early", "late"]);
   void tag;
 });
+
+
+test("V5.19 背水戰勝: FEN, 49-choose-1 tree, 11-move win line, slug, clearable count = 10, codex", async () => {
+  const { PUZZLES, slugFromSearch } = await import("../js/puzzles.js");
+  const { beishuiCodexUnlockedBy } = await import("../js/codex.js");
+  const bs = JSON.parse(readFileSync(new URL("../data/beishui_tree.json", import.meta.url), "utf8"));
+  assert.equal(bs.puzzle.startFen, "3R4C/3P1P3/4kan2/9/C4PbN1/1n3N3/9/5p3/r3p4/3K5 w - - 0 1");
+  assert.equal(bs.puzzle.goalType, "win");
+  assert.equal(slugFromSearch("?puzzle=beishui"), "beishui");
+  assert.equal(slugFromSearch("?puzzle=beishui-zhansheng"), "beishui");
+  assert.equal(Object.keys(PUZZLES).length, 12);
+  assert.equal(Object.values(PUZZLES).filter((p) => p.goal !== "survive").length, 10);
+
+  // Verify every node in beishui_tree.json matches Position legalMoves & notation
+  for (const [k, node] of Object.entries(bs.nodes)) {
+    const pos = new Position(k + " - - 0 1");
+    const lm = pos.legalMoves().map((m) => m.uci).sort();
+    assert.deepEqual(node.moves.map((m) => m.uci).sort(), lm, "coverage " + k);
+    for (const m of node.moves) {
+      assert.equal(pos.notation(m.uci), m.cn, "cn " + k + " " + m.uci);
+    }
+  }
+
+  // Root narrow gate: 49 legal, 1 winning (d9e9, mate 11), 47 mate -1, f4d5 mate -7
+  const rootPos = new Position(bs.puzzle.startFen);
+  const rootNode = bs.nodes[rootPos.key()];
+  assert.equal(rootNode.moves.length, 49);
+  assert.ok(rootNode.depth >= 30);
+  const wins = rootNode.moves.filter((m) => /^mate [1-9]/.test(m.score));
+  assert.deepEqual(wins.map((m) => m.uci), ["d9e9"]);
+  assert.equal(wins[0].cn, "車六平五");
+  assert.equal(wins[0].score, "mate 11");
+  assert.equal(rootNode.moves.filter((m) => m.score === "mate -1").length, 47);
+  const trap = rootNode.moves.find((m) => m.uci === "f4d5");
+  assert.equal(trap.cn, "馬四進六");
+  assert.equal(trap.score, "mate -7");
+  assert.equal(trap.replyUci, "b4d5");
+  assert.equal(trap.replyCn, "馬二退四");
+
+  // Full 11-move main line reaches Red checkmate
+  const mainLine = ["d9e9","e9e8","i9e9","f5f6","a5f5","f5f2","f8e8","e9d9","f4g6","g6e5","d9e9"];
+  const p = new Position(bs.puzzle.startFen);
+  for (let i = 0; i < mainLine.length; i++) {
+    const node = bs.nodes[p.key()];
+    assert.ok(node, "missing node at move " + (i + 1));
+    const mv = node.moves.find((m) => m.uci === mainLine[i]);
+    assert.ok(mv, "missing move " + mainLine[i]);
+    p.make(mv.uci);
+    if (i === mainLine.length - 1) {
+      assert.equal(mv.end, "red_win");
+      assert.equal(p.legalMoves().length, 0);
+      assert.equal(p.inCheck(p.side), true);
+    } else {
+      assert.ok(mv.replyUci);
+      p.make(mv.replyUci);
+    }
+  }
+
+  // Codex unlocks
+  assert.deepEqual(beishuiCodexUnlockedBy({ end: "black_win", redUcis: ["i9e9"] }), ["instant"]);
+  assert.deepEqual(beishuiCodexUnlockedBy({ end: "black_win", redUcis: ["f4d5", "d9e9"] }), ["horse"]);
+  assert.deepEqual(beishuiCodexUnlockedBy({ end: "red_win", redUcis: ["d9e9", "e9e8", "i9e9"] }), ["sacrifice", "win"]);
+});

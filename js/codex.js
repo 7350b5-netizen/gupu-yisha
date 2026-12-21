@@ -183,6 +183,21 @@ export function cemaCodexUnlockedBy(run) {
   return ids;
 }
 
+export const BEISHUI_CODEX_ENTRIES = [
+  { id: "instant", title: "一步秒殺", detail: "起手 49 種走法裡有 47 種，下一手就被黑方絕殺" },
+  { id: "horse", title: "誤中誘殺", detail: "起手「馬四進六」看似將軍，黑方馬二退四吃馬，7 步反殺" },
+  { id: "sacrifice", title: "棄車開路", detail: "前兩手走出「車六平五、車五退一」棄車正著，打開中路殺機" },
+  { id: "win", title: "背水戰勝", detail: "前 8 手步步唯一解，11 步之內將死黑方破局" },
+];
+export function beishuiCodexUnlockedBy(run) {
+  const u = run.redUcis || []; const end = run.end; const ids = [];
+  if (end === "black_win" && u.length === 1) ids.push("instant");
+  if (end === "black_win" && u[0] === "f4d5") ids.push("horse");
+  if (u[0] === "d9e9" && u[1] === "e9e8") ids.push("sacrifice");
+  if (end === "red_win" && u[0] === "d9e9") ids.push("win");
+  return ids;
+}
+
 export const PAODA_CODEX_ENTRIES = [
   { id: "instant", title: "一步秒殺", detail: "起手 15 種走法裡有 13 種，下一手就被黑方絕殺" },
   { id: "bottom", title: "炮打底車", detail: "起手「炮四退八」打底下的車，黑方將四進一，10 步被殺" },

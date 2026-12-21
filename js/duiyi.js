@@ -1,4 +1,4 @@
-import { dict as i18nDict, onLangChange as onI18nChange } from "./i18n.js?v=v5.18";
+import { dict as i18nDict, onLangChange as onI18nChange } from "./i18n.js?v=v5.19";
 import { dyd } from "./i18n-dyn.js?v=v5.17";
 /**
  * V5.13：終局匿名紀錄＋江湖戰績榜＋我的戰績（js/duiyi-stats.js）。
