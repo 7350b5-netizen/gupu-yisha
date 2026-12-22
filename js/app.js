@@ -1,4 +1,4 @@
-import { applyPageI18n, getLang as i18nLang, puzzleText as i18nPuzzleText } from "./i18n.js?v=v5.21";
+import { applyPageI18n, getLang as i18nLang, puzzleText as i18nPuzzleText } from "./i18n.js?v=v5.22";
 import { dyn, playerLabel, localizeBanner, engineHighlightText, engineDetailTexts } from "./i18n-dyn.js?v=v5.17";
 import { res, localizeExplain } from "./i18n-result.js?v=v5.17";
 import { chooseMove } from "./fallback-ai.js";
@@ -569,11 +569,14 @@ function renderBoard() {
       const label = piece
         ? (pieceColor(piece) === "w" ? "紅" : "黑") + (GLYPH[piece] || piece)
         : "空位";
+      // V5.22: 可拖曳的紅棋標記 own-piece（touch-action: none），其餘格子允許頁面上下滑動
+      const ownDraggable = !R.active && S.status === "playing" && pos === S.pos && pos.side === "w"
+        && !!piece && pieceColor(piece) === "w";
       root.append(el("circle", {
         cx: X(x),
         cy: Y(y),
         r: CELL * 0.46,
-        class: "hit",
+        class: ownDraggable ? "hit own-piece" : "hit",
         "data-testid": "sq-" + sq,
         "data-sq": sq,
         "data-piece": piece || "",
@@ -583,7 +586,47 @@ function renderBoard() {
   }
 
   board.replaceChildren(defs, root);
+  syncOwnDragPads();
 }
+
+/**
+ * V5.22: Chrome 會忽略 SVG 內部元素的 touch-action，只看 <svg> 本身與其 HTML 祖先，
+ * 所以在每顆可拖曳的紅棋上方疊一片透明 HTML 圓墊（touch-action: none），讓按住紅棋可以上下左右拖曳；
+ * 空格與黑棋仍由 #board 的 pan-y 允許頁面上下滑動。圓墊事件會冒泡到 .board-wrap 的指標處理。
+ */
+function syncOwnDragPads() {
+  const host = board.closest(".board-wrap");
+  if (!host) return;
+  const own = new Map();
+  for (const h of board.querySelectorAll(".hit.own-piece")) own.set(h.dataset.sq, h);
+  const pads = new Map();
+  for (const p of host.querySelectorAll(":scope > .own-drag")) {
+    if (own.has(p.dataset.sq)) pads.set(p.dataset.sq, p);
+    else p.remove();
+  }
+  if (!own.size) return;
+  const hr = host.getBoundingClientRect();
+  for (const [sq, h] of own) {
+    let p = pads.get(sq);
+    if (!p) {
+      p = document.createElement("div");
+      p.className = "own-drag";
+      p.dataset.sq = sq;
+      p.setAttribute("aria-hidden", "true");
+      host.append(p);
+    }
+    const b = h.getBoundingClientRect();
+    p.style.left = (b.left - hr.left) + "px";
+    p.style.top = (b.top - hr.top) + "px";
+    p.style.width = b.width + "px";
+    p.style.height = b.height + "px";
+  }
+}
+if (typeof ResizeObserver !== "undefined") {
+  const host = board.closest(".board-wrap");
+  if (host) new ResizeObserver(() => syncOwnDragPads()).observe(host);
+}
+window.addEventListener("resize", () => syncOwnDragPads());
 
 function syncChrome() {
   const game = document.getElementById("game");
@@ -1619,27 +1662,50 @@ function wireRecent() {
   }
 }
 
+const wrap = board.closest(".board-wrap") || board;
+
 function wire() {
-  board.addEventListener("pointerdown", (event) => {
+  const TAP_SLOP = 10; // px
+  const SCROLL_SLOP = 4; // px
+  const isScrollGesture = (event) => {
+    if (!ptr) return false;
+    if (Math.abs(event.clientX - ptr.x) > TAP_SLOP || Math.abs(event.clientY - ptr.y) > TAP_SLOP) return true;
+    if (Math.abs(window.scrollY - ptr.scrollY) > SCROLL_SLOP) return true;
+    return false;
+  };
+  wrap.addEventListener("pointerdown", (event) => {
     if (R.active || S.busy || S.status !== "playing") return;
     const hit = event.target.closest ? event.target.closest("[data-sq]") : null;
     if (!hit) return;
-    event.preventDefault();
+    if (event.pointerType === "mouse" && event.button !== 0) return;
     unlockAudio();
     const sq = hit.dataset.sq;
     const piece = S.pos.pieceAtSq(sq);
+    const mine = !!(piece && pieceColor(piece) === "w" && S.pos.side === "w");
+    const touch = event.pointerType === "touch" || event.pointerType === "pen";
     ptr = {
       id: event.pointerId,
       sq,
       x: event.clientX,
       y: event.clientY,
-      mine: !!(piece && pieceColor(piece) === "w" && S.pos.side === "w"),
+      scrollY: window.scrollY,
+      mine,
+      touch,
+      scrolled: false,
       dragging: false,
     };
-    board.setPointerCapture(event.pointerId);
+    // 觸控且不是自己的棋子：不 preventDefault、不捕捉指標，讓瀏覽器自由捲動頁面
+    if (!touch || mine) {
+      event.preventDefault();
+      try { wrap.setPointerCapture(event.pointerId); } catch { /* ignore */ }
+    }
   });
-  board.addEventListener("pointermove", (event) => {
-    if (!ptr || event.pointerId !== ptr.id || !ptr.mine) return;
+  wrap.addEventListener("pointermove", (event) => {
+    if (!ptr || event.pointerId !== ptr.id) return;
+    if (!ptr.mine) {
+      if (!ptr.scrolled && isScrollGesture(event)) ptr.scrolled = true;
+      return;
+    }
     const dist = Math.hypot(event.clientX - ptr.x, event.clientY - ptr.y);
     if (!ptr.dragging && dist > 8) {
       ptr.dragging = true;
@@ -1654,10 +1720,16 @@ function wire() {
       if (ghost && p) ghost.style.transform = "translate(" + p.x + "px, " + p.y + "px)";
     }
   });
-  board.addEventListener("pointerup", (event) => {
+  const onScrollDuringTouch = () => {
+    if (ptr && ptr.touch && Math.abs(window.scrollY - ptr.scrollY) > SCROLL_SLOP) ptr.scrolled = true;
+  };
+  window.addEventListener("scroll", onScrollDuringTouch, { passive: true });
+  window.addEventListener("pointerup", (event) => {
     if (!ptr || event.pointerId !== ptr.id) return;
     const start = ptr.sq;
     const dragging = ptr.dragging;
+    const mine = ptr.mine;
+    const scrolled = ptr.scrolled || (!mine && isScrollGesture(event)) || (ptr.touch && Math.abs(window.scrollY - ptr.scrollY) > SCROLL_SLOP);
     ptr = null;
     clearGhost();
     if (dragging) {
@@ -1666,9 +1738,14 @@ function wire() {
       else paint();
       return;
     }
+    if (scrolled) {
+      paint();
+      return;
+    }
     handleTap(start);
   });
-  board.addEventListener("pointercancel", () => {
+  window.addEventListener("pointercancel", (event) => {
+    if (!ptr || (event && event.pointerId !== ptr.id)) return;
     ptr = null;
     clearGhost();
     paint();

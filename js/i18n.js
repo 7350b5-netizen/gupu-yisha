@@ -551,6 +551,9 @@ export const UI_STRINGS = {
     recentTitle: "最近挑戰",
     recentScope: "各局最新戰況",
     librarySummary: "古譜書庫・點棋局切換",
+    statsFoldLabel: "本機戰績・全球排行榜・最近挑戰（點開查看）",
+    statsFoldOpen: "點開",
+    statsFoldClose: "收合",
     cardPlaying: "挑戰中",
     cardPlay: "點我挑戰",
     cardComingTitle: "街頭騙局系列",
@@ -714,6 +717,9 @@ export const UI_STRINGS = {
     recentTitle: "最近挑战",
     recentScope: "各局最新战况",
     librarySummary: "古谱书库・点棋局切换",
+    statsFoldLabel: "本机战绩・全球排行榜・最近挑战（点开查看）",
+    statsFoldOpen: "点开",
+    statsFoldClose: "收起",
     cardPlaying: "挑战中",
     cardPlay: "点我挑战",
     cardComingTitle: "街头骗局系列",
@@ -871,6 +877,9 @@ export const UI_STRINGS = {
     recentTitle: "Recent Runs",
     recentScope: "Latest results",
     librarySummary: "Puzzle Library · Switch Endgame",
+    statsFoldLabel: "Local Stats · Global Leaderboard · Recent Challenges (Tap to view)",
+    statsFoldOpen: "Open",
+    statsFoldClose: "Close",
     cardPlaying: "Playing",
     cardPlay: "Play",
     cardComingTitle: "Street Traps Series",
@@ -1028,6 +1037,9 @@ export const UI_STRINGS = {
     recentTitle: "Ván đấu gần đây",
     recentScope: "Cập nhật mới nhất",
     librarySummary: "Kho cờ thế cổ phổ · Chọn thế cờ",
+    statsFoldLabel: "Thành tích máy · Bảng xếp hạng toàn cầu · Ván gần đây (Chạm để xem)",
+    statsFoldOpen: "Mở",
+    statsFoldClose: "Thu gọn",
     cardPlaying: "Đang chơi",
     cardPlay: "Thử sức",
     cardComingTitle: "Loạt thế bẫy đường phố",
@@ -1306,6 +1318,10 @@ export function applyPageI18n(ctx = {}) {
 
   // Library cards
   // V5.18: the summary also holds the progress; only replace the title text.
+  // V5.22: 戰績收合開關
+  setSelectorText(".stats-fold-label", d.statsFoldLabel);
+  setSelectorText(".stats-fold-open-hint", d.statsFoldOpen);
+  setSelectorText(".stats-fold-close-hint", d.statsFoldClose);
   if (document.querySelector(".library > summary > .library-title")) setSelectorText(".library > summary > .library-title", d.librarySummary);
   else setSelectorText(".library > summary", d.librarySummary);
   for (const card of document.querySelectorAll(".card[data-puzzle]")) {

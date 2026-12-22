@@ -2449,3 +2449,77 @@ a.ig-post:focus-visible { outline: 2px solid #e6c47e; outline-offset: 2px; }
 @media (max-width: 380px) {
   a.ig-post { font-size: 14.5px; padding: 8px 12px 11px; }
 }
+
+/* ===================== V5.22 手機體驗：棋盤可上下滑動＋戰績預設收合 ===================== */
+/* 棋盤預設允許頁面垂直捲動；只有輪到紅方、可拖曳的紅棋才鎖住捲動，方便按住拖曳走棋 */
+#board { touch-action: pan-y; }
+/* Chrome 忽略 SVG 內部元素的 touch-action，故改用疊在紅棋上的透明 HTML 圓墊來鎖住捲動 */
+.board-wrap > .own-drag {
+  position: absolute;
+  border-radius: 50%;
+  touch-action: none;
+  background: transparent;
+  z-index: 2;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* 側欄：古譜書庫在最上方，「本機戰績・全球排行榜・最近挑戰」收成預設收合的開關 */
+aside.side > .library { margin-top: 12px; }
+.stats-fold {
+  margin-top: 12px;
+  border: 1px solid rgba(214, 160, 84, 0.6);
+  border-radius: 16px;
+  background: linear-gradient(180deg, #3a2a1c, #2a1e15);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+}
+.stats-fold > .stats-fold-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 10px 12px 10px 14px;
+  cursor: pointer;
+  color: #f3d79c;
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.35;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.stats-fold > .stats-fold-summary::-webkit-details-marker { display: none; }
+.stats-fold > .stats-fold-summary::marker { content: ""; }
+.stats-fold > .stats-fold-summary:focus-visible { outline: 2px solid #f0cf8c; outline-offset: -3px; }
+.stats-fold-label { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.stats-fold-state {
+  flex: 0 0 auto;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(240, 207, 140, 0.55);
+  background: rgba(240, 207, 140, 0.12);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.stats-fold-close-hint { display: none; }
+.stats-fold[open] > .stats-fold-summary .stats-fold-open-hint { display: none; }
+.stats-fold[open] > .stats-fold-summary .stats-fold-close-hint { display: inline; }
+.stats-fold[open] > .stats-fold-summary { border-bottom: 1px solid rgba(185, 138, 69, 0.35); }
+.stats-fold-chevron {
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  margin: -4px 4px 0 2px;
+  border-right: 3px solid #f0cf8c;
+  border-bottom: 3px solid #f0cf8c;
+  transform: rotate(45deg);
+  transition: transform 0.2s ease;
+}
+.stats-fold[open] > .stats-fold-summary .stats-fold-chevron { transform: rotate(-135deg); margin-top: 4px; }
+.stats-fold > .panel { margin: 0; border: 0; border-radius: 0; }
+html[lang="en"] .stats-fold > .stats-fold-summary,
+html[lang="vi"] .stats-fold > .stats-fold-summary { font-size: 14.5px; letter-spacing: 0.01em; }
