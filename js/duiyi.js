@@ -802,7 +802,36 @@ async function onHint() {
 }
 
 function wire() {
+  // V5.22: 手機在棋盤上上下滑動頁面時，放開手指不可觸發選棋／走棋
+  let dyTouch = null;
+  let dySuppressClick = false;
+  board.addEventListener("pointerdown", (e) => {
+    dySuppressClick = false;
+    dyTouch = e.pointerType === "touch" || e.pointerType === "pen"
+      ? { id: e.pointerId, x: e.clientX, y: e.clientY, scrollY: window.scrollY, moved: false }
+      : null;
+  });
+  window.addEventListener("pointermove", (e) => {
+    if (!dyTouch || e.pointerId !== dyTouch.id) return;
+    if (Math.abs(e.clientX - dyTouch.x) > 10 || Math.abs(e.clientY - dyTouch.y) > 10 || Math.abs(window.scrollY - dyTouch.scrollY) > 4) dyTouch.moved = true;
+  }, { passive: true });
+  window.addEventListener("scroll", () => {
+    if (dyTouch && Math.abs(window.scrollY - dyTouch.scrollY) > 4) dyTouch.moved = true;
+  }, { passive: true });
+  window.addEventListener("pointerup", (e) => {
+    if (!dyTouch || e.pointerId !== dyTouch.id) return;
+    if (dyTouch.moved || Math.abs(window.scrollY - dyTouch.scrollY) > 4) dySuppressClick = true;
+    dyTouch = null;
+  });
+  window.addEventListener("pointercancel", () => {
+    if (dyTouch) dySuppressClick = true;
+    dyTouch = null;
+  });
   board.addEventListener("click", (e) => {
+    if (dySuppressClick) {
+      dySuppressClick = false;
+      return;
+    }
     const hit = e.target.closest("[data-sq]");
     if (hit) handleTap(hit.getAttribute("data-sq"));
   });

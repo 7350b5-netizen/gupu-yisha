@@ -32,7 +32,7 @@
   <link rel="preload" href="./assets/v5/board-frame.svg?v=v5.2" as="image" type="image/svg+xml" />
   <link rel="preload" href="./assets/v52/piece-matte.svg?v=v5.2" as="image" type="image/svg+xml" />
   <link rel="preload" href="./assets/v52/btn-tile-walnut.svg?v=v5.2" as="image" type="image/svg+xml" />
-  <link rel="stylesheet" href="./css/app.css?v=v5.21" />
+  <link rel="stylesheet" href="./css/app.css?v=v5.22" />
   <link rel="stylesheet" href="./css/fx.css?v=v5.16" />
   <link rel="stylesheet" href="./css/community.css?v=v5.17" />
   <!-- SEO: 關於古譜一殺（頁底說明＋常見問題） -->
@@ -297,17 +297,6 @@
     <aside class="side">
       <p id="fallback-badge" class="fallback" data-testid="fallback-badge" hidden>古譜已盡 · 本地 AI 續弈</p>
 
-      <section class="panel">
-        <h2>本機戰績</h2>
-        <p id="local-count" data-testid="local-count">本機已挑戰 0 局</p>
-        <p id="remote-banner" class="banner" data-testid="remote-banner">全球累計挑戰次數 &amp; 全球排行榜即將接通</p>
-        <h2 id="global-board-title" class="global-title" data-testid="global-board-title">全球排行榜<span id="global-board-scope" class="global-scope">各地棋客同榜較勁</span></h2>
-        <ol id="leaderboard" class="board-list" data-testid="leaderboard" aria-labelledby="global-board-title"></ol>
-        <!-- V5.10: 最近挑戰 (read-only; built from each puzzle's public leaderboard rows: region・nickname, puzzle, result, time) -->
-        <h2 id="recent-title" class="global-title recent-title" data-testid="recent-title">最近挑戰<span class="global-scope">各局最新戰況</span></h2>
-        <ol id="recent-feed" class="recent-feed" data-testid="recent-feed" aria-labelledby="recent-title" aria-live="polite"><li class="recent-empty">載入中…</li></ol>
-      </section>
-
       <details class="library" open>
         <summary>古譜書庫・點棋局切換</summary>
         <div class="cards" data-testid="puzzle-cards">
@@ -443,6 +432,26 @@
         </a>
       </details>
 
+      <!-- V5.22: 戰績區塊預設收合，讓手機往下滑時先看到「古譜書庫」 -->
+      <details class="stats-fold" data-testid="stats-fold">
+        <summary class="stats-fold-summary" data-testid="stats-toggle">
+          <span class="stats-fold-label">本機戰績・全球排行榜・最近挑戰（點開查看）</span>
+          <span class="stats-fold-state" aria-hidden="true"><span class="stats-fold-open-hint">點開</span><span class="stats-fold-close-hint">收合</span></span>
+          <span class="stats-fold-chevron" aria-hidden="true"></span>
+        </summary>
+        <section class="panel">
+          <h2>本機戰績</h2>
+          <p id="local-count" data-testid="local-count">本機已挑戰 0 局</p>
+          <p id="remote-banner" class="banner" data-testid="remote-banner">全球累計挑戰次數 &amp; 全球排行榜即將接通</p>
+          <h2 id="global-board-title" class="global-title" data-testid="global-board-title">全球排行榜<span id="global-board-scope" class="global-scope">各地棋客同榜較勁</span></h2>
+          <ol id="leaderboard" class="board-list" data-testid="leaderboard" aria-labelledby="global-board-title"></ol>
+          <!-- V5.10: 最近挑戰 (read-only; built from each puzzle's public leaderboard rows: region・nickname, puzzle, result, time) -->
+          <h2 id="recent-title" class="global-title recent-title" data-testid="recent-title">最近挑戰<span class="global-scope">各局最新戰況</span></h2>
+          <ol id="recent-feed" class="recent-feed" data-testid="recent-feed" aria-labelledby="recent-title" aria-live="polite"><li class="recent-empty">載入中…</li></ol>
+        </section>
+      </details>
+
+
       <nav class="follow" aria-labelledby="follow-title" data-testid="channel-footer">
         <h2 id="follow-title">關注古譜一殺</h2>
         <p class="follow-note">每週新古譜殘局解析・短影音搶先看</p>
@@ -539,10 +548,10 @@
   </div>
 
   <noscript><p class="boot-error">請開啟 JavaScript，才能擺上古譜殘局。</p></noscript>
-  <script type="module" src="./js/app.js?v=v5.21"></script>
+  <script type="module" src="./js/app.js?v=v5.22"></script>
   <script type="module" src="./js/mode-tabs.js?v=v5.19"></script>
   <script type="module" src="./js/share-index.js?v=v5.21"></script>
-  <script type="module" src="./js/community.js?v=v5.21"></script>
+  <script type="module" src="./js/community.js?v=v5.22"></script>
 
 
   <!-- SEO: 關於古譜一殺（可見說明，放在遊戲區塊之後、落款之前，不影響棋盤與按鈕） -->
