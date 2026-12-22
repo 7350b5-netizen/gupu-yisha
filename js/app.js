@@ -1,11 +1,11 @@
-import { applyPageI18n, getLang as i18nLang, puzzleText as i18nPuzzleText } from "./i18n.js?v=v5.19";
+import { applyPageI18n, getLang as i18nLang, puzzleText as i18nPuzzleText } from "./i18n.js?v=v5.21";
 import { dyn, playerLabel, localizeBanner, engineHighlightText, engineDetailTexts } from "./i18n-dyn.js?v=v5.17";
 import { res, localizeExplain } from "./i18n-result.js?v=v5.17";
 import { chooseMove } from "./fallback-ai.js";
 import { ENGINE_STATE, engineMove, lowDataConnection, preloadEngine } from "./engine.js?v=v5.11";
 import { repetitionKind } from "./repeat.js?v=v5.9.3";
-import { CHANNEL, DEFAULT_SLUG, PUZZLES, puzzleUrl, slugFromSearch, videoLinkOf, walkthroughOf, igPostOf } from "./puzzles.js?v=v5.20.2";
-import { DIANGU } from "./diangu.js?v=v5.19";
+import { CHANNEL, DEFAULT_SLUG, PUZZLES, puzzleUrl, slugFromSearch, videoLinkOf, walkthroughOf, igPostOf } from "./puzzles.js?v=v5.21";
+import { DIANGU } from "./diangu.js?v=v5.21";
 import {
   DEFAULT_REGION,
   cleanRegion,

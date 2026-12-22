@@ -13,12 +13,12 @@ import {
   dict,
   puzzleText,
   applyPageI18n,
-} from "./i18n.js?v=v5.19";
+} from "./i18n.js?v=v5.21";
 
 const LOCAL_FB_KEY = "gupu-yisha:local-feedback";
 const PUZZLE_SLUGS = [
   "qixing", "qiuyin", "qianli", "yema",
-  "kaichuang", "cema", "beishui", "paoda", "xiaozhengdong", "dazhengxi",
+  "kaichuang", "cema", "beishui", "luohua", "paoda", "xiaozhengdong", "dazhengxi",
   "hongmen", "huoshao",
 ];
 const CATEGORY_KEYS = ["move_discussion", "suggestion", "bug_report", "puzzle_request"];

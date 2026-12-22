@@ -1,5 +1,5 @@
 /**
- * V5.20 SEO：擷取 12 局起始盤面，輸出 puzzles/img/<slug>.webp（寬 720px，品質 82）。
+ * V5.20 SEO：擷取各局起始盤面，輸出 puzzles/img/<slug>.webp（寬 720px，品質 82）。
  * 用法：node tools/seo/render_boards.mjs
  * 本機起一個唯讀靜態伺服器，用 Playwright + 本機 Chrome 開啟 ?puzzle=<slug>；
  * 所有非 GET 請求一律攔截中止；關閉暱稱視窗後截取 .board-wrap。

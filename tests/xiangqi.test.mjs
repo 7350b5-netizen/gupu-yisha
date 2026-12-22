@@ -304,7 +304,7 @@ test("V5.18 leaderboard: fewer moves first, faster time tiebreak, missing time l
 });
 
 
-test("V5.19 背水戰勝: FEN, 49-choose-1 tree, 11-move win line, slug, clearable count = 10, codex", async () => {
+test("V5.19 背水戰勝: FEN, 49-choose-1 tree, 11-move win line, slug, puzzle count = 13, codex", async () => {
   const { PUZZLES, slugFromSearch } = await import("../js/puzzles.js");
   const { beishuiCodexUnlockedBy } = await import("../js/codex.js");
   const bs = JSON.parse(readFileSync(new URL("../data/beishui_tree.json", import.meta.url), "utf8"));
@@ -312,8 +312,8 @@ test("V5.19 背水戰勝: FEN, 49-choose-1 tree, 11-move win line, slug, clearab
   assert.equal(bs.puzzle.goalType, "win");
   assert.equal(slugFromSearch("?puzzle=beishui"), "beishui");
   assert.equal(slugFromSearch("?puzzle=beishui-zhansheng"), "beishui");
-  assert.equal(Object.keys(PUZZLES).length, 12);
-  assert.equal(Object.values(PUZZLES).filter((p) => p.goal !== "survive").length, 10);
+  assert.equal(Object.keys(PUZZLES).length, 13);
+  assert.equal(Object.values(PUZZLES).filter((p) => p.goal !== "survive").length, 11);
 
   // Verify every node in beishui_tree.json matches Position legalMoves & notation
   for (const [k, node] of Object.entries(bs.nodes)) {
@@ -364,4 +364,60 @@ test("V5.19 背水戰勝: FEN, 49-choose-1 tree, 11-move win line, slug, clearab
   assert.deepEqual(beishuiCodexUnlockedBy({ end: "black_win", redUcis: ["i9e9"] }), ["instant"]);
   assert.deepEqual(beishuiCodexUnlockedBy({ end: "black_win", redUcis: ["f4d5", "d9e9"] }), ["horse"]);
   assert.deepEqual(beishuiCodexUnlockedBy({ end: "red_win", redUcis: ["d9e9", "e9e8", "i9e9"] }), ["sacrifice", "win"]);
+});
+
+test("V5.21 落花流水: FEN, 59-choose-1 tree, 7-move win line, slug, clearable count = 11, codex", async () => {
+  const { PUZZLES, slugFromSearch } = await import("../js/puzzles.js");
+  const { luohuaCodexUnlockedBy } = await import("../js/codex.js");
+  const lh = JSON.parse(readFileSync(new URL("../data/luohua_tree.json", import.meta.url), "utf8"));
+  assert.equal(lh.puzzle.startFen, "3a1k3/R3a4/4b1P2/3R4C/9/4C1N2/r8/9/2r1p4/3K5 w - - 0 1");
+  assert.equal(lh.puzzle.goalType, "win");
+  assert.equal(slugFromSearch("?puzzle=luohua"), "luohua");
+  assert.equal(slugFromSearch("?puzzle=luohua-liushui"), "luohua");
+  assert.equal(Object.keys(PUZZLES).length, 13);
+  assert.equal(Object.values(PUZZLES).filter((p) => p.goal !== "survive").length, 11);
+
+  for (const [k, node] of Object.entries(lh.nodes)) {
+    const pos = new Position(k + " - - 0 1");
+    const lm = pos.legalMoves().map((m) => m.uci).sort();
+    assert.deepEqual(node.moves.map((m) => m.uci).sort(), lm, "coverage " + k);
+    for (const m of node.moves) assert.equal(pos.notation(m.uci), m.cn, "cn " + k + " " + m.uci);
+  }
+
+  const rootNode = lh.nodes[new Position(lh.puzzle.startFen).key()];
+  assert.equal(rootNode.moves.length, 59);
+  assert.ok(rootNode.depth >= 30);
+  const wins = rootNode.moves.filter((m) => /^mate [1-9]/.test(m.score));
+  assert.deepEqual(wins.map((m) => m.uci), ["d6d9"]);
+  assert.equal(wins[0].cn, "車六進三");
+  assert.equal(wins[0].score, "mate 7");
+  assert.equal(rootNode.moves.filter((m) => m.score === "mate -1").length, 56);
+  assert.equal(rootNode.moves.find((m) => m.uci === "i6i0").score, "mate -6");
+  assert.equal(rootNode.moves.find((m) => m.uci === "d6f6").score, "mate -4");
+
+  // Full 7-move main line (engine best defence) reaches Red checkmate 炮一進二
+  const mainLine = ["d6d9", "a8f8", "g7f7", "g4e5", "e5g6", "g6h8", "i6i8"];
+  const p = new Position(lh.puzzle.startFen);
+  for (let i = 0; i < mainLine.length; i++) {
+    const node = lh.nodes[p.key()];
+    assert.ok(node, "missing node at move " + (i + 1));
+    const mv = node.moves.find((m) => m.uci === mainLine[i]);
+    assert.ok(mv, "missing move " + mainLine[i]);
+    p.make(mv.uci);
+    if (i === mainLine.length - 1) {
+      assert.equal(mv.cn, "炮一進二");
+      assert.equal(mv.end, "red_win");
+      assert.equal(p.legalMoves().length, 0);
+      assert.equal(p.inCheck(p.side), true);
+    } else {
+      assert.ok(mv.replyUci);
+      p.make(mv.replyUci);
+    }
+  }
+
+  // Codex unlocks
+  assert.deepEqual(luohuaCodexUnlockedBy({ end: "black_win", redUcis: ["e4e8"] }), ["instant"]);
+  assert.deepEqual(luohuaCodexUnlockedBy({ end: "black_win", redUcis: ["i6i0", "e4a4"] }), ["trap"]);
+  assert.deepEqual(luohuaCodexUnlockedBy({ end: "red_win", redUcis: ["d6d9", "a8f8", "g7f7", "g4e5"] }), ["sacrifice", "win"]);
+  assert.equal(JSON.stringify(lh).toLowerCase().includes("pikafish"), false);
 });

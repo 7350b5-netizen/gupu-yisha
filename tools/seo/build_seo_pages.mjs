@@ -1,6 +1,6 @@
 
 /**
- * V5.20 SEO：由 repo 內既有資料產生 13 個靜態內容頁與 puzzles/seo.css。
+ * V5.20 SEO：由 repo 內既有資料產生 14 個靜態內容頁與 puzzles/seo.css。
  * 用法：node tools/seo/build_seo_pages.mjs
  * 來源：js/puzzles.js、js/diangu.js、data/engine_stats.json、data/<slug>_tree.json、data/*_review.json
  * 原則：出典典故原文照錄；常見陷阱取自起手局面逐手短評；核心思路只寫思路，不公開完整主變。
@@ -19,10 +19,10 @@ const DATE = "2026-12-22";
 
 const GROUPS = [
   { key: "draw", label: "紅先和", note: "紅方先行，目標是守住和棋。", slugs: ["qixing", "qiuyin", "yema", "qianli", "paoda", "xiaozhengdong", "dazhengxi"] },
-  { key: "win", label: "紅先勝", note: "紅方先行，只有將死黑方才算破局。", slugs: ["kaichuang", "cema", "beishui"] },
+  { key: "win", label: "紅先勝", note: "紅方先行，只有將死黑方才算破局。", slugs: ["kaichuang", "cema", "beishui", "luohua"] },
   { key: "survive", label: "紅先黑勝", note: "古譜與引擎都判紅方必輸，挑戰紅方能撐幾回合。", slugs: ["hongmen", "huoshao"] },
 ];
-const SIMP = { qixing: "七星聚会", qiuyin: "蚯蚓降龙", yema: "野马操田", qianli: "千里独行", paoda: "炮打两狼关", xiaozhengdong: "小征东", dazhengxi: "大征西", kaichuang: "开窗邀月", cema: "策马入城", beishui: "背水战胜", hongmen: "鸿门宴", huoshao: "火烧连营" };
+const SIMP = { qixing: "七星聚会", qiuyin: "蚯蚓降龙", yema: "野马操田", qianli: "千里独行", paoda: "炮打两狼关", xiaozhengdong: "小征东", dazhengxi: "大征西", kaichuang: "开窗邀月", cema: "策马入城", beishui: "背水战胜", luohua: "落花流水", hongmen: "鸿门宴", huoshao: "火烧连营" };
 
 const rd = async (p) => JSON.parse(await readFile(join(root, p), "utf8"));
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -85,6 +85,12 @@ function coreOf(d) {
     out.push("紅方起手 " + r.legal + " 種走法裡，只有 1 手能贏" + (r.mate1 ? "，另有 " + r.mate1 + " 種下一手就被黑方反殺" : "") + "。第一步就要先找到那一手唯一勝著，之後多數回合仍要步步精準，一步走偏就可能從勝勢轉成敗勢。");
   } else {
     out.push("紅方起手 " + r.legal + " 種走法裡，只有 " + r.holding + " 手能守和" + (r.mate1 ? "，其中 " + r.mate1 + " 種下一手就被殺" : "") + "。這類和局的難處在於：看起來最兇、最積極的著法，往往正是陷阱，真正的活路常常出人意料。");
+  }
+  if (d.slug === "luohua") {
+    // V5.21 落花流水：只講起手窄門與棄子主題，不寫出任何正解著法。
+    out.length = 0;
+    out.push("這一局的看點是「59 選 1」：紅方起手 59 種合法走法，其中 56 種走完下一步就被黑方絕殺，只有唯一解法能贏。");
+    out.push("唯一解法靠的是連環棄子：前三手連續棄掉雙車與一兵，把黑將一步步引出，再由馬炮連將成殺。棄子的次序與落點，正是這局最耐人尋味的地方。");
   }
   if (d.review) {
     const traps = d.review.lines.filter((l) => l.kind === "trap").map((l) => l.intro).filter(Boolean);
@@ -197,7 +203,7 @@ function puzzlePage(slug) {
     '      <p>以上數字來自引擎對起手局面搜索 ' + d.st.root.depth + ' 層的逐手驗證。</p>\n    </section>\n' +
     '    <section class="card" aria-labelledby="trap-h"><h2 id="trap-h">常見陷阱</h2>\n      <ul>\n' + traps.map((x) => "        <li>" + esc(x) + "</li>").join("\n") + '\n      </ul>\n    </section>\n' +
     '    <section class="card" aria-labelledby="core-h"><h2 id="core-h">核心思路</h2>\n' + core.map((x) => "      <p>" + esc(x) + "</p>").join("\n") + '\n    </section>\n' + cta +
-    '    <section class="card" aria-labelledby="more-h"><h2 id="more-h">更多古譜殘局</h2>\n      <ul class="links">\n        <li><a href="./">古譜圖鑑：12 局出典與解析</a></li>\n' +
+    '    <section class="card" aria-labelledby="more-h"><h2 id="more-h">更多古譜殘局</h2>\n      <ul class="links">\n        <li><a href="./">古譜圖鑑：13 局出典與解析</a></li>\n' +
     peers.map((s) => '        <li><a href="./' + s + '.html">《' + esc(data[s].title) + '》（' + d.group.label + '）</a></li>').join("\n") + '\n        <li><a href="../duiyi.html">江湖對弈：從開局下一整盤</a></li>\n' +
     (yt ? '        <li><a href="' + esc(yt) + '" rel="noopener" target="_blank">《' + esc(t) + '》解說影片（YouTube）</a></li>\n' : "") + '      </ul>\n    </section>\n    </main>\n';
   const simp = '    <p class="simp-note" lang="zh-Hans">《' + esc(t) + '》简体作「' + esc(SIMP[slug]) + '」；本站「古譜一殺」简体写作「古谱一杀」，免费、免安装，手机浏览器即可挑战。</p>\n';
@@ -206,15 +212,15 @@ function puzzlePage(slug) {
 
 function indexPage() {
   const url = SITE + "puzzles/";
-  const title = "古譜圖鑑｜古譜一殺 12 局象棋古譜殘局";
-  const desc = "古譜圖鑑整理古譜一殺 12 局象棋古譜殘局：紅先和 7 局、紅先勝 3 局、紅先黑勝 2 局。每局列出出典、起手統計與解析頁，免費免安裝即可線上挑戰。";
+  const title = "古譜圖鑑｜古譜一殺 13 局象棋古譜殘局";
+  const desc = "古譜圖鑑整理古譜一殺 13 局象棋古譜殘局：紅先和 7 局、紅先勝 4 局、紅先黑勝 2 局。每局列出出典、起手統計與解析頁，免費免安裝即可線上挑戰。";
   const all = GROUPS.flatMap((g) => g.slugs);
   const jsonld = { "@context": "https://schema.org", "@graph": [
     { "@type": "CollectionPage", "@id": url + "#collection", url, name: title, description: desc, inLanguage: "zh-Hant", dateModified: DATE, isPartOf: { "@type": ["VideoGame", "WebApplication"], "@id": SITE + "#game", name: "古譜一殺", url: SITE },
       mainEntity: { "@type": "ItemList", numberOfItems: all.length, itemListElement: all.map((s, i) => ({ "@type": "ListItem", position: i + 1, name: "《" + data[s].title + "》", url: SITE + "puzzles/" + s + ".html" })) } },
     { "@type": "BreadcrumbList", itemListElement: [ { "@type": "ListItem", position: 1, name: "古譜一殺", item: SITE }, { "@type": "ListItem", position: 2, name: "古譜圖鑑", item: url } ] } ] };
   let h = head({ title, desc, canonical: url, ogImage: SITE + "assets/og-cover.jpg", ogType: "website", jsonld });
-  h += '    <nav class="crumbs" aria-label="麵包屑"><a href="../">古譜一殺</a> › <span>古譜圖鑑</span></nav>\n    <main>\n    <h1>古譜圖鑑｜古譜一殺 12 局象棋古譜殘局</h1>\n    <p class="lead">古譜一殺目前收錄 12 局象棋古譜殘局，依目標分成紅先和、紅先勝、紅先黑勝三組。每局都附出典與典故，著法經引擎逐手驗證；點「看這局解析」閱讀出典與常見陷阱，或直接線上挑戰。</p>\n';
+  h += '    <nav class="crumbs" aria-label="麵包屑"><a href="../">古譜一殺</a> › <span>古譜圖鑑</span></nav>\n    <main>\n    <h1>古譜圖鑑｜古譜一殺 13 局象棋古譜殘局</h1>\n    <p class="lead">古譜一殺目前收錄 13 局象棋古譜殘局，依目標分成紅先和、紅先勝、紅先黑勝三組。每局都附出典與典故，著法經引擎逐手驗證；點「看這局解析」閱讀出典與常見陷阱，或直接線上挑戰。</p>\n';
   for (const g of GROUPS) {
     h += '    <h2 class="group-title">' + g.label + '（' + g.slugs.length + ' 局）</h2>\n    <p class="lead">' + g.note + '</p>\n    <div class="grid">\n';
     for (const s of g.slugs) {

@@ -198,6 +198,21 @@ export function beishuiCodexUnlockedBy(run) {
   return ids;
 }
 
+export const LUOHUA_CODEX_ENTRIES = [
+  { id: "instant", title: "一步秒殺", detail: "起手 59 種走法裡有 56 種，下一手就被黑方絕殺" },
+  { id: "trap", title: "誤中誘殺", detail: "起手「炮一退六」或「車六平四」不會一步被殺，卻會被黑方 6 步或 4 步反殺" },
+  { id: "sacrifice", title: "連棄雙車一兵", detail: "前三手走出棄車吃士、再送一車、再送一兵的棄子正著，把黑將引出" },
+  { id: "win", title: "落花流水", detail: "前三手連棄雙車一兵，馬炮連將，7 步之內將死黑方破局" },
+];
+export function luohuaCodexUnlockedBy(run) {
+  const u = run.redUcis || []; const end = run.end; const ids = [];
+  if (end === "black_win" && u.length === 1) ids.push("instant");
+  if (end === "black_win" && (u[0] === "i6i0" || u[0] === "d6f6")) ids.push("trap");
+  if (u[0] === "d6d9" && u[1] === "a8f8" && u[2] === "g7f7") ids.push("sacrifice");
+  if (end === "red_win" && u[0] === "d6d9") ids.push("win");
+  return ids;
+}
+
 export const PAODA_CODEX_ENTRIES = [
   { id: "instant", title: "一步秒殺", detail: "起手 15 種走法裡有 13 種，下一手就被黑方絕殺" },
   { id: "bottom", title: "炮打底車", detail: "起手「炮四退八」打底下的車，黑方將四進一，10 步被殺" },
