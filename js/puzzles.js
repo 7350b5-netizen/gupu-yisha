@@ -95,6 +95,8 @@ export const PUZZLES = {
     keyMoveCn: "車六平五",
     goal: "win",
     youtubeUrl: "",
+    // V5.20.2: IG 拋題盤貼文；有設定 igUrl 的關卡才會顯示「回 IG 貼文留言討論」按鈕（對局中＋破關戰報）。
+    igUrl: "https://www.instagram.com/reel/DhP6YxiTvVN/",
     review: "./data/beishui_review.json",
     codex: BEISHUI_CODEX_ENTRIES,
     unlock: beishuiCodexUnlockedBy,
@@ -182,6 +184,12 @@ export function walkthroughOf(meta) {
 export function videoLinkOf(meta) {
   if (meta && meta.youtubeUrl) return { url: meta.youtubeUrl, mainLabel: "看這局古譜解說", listLabel: "看解說影片", exact: true };
   return { url: CHANNEL.youtube, mainLabel: "看古譜一殺頻道", listLabel: "看古譜一殺頻道", exact: false };
+}
+
+/** V5.20.2: the puzzle's IG post (拋題盤), or "" when the puzzle has none → no IG discussion button. */
+export function igPostOf(meta) {
+  const u = meta && typeof meta.igUrl === "string" ? meta.igUrl.trim() : "";
+  return /^https:\/\/(www\.)?instagram\.com\//.test(u) ? u : "";
 }
 
 /** Clean canonical link that opens this exact puzzle (七星聚會 is the bare site URL). */

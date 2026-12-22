@@ -4,7 +4,7 @@ import { res, localizeExplain } from "./i18n-result.js?v=v5.17";
 import { chooseMove } from "./fallback-ai.js";
 import { ENGINE_STATE, engineMove, lowDataConnection, preloadEngine } from "./engine.js?v=v5.11";
 import { repetitionKind } from "./repeat.js?v=v5.9.3";
-import { CHANNEL, DEFAULT_SLUG, PUZZLES, puzzleUrl, slugFromSearch, videoLinkOf, walkthroughOf } from "./puzzles.js?v=v5.19";
+import { CHANNEL, DEFAULT_SLUG, PUZZLES, puzzleUrl, slugFromSearch, videoLinkOf, walkthroughOf, igPostOf } from "./puzzles.js?v=v5.20.2";
 import { DIANGU } from "./diangu.js?v=v5.19";
 import {
   DEFAULT_REGION,
@@ -867,6 +867,7 @@ function fillResult() {
   ytBtn.href = yt.url;
   ytBtn.textContent = i18nLang() === "zh-TW" ? yt.label : yt.exact ? R.ytExact : R.ytChannel;
   ytBtn.dataset.exact = yt.exact ? "1" : "0";
+  syncIgPost(S.meta); // V5.20.2
   localizeResultChrome();
   const card = document.getElementById("result");
   card.dataset.taunt = S.taunt || "";
@@ -1795,6 +1796,23 @@ function syncVideoLinks(metaArg) {
   }
 }
 
+// V5.20.2: 「回 IG 貼文留言討論」 (main screen under the video bar + result modal), only for puzzles with igUrl.
+function syncIgPost(metaArg) {
+  const meta = metaArg || S.meta;
+  const url = igPostOf(meta);
+  for (const id of ["ig-post", "result-ig-post"]) {
+    const a = document.getElementById(id);
+    if (!a) continue;
+    a.hidden = !url;
+    if (url) {
+      a.href = url;
+      a.setAttribute("aria-label", "回 IG 貼文留言討論" + (meta && meta.title ? "：《" + meta.title + "》" : "") + "（Instagram，另開新分頁）");
+    } else {
+      a.removeAttribute("href");
+    }
+  }
+}
+
 // V5.9.4: per-puzzle 典故 card. Collapsed by default; the toggle sits on the subtitle line (no layout cost).
 function syncDiangu(slug) {
   const d = DIANGU[slug];
@@ -1851,6 +1869,7 @@ async function selectPuzzle(slug, { initial = false } = {}) {
   const meta = PUZZLES[slug];
   if (!meta || switching) return false;
   if (initial) syncVideoLinks(meta); // V5.9.3: right link/label before the tree fetch finishes
+  if (initial) syncIgPost(meta);
   if (R.active && !(slug === S.slug && S.puzzle)) closeReview();
   if (!initial && slug === S.slug && S.puzzle) {
     syncUrl(slug);
@@ -1886,6 +1905,7 @@ async function selectPuzzle(slug, { initial = false } = {}) {
   syncUrl(slug, { initial });
   syncLibrary();
   syncVideoLinks();
+  syncIgPost();
   syncDiangu(slug);
   applyPageI18n({ slug });
   if (!initial) setDianguOpen(false); // V5.9.4: each puzzle starts with its 典故 collapsed
@@ -2289,6 +2309,7 @@ async function main() {
   setMuted(S.muted);
   S.clockOn = true;
   syncVideoLinks(PUZZLES[slugFromSearch(location.search)]);
+  syncIgPost(PUZZLES[slugFromSearch(location.search)]);
   syncDiangu(slugFromSearch(location.search)); // V5.9.3: library links correct even if the tree fails to load
   const ok = await selectPuzzle(slugFromSearch(location.search), { initial: true });
   if (!ok) return;

@@ -2410,3 +2410,42 @@ button.card { position: relative; }
 h1.brand-tag {
   line-height: inherit;
 }
+
+/* ===================== V5.20.2 「回 IG 貼文留言討論」 ===================== */
+/* Only rendered for puzzles that define igUrl. Warm walnut pill with a champagne-gold IG glyph, matching the video bar. */
+a.ig-post {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 46px;
+  margin: 8px 0 2px;
+  padding: 8px 16px 11px;
+  border: 1px solid rgba(214, 172, 96, 0.55);
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, rgba(255, 226, 160, 0.10), rgba(0, 0, 0, 0.18)),
+    linear-gradient(180deg, #5a3418 0%, #45260f 55%, #341b09 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 226, 160, 0.28), inset 0 -2px 4px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.35);
+  color: var(--champagne);
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: filter 0.15s ease, transform 0.12s ease;
+}
+a.ig-post .ig-post-ico { flex: none; width: 19px; height: 19px; }
+a.ig-post:hover { filter: brightness(1.1); transform: translateY(-1px); }
+a.ig-post:active { filter: brightness(0.95); transform: translateY(0); }
+a.ig-post:focus-visible { outline: 2px solid #e6c47e; outline-offset: 2px; }
+#game[data-review="1"] #ig-post { display: none !important; }
+/* result modal: sits right under the YouTube button, same full width as the other actions */
+.report-actions a.ig-post.result-ig-post { margin-top: 8px; min-height: 50px; font-size: 16px; }
+@media (max-width: 380px) {
+  a.ig-post { font-size: 14.5px; padding: 8px 12px 11px; }
+}
