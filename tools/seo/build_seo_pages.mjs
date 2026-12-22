@@ -36,6 +36,13 @@ function pieceSummary(fen) {
   return { red: cnt(RED), black: cnt(BLACK) };
 }
 
+// V5.20.1: spoiler sanitization for SEO pages only (js/diangu.js and data/engine_stats.json stay untouched).
+// - beishui 典故原文點名了起手勝著，這裡改成只講手數；
+// - 紅先黑勝兩局的 highlight 點名了「最能撐的一手」，這裡刪掉該子句，只留走法統計。
+const STORY_FIX = { beishui: [["開局 49 種走法只有「車六平五」唯一能勝", "開局 49 種走法，只有 1 手能勝"]] };
+function storyOf(slug) { let t = DIANGU[slug].story; for (const [a, b] of STORY_FIX[slug] || []) { if (!t.includes(a)) throw new Error("story fix source not found: " + slug); t = t.replace(a, b); } return t; }
+function highlightOf(slug) { return stats[slug].highlight.replace(/，最能撐的是「[^」]+」/, ""); }
+
 const data = {};
 for (const slug of Object.keys(PUZZLES)) {
   const meta = PUZZLES[slug];
@@ -164,7 +171,7 @@ function puzzlePage(slug) {
   const img = SITE + "puzzles/img/" + slug + ".webp";
   const src = d.dg.source.replace(/^出處：/, "");
   const title = "《" + t + "》象棋古譜殘局解析｜古譜一殺";
-  const desc = "《" + t + "》（" + src + "）：" + d.st.highlight + "。古譜一殺免費線上挑戰，附出典典故、開局數字與常見陷阱。";
+  const desc = "《" + t + "》（" + src + "）：" + highlightOf(slug) + "。古譜一殺免費線上挑戰，附出典典故、開局數字與常見陷阱。";
   const ps = pieceSummary(d.tree.puzzle.startFen);
   const alt = "《" + t + "》起始局面：紅方" + ps.red + "，黑方" + ps.black + "，紅先";
   const jsonld = { "@context": "https://schema.org", "@graph": [
@@ -182,10 +189,10 @@ function puzzlePage(slug) {
   h += '    <nav class="crumbs" aria-label="麵包屑"><a href="../">古譜一殺</a> › <a href="./">古譜圖鑑</a> › <span>' + esc(t) + '</span></nav>\n    <main>\n' +
     '    <h1>《' + esc(t) + '》象棋古譜殘局解析｜古譜一殺</h1>\n    <p class="lead"><span class="series">' + esc(d.tree.puzzle.subtitle) + '</span></p>\n' +
     '    <figure class="board-fig">\n      <img src="./img/' + slug + '.webp" width="720" height="826" alt="' + esc(alt) + '" />\n      <figcaption>' + esc(alt) + '</figcaption>\n    </figure>\n' + cta +
-    '    <section class="card" aria-labelledby="src-h"><h2 id="src-h">出典與典故</h2>\n      <p><strong>' + esc(d.dg.source) + '</strong></p>\n      <p>' + esc(d.dg.story) + '</p>\n    </section>\n' +
+    '    <section class="card" aria-labelledby="src-h"><h2 id="src-h">出典與典故</h2>\n      <p><strong>' + esc(d.dg.source) + '</strong></p>\n      <p>' + esc(storyOf(slug)) + '</p>\n    </section>\n' +
     '    <section class="card" aria-labelledby="num-h"><h2 id="num-h">開局數字</h2>\n      <ul class="stats">\n' +
     statItems(d).map((x) => "        <li><b>" + esc(x[0]) + "</b><span>" + esc(x[1]) + "</span></li>").join("\n") + '\n      </ul>\n' +
-    '      <p style="margin-top:10px">' + esc(d.st.highlight) + '。</p>\n' +
+    '      <p style="margin-top:10px">' + esc(highlightOf(slug)) + '。</p>\n' +
     d.st.detail.slice(0, 2).map((x) => "      <p>" + esc(x) + "</p>").join("\n") + '\n' +
     '      <p>以上數字來自引擎對起手局面搜索 ' + d.st.root.depth + ' 層的逐手驗證。</p>\n    </section>\n' +
     '    <section class="card" aria-labelledby="trap-h"><h2 id="trap-h">常見陷阱</h2>\n      <ul>\n' + traps.map((x) => "        <li>" + esc(x) + "</li>").join("\n") + '\n      </ul>\n    </section>\n' +
@@ -212,7 +219,7 @@ function indexPage() {
     h += '    <h2 class="group-title">' + g.label + '（' + g.slugs.length + ' 局）</h2>\n    <p class="lead">' + g.note + '</p>\n    <div class="grid">\n';
     for (const s of g.slugs) {
       const d = data[s];
-      h += '      <article class="pcard">\n        <a href="./' + s + '.html"><img src="./img/' + s + '.webp" width="720" height="826" loading="lazy" alt="《' + esc(d.title) + '》起始局面" /></a>\n        <h3>《' + esc(d.title) + '》</h3>\n        <p class="src">' + esc(d.dg.source) + '</p>\n        <p class="hl">' + esc(d.st.highlight) + '</p>\n        <div class="btns"><a href="./' + s + '.html">看這局解析</a><a class="play" href="../?puzzle=' + s + '">立即挑戰</a></div>\n      </article>\n';
+      h += '      <article class="pcard">\n        <a href="./' + s + '.html"><img src="./img/' + s + '.webp" width="720" height="826" loading="lazy" alt="《' + esc(d.title) + '》起始局面" /></a>\n        <h3>《' + esc(d.title) + '》</h3>\n        <p class="src">' + esc(d.dg.source) + '</p>\n        <p class="hl">' + esc(highlightOf(s)) + '</p>\n        <div class="btns"><a href="./' + s + '.html">看這局解析</a><a class="play" href="../?puzzle=' + s + '">立即挑戰</a></div>\n      </article>\n';
     }
     h += '    </div>\n';
   }
