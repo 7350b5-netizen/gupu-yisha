@@ -8,6 +8,13 @@
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#1a120c" />
+  <script>
+    /* V5.23: apply saved board theme before first paint (zero FOUC; classic loads zero extra assets). */
+    try {
+      var _t = new URLSearchParams(location.search || "").get("theme") || localStorage.getItem("gupu_board_theme") || "";
+      if (/^(starwars|ink|park|macaron|kyoto|parchment|garden|tile)$/.test(_t)) document.documentElement.dataset.theme = _t;
+    } catch (e) {}
+  </script>
   <meta name="description" content="古譜一殺（古谱一杀）：免費、免安裝的線上象棋古譜殘局遊戲，手機與電腦打開瀏覽器就能玩。收錄七星聚會、蚯蚓降龍、野馬操田、千里獨行等 13 局名局，每局附出典典故，著法經引擎逐手驗證。" />
   <title>古譜一殺｜免費線上象棋古譜殘局・13 局名局互動挑戰</title>
   <link rel="canonical" href="https://rayimagestudio.com/gupu-yisha/" />
@@ -32,9 +39,10 @@
   <link rel="preload" href="./assets/v5/board-frame.svg?v=v5.2" as="image" type="image/svg+xml" />
   <link rel="preload" href="./assets/v52/piece-matte.svg?v=v5.2" as="image" type="image/svg+xml" />
   <link rel="preload" href="./assets/v52/btn-tile-walnut.svg?v=v5.2" as="image" type="image/svg+xml" />
-  <link rel="stylesheet" href="./css/app.css?v=v5.22" />
+  <link rel="stylesheet" href="./css/app.css?v=v5.23" />
   <link rel="stylesheet" href="./css/fx.css?v=v5.16" />
-  <link rel="stylesheet" href="./css/community.css?v=v5.17" />
+  <link rel="stylesheet" href="./css/community.css?v=v5.23" />
+  <link rel="stylesheet" href="./css/themes.css?v=v5.23" />
   <!-- SEO: 關於古譜一殺（頁底說明＋常見問題） -->
   <style>
     .about-site {
@@ -178,6 +186,7 @@
   <nav class="mode-tabs" aria-label="遊戲模式" data-testid="mode-tabs">
     <a class="mode-tab" data-mode="puzzles" data-testid="mode-tab-puzzles" aria-current="page">古譜殘局</a>
     <a class="mode-tab" data-mode="full" data-testid="mode-tab-full" href="./duiyi.html">江湖全盤</a>
+    <button type="button" id="theme-toggle" class="theme-toggle" data-testid="theme-toggle" aria-label="風格"><svg class="theme-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 0 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12a1 1 0 0 1 0-2h4a5 5 0 0 0 5-5c0-3.3-3.6-6-9-6zm-4.5 8.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-3.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm4.5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 3a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg><span class="theme-toggle-label">風格</span></button>
   </nav>
   <div id="game" class="shell" data-busy="0" data-status="playing" data-turn="0" data-fallback="0">
     <main class="main">
@@ -221,7 +230,10 @@
         <p id="diangu-story" class="diangu-story" data-testid="diangu-story">「七星聚會」是江湖四大名局之首，俗稱「鬥七星」。紅黑雙方各有七子，所以叫「七星」，寓意多認為指北斗七星。它收在清代《百局象棋譜》《竹香齋象戲譜》等名譜裡。相傳江湖藝人常在街頭擺這局，看似紅方有勝機，其實陷阱四伏。古譜結論是紅先和。</p>
       </section>
 
-      <p id="global-top" class="global-top" data-testid="global-top" data-state="loading" aria-live="polite">全球累計人次挑戰・載入中…</p>
+      <button type="button" id="global-top-btn" class="global-top-btn" data-testid="global-top-btn" aria-haspopup="dialog" aria-controls="stats-modal">
+        <span id="global-top" class="global-top" data-testid="global-top" data-state="loading" aria-live="polite">全球累計人次挑戰・載入中…</span>
+        <span class="global-top-pill" data-testid="global-top-pill">點開查看</span>
+      </button>
 
       <div id="engine-wrap" class="engine-wrap" data-testid="engine-wrap" hidden>
         <button type="button" id="engine-plaque" class="engine-plaque" data-testid="engine-plaque" aria-expanded="false" aria-controls="engine-detail">
@@ -432,24 +444,7 @@
         </a>
       </details>
 
-      <!-- V5.22: 戰績區塊預設收合，讓手機往下滑時先看到「古譜書庫」 -->
-      <details class="stats-fold" data-testid="stats-fold">
-        <summary class="stats-fold-summary" data-testid="stats-toggle">
-          <span class="stats-fold-label">本機戰績・全球排行榜・最近挑戰（點開查看）</span>
-          <span class="stats-fold-state" aria-hidden="true"><span class="stats-fold-open-hint">點開</span><span class="stats-fold-close-hint">收合</span></span>
-          <span class="stats-fold-chevron" aria-hidden="true"></span>
-        </summary>
-        <section class="panel">
-          <h2>本機戰績</h2>
-          <p id="local-count" data-testid="local-count">本機已挑戰 0 局</p>
-          <p id="remote-banner" class="banner" data-testid="remote-banner">全球累計挑戰次數 &amp; 全球排行榜即將接通</p>
-          <h2 id="global-board-title" class="global-title" data-testid="global-board-title">全球排行榜<span id="global-board-scope" class="global-scope">各地棋客同榜較勁</span></h2>
-          <ol id="leaderboard" class="board-list" data-testid="leaderboard" aria-labelledby="global-board-title"></ol>
-          <!-- V5.10: 最近挑戰 (read-only; built from each puzzle's public leaderboard rows: region・nickname, puzzle, result, time) -->
-          <h2 id="recent-title" class="global-title recent-title" data-testid="recent-title">最近挑戰<span class="global-scope">各局最新戰況</span></h2>
-          <ol id="recent-feed" class="recent-feed" data-testid="recent-feed" aria-labelledby="recent-title" aria-live="polite"><li class="recent-empty">載入中…</li></ol>
-        </section>
-      </details>
+      
 
 
       <nav class="follow" aria-labelledby="follow-title" data-testid="channel-footer">
@@ -548,10 +543,10 @@
   </div>
 
   <noscript><p class="boot-error">請開啟 JavaScript，才能擺上古譜殘局。</p></noscript>
-  <script type="module" src="./js/app.js?v=v5.22"></script>
-  <script type="module" src="./js/mode-tabs.js?v=v5.19"></script>
+  <script type="module" src="./js/app.js?v=v5.23"></script>
+  <script type="module" src="./js/mode-tabs.js?v=v5.23"></script>
   <script type="module" src="./js/share-index.js?v=v5.21"></script>
-  <script type="module" src="./js/community.js?v=v5.22"></script>
+  <script type="module" src="./js/community.js?v=v5.23"></script>
 
 
   <!-- SEO: 關於古譜一殺（可見說明，放在遊戲區塊之後、落款之前，不影響棋盤與按鈕） -->
@@ -585,5 +580,28 @@
     <p class="credits-line">監製：閎叡　｜　製作：Koko</p>
     <p class="credits-ver" data-testid="site-version">v5.16</p>
   </footer>
+
+  <!-- V5.23: 全球排行榜・本機戰績・最近挑戰彈窗（點頂部全球累計列即開） -->
+  <div id="stats-modal" class="stats-modal" data-testid="stats-modal" role="dialog" aria-modal="true" aria-labelledby="stats-modal-title" hidden>
+    <div class="stats-modal-card">
+      <div class="stats-modal-head">
+        <h2 id="stats-modal-title" class="stats-modal-title">全球排行榜・本機戰績・最近挑戰</h2>
+        <button type="button" id="stats-modal-close" class="stats-modal-close" data-testid="stats-modal-close" aria-label="關閉">✕</button>
+      </div>
+      <div class="stats-modal-body">
+        <section class="panel">
+          <h2>本機戰績</h2>
+          <p id="local-count" data-testid="local-count">本機已挑戰 0 局</p>
+          <p id="remote-banner" class="banner" data-testid="remote-banner">全球累計挑戰次數 &amp; 全球排行榜即將接通</p>
+          <h2 id="global-board-title" class="global-title" data-testid="global-board-title">全球排行榜<span id="global-board-scope" class="global-scope">各地棋客同榜較勁</span></h2>
+          <ol id="leaderboard" class="board-list" data-testid="leaderboard" aria-labelledby="global-board-title"></ol>
+          <!-- V5.10: 最近挑戰 (read-only; built from each puzzle's public leaderboard rows: region・nickname, puzzle, result, time) -->
+          <h2 id="recent-title" class="global-title recent-title" data-testid="recent-title">最近挑戰<span class="global-scope">各局最新戰況</span></h2>
+          <ol id="recent-feed" class="recent-feed" data-testid="recent-feed" aria-labelledby="recent-title" aria-live="polite"><li class="recent-empty">載入中…</li></ol>
+        </section>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>

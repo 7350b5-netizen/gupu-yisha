@@ -1,5 +1,6 @@
-import { dict as i18nDict, onLangChange as onI18nChange } from "./i18n.js?v=v5.19";
-import { dyd } from "./i18n-dyn.js?v=v5.17";
+import { dict as i18nDict, onLangChange as onI18nChange } from "./i18n.js?v=v5.23";
+import { getPieceHref, hasPieceSet, initThemeUI } from "./themes.js?v=v5.23";
+import { dyd } from "./i18n-dyn.js?v=v5.23";
 /**
  * V5.13：終局匿名紀錄＋江湖戰績榜＋我的戰績（js/duiyi-stats.js）。
  * V5.10 江湖對弈：從開局下一整盤（玩家執紅，黑方由瀏覽器內的引擎走）。
@@ -12,7 +13,7 @@ import { ENGINE_STATE, engineAnalyse, lowDataConnection, preloadEngine } from ".
 import { fxAfterMove, showCheckFx, showMateFx } from "./fx.js?v=v5.13";
 import { isDiscoveredCheck, renderCallout } from "./callout.js?v=v5.16"; // V5.15 共用印章組件
 import { isMuted, playCapture, playCheck, playClick, playLoss, playWin, setMuted, wireAudioUnlock } from "./sfx.js?v=v5.4";
-import { DY, apiStats, copyText, detectSource, initPanels, onLevelChanged, randomId, readStats, recordFinish, submitGame, wireResultCard } from "./duiyi-stats.js?v=v5.13";
+import { DY, apiStats, copyText, detectSource, initPanels, onLevelChanged, randomId, readStats, recordFinish, submitGame, wireResultCard } from "./duiyi-stats.js?v=v5.23";
 
 const CELL = 48;
 const LEFT = 41;
@@ -68,7 +69,9 @@ let liftedSq = null;
 /** One photographic turned-wood disc (blank cutout image) with crisp programmatic engraved glyph. */
 function pieceNode(piece, extra) {
   const red = pieceColor(piece) === "w";
-  const g = el("g", { class: "piece " + (red ? "red" : "black") + (extra ? " " + extra : "") });
+  // V5.23 pieceSet themes: the glyph is engraved in the per-piece artwork, so the SVG text overlay is hidden visually (kept in the DOM).
+  const pieceArt = hasPieceSet() && (getPieceHref(red, piece) || "").includes("/pieces/");
+  const g = el("g", { class: "piece " + (red ? "red" : "black") + (pieceArt ? " piece-art" : "") + (extra ? " " + extra : "") });
   // Top-left key light: wide feathered cast shadow + tight contact shadow, both falling bottom-right.
   // Top-left studio key light: velvety wide cast shadow + soft contact shadow, both falling bottom-right.
   // V5.1: the AI disc carries its own contact shadow; one extra wide, heavily feathered cast shadow
@@ -76,7 +79,15 @@ function pieceNode(piece, extra) {
   g.append(el("ellipse", { cx: 6, cy: BODY_DY + 8.5, rx: RAD, ry: RAD - 2, class: "pshadow pshadow-cast51", filter: "url(#castShadow)" }));
   g.append(el("ellipse", { cx: 2, cy: BODY_DY + 3, rx: RAD - 1.5, ry: RAD - 2, class: "pshadow pshadow-contact52", filter: "url(#contactShadow)" }));
   const lift = el("g", { class: "lift" });
-  lift.append(el("image", {
+  const customHref = getPieceHref(red, piece);
+  lift.append(el("image", customHref ? {
+    href: customHref,
+    x: -24.5,
+    y: -24.5,
+    width: 49.0,
+    height: 49.0,
+    class: "disc-img",
+  } : {
     href: "./assets/v52/piece-matte.svg?v=v5.2", // one shared AI-generated matte boxwood blank; only the glyph colour differs
     x: PIECE_OX,
     y: PIECE_OY,
@@ -187,7 +198,7 @@ function renderBoard() {
   }
 
   const midY = (Y(5) + Y(4)) / 2;
-  for (const [tx, word] of [[X(1.75), "楚河"], [X(6.25), "漢界"]]) {
+  for (const [tx, word] of [[X(2.42), "楚河"], [X(6.58), "漢界"]]) {
     root.append(el("text", { x: tx, y: midY + 0.9, class: "river-hi", "text-anchor": "middle", "dominant-baseline": "central", text: word }));
     root.append(el("text", { x: tx, y: midY, class: "river", "text-anchor": "middle", "dominant-baseline": "central", text: word }));
   }
@@ -881,3 +892,7 @@ function boot() {
 }
 
 boot();
+
+// V5.23: 9-theme board & full-page switcher
+initThemeUI();
+window.addEventListener("gupu:themechange", () => { renderBoard(); });

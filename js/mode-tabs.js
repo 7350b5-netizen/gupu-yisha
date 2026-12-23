@@ -3,7 +3,7 @@
  * Plain links only: no routing, no interception of ?puzzle=... links.
  * Keeps ?lang=... when the current URL carries one; otherwise the saved language (localStorage) carries over.
  */
-import { getLang, onLangChange } from "./i18n.js?v=v5.19";
+import { getLang, onLangChange } from "./i18n.js?v=v5.23";
 
 const LABELS = {
   "zh-TW": { nav: "遊戲模式", puzzles: "古譜殘局", full: "江湖全盤" },

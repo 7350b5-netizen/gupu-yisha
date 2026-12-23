@@ -4,6 +4,13 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#1a120c" />
+  <script>
+    /* V5.23: apply saved board theme before first paint (zero FOUC; classic loads zero extra assets). */
+    try {
+      var _t = new URLSearchParams(location.search || "").get("theme") || localStorage.getItem("gupu_board_theme") || "";
+      if (/^(starwars|ink|park|macaron|kyoto|parchment|garden|tile)$/.test(_t)) document.documentElement.dataset.theme = _t;
+    } catch (e) {}
+  </script>
   <title>江湖對弈・古譜一殺</title>
   <meta name="description" content="古譜一殺・江湖對弈：從開局下一整盤象棋，你執紅，三種難度（初入江湖、小有名氣、古譜高手）。" />
   <meta property="og:title" content="江湖對弈・古譜一殺" />
@@ -13,16 +20,18 @@
   <link rel="apple-touch-icon" href="./assets/logo.svg" />
   <link rel="preload" href="./assets/v5/board-frame.svg?v=v5.2" as="image" type="image/svg+xml" />
   <link rel="preload" href="./assets/v52/piece-matte.svg?v=v5.2" as="image" type="image/svg+xml" />
-  <link rel="stylesheet" href="./css/app.css?v=v5.22" />
+  <link rel="stylesheet" href="./css/app.css?v=v5.23" />
   <link rel="stylesheet" href="./css/fx.css?v=v5.16" />
   <link rel="stylesheet" href="./css/duiyi.css?v=v5.17.2" />
-  <link rel="stylesheet" href="./css/community.css?v=v5.17" />
+  <link rel="stylesheet" href="./css/community.css?v=v5.23" />
+  <link rel="stylesheet" href="./css/themes.css?v=v5.23" />
 </head>
 <body class="duiyi-page">
   <!-- V5.18: top dual-tab switcher -->
   <nav class="mode-tabs" aria-label="遊戲模式" data-testid="mode-tabs">
     <a class="mode-tab" data-mode="puzzles" data-testid="mode-tab-puzzles" href="./">古譜殘局</a>
     <a class="mode-tab" data-mode="full" data-testid="mode-tab-full" aria-current="page">江湖全盤</a>
+    <button type="button" id="theme-toggle" class="theme-toggle" data-testid="theme-toggle" aria-label="風格"><svg class="theme-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 0 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12a1 1 0 0 1 0-2h4a5 5 0 0 0 5-5c0-3.3-3.6-6-9-6zm-4.5 8.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-3.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm4.5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 3a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg><span class="theme-toggle-label">風格</span></button>
   </nav>
   <div id="game" class="shell dy-shell" data-status="playing">
     <main class="main dy-main">
@@ -139,10 +148,10 @@
   </div>
 
   <noscript><p class="boot-error">請開啟 JavaScript，才能下棋。</p></noscript>
-  <script type="module" src="./js/duiyi.js?v=v5.22"></script>
+  <script type="module" src="./js/duiyi.js?v=v5.23"></script>
   <script type="module" src="./js/share-duiyi.js?v=v5.17.2"></script>
   <script type="module" src="./js/scroll-hint-duiyi.js?v=v5.17.1"></script>
-  <script type="module" src="./js/community.js?v=v5.22"></script>
+  <script type="module" src="./js/community.js?v=v5.23"></script>
   <!-- V5.15: 手機往下滑提示（與古譜殘局頁同款 .scroll-hint） -->
   <div id="scroll-hint" class="scroll-hint" data-testid="scroll-hint" aria-hidden="true" hidden>
     <span class="scroll-hint-pill"><span class="scroll-hint-text">往下滑，看戰績與江湖榜</span><svg class="scroll-hint-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v13M6.5 11.5 12 17l5.5-5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
@@ -153,6 +162,6 @@
     <p class="credits-line">監製：閎叡　｜　製作：Koko</p>
     <p class="credits-ver" data-testid="site-version">v5.16</p>
   </footer>
-  <script type="module" src="./js/mode-tabs.js?v=v5.19"></script>
+  <script type="module" src="./js/mode-tabs.js?v=v5.23"></script>
 </body>
 </html>

@@ -1,0 +1,4417 @@
+/* ===================== V5.23 「換棋盤」9套主題系統（整頁頭到尾同步變身） ===================== */
+
+/* Top bar layout: 古譜殘局 | 江湖全盤 | 換棋盤 */
+.mode-tabs {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: stretch;
+}
+
+button.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 6px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(230, 196, 126, 0.45);
+  background: linear-gradient(180deg, rgba(96, 62, 32, 0.85), rgba(54, 33, 16, 0.92));
+  color: #f6e0ae;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.22), 0 1px 4px rgba(0, 0, 0, 0.3);
+  -webkit-tap-highlight-color: transparent;
+  transition: filter 0.14s ease, transform 0.12s ease;
+}
+button.theme-toggle:hover { filter: brightness(1.1); }
+button.theme-toggle:active { transform: translateY(1px); filter: brightness(0.95); }
+button.theme-toggle .theme-ico {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: currentColor;
+}
+@media (max-width: 380px) {
+  button.theme-toggle { padding: 6px 8px; font-size: 12.5px; gap: 4px; }
+  button.theme-toggle .theme-ico { width: 14px; height: 14px; }
+}
+
+/* Theme picker modal */
+.theme-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(8, 6, 4, 0.76);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.theme-modal-card {
+  width: min(520px, 100%);
+  max-height: min(86vh, 720px);
+  overflow-y: auto;
+  padding: 16px 16px 18px;
+  border-radius: 18px;
+  background: var(--th-modal-bg, #221710);
+  border: 1px solid var(--th-border, rgba(214, 170, 100, 0.45));
+  color: var(--th-ink, #f4ead8);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+.theme-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.theme-modal-title {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--th-ink, #f8e5bc);
+}
+.theme-modal-sub {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: var(--th-ink-dim, #cbbba3);
+}
+.theme-modal-close {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--th-border, rgba(214, 170, 100, 0.45));
+  background: var(--th-surface-2, rgba(255, 255, 255, 0.08));
+  color: var(--th-ink, #f4ead8);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+}
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 350px) {
+  .theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+button.theme-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-height: 0;
+  padding: 7px 6px 9px;
+  border-radius: 13px;
+  border: 1.5px solid var(--th-border, rgba(214, 170, 100, 0.3));
+  background: var(--th-surface-2, rgba(38, 25, 16, 0.85));
+  color: var(--th-ink, #f4ead8);
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+button.theme-card:hover { transform: translateY(-2px); filter: brightness(1.05); }
+button.theme-card.is-active,
+button.theme-card[aria-pressed="true"] {
+  border-color: var(--th-accent, #f2c86b);
+  box-shadow: 0 0 0 2px var(--th-accent, #f2c86b), 0 6px 16px rgba(0, 0, 0, 0.3);
+}
+.theme-thumb-wrap {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 466 / 533;
+  border-radius: 8px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.18);
+}
+.theme-thumb {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.theme-active-badge {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  display: none;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--th-accent, #f2c86b);
+  color: var(--th-cta-ink, #221408);
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+button.theme-card.is-active .theme-active-badge,
+button.theme-card[aria-pressed="true"] .theme-active-badge {
+  display: inline-block;
+}
+.theme-card-name {
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--th-ink, #f4ead8);
+}
+.theme-card-tag {
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--th-ink-dim, #cbbba3);
+}
+
+/* =========================================================================================
+   SHARED FULL-PAGE OVERRIDES WHEN ANY CUSTOM THEME IS ACTIVE (html[data-theme])
+   ========================================================================================= */
+html[data-theme] {
+  --bg: var(--th-bg);
+  --bg-2: var(--th-surface);
+  --ink: var(--th-ink);
+  --ink-dim: var(--th-ink-dim);
+  --gold: var(--th-accent);
+  --champagne: var(--th-ink);
+  --line: var(--th-border);
+  --panel: var(--th-surface);
+  color-scheme: var(--th-scheme, dark);
+}
+
+html[data-theme] body::before {
+  background: var(--th-bg) var(--th-bg-img) center top / cover no-repeat !important;
+}
+html[data-theme] body {
+  background-color: var(--th-bg) !important;
+  background-image: var(--th-bg-img) !important;
+  background-position: center top !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed !important;
+  color: var(--th-ink) !important;
+}
+
+/* Board art + crisp SVG lines/text/pieces */
+html[data-theme] #board {
+  background-color: transparent !important;
+  background-image: var(--th-board-img) !important;
+  background-position: center !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border-radius: 14px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34);
+}
+html[data-theme] #board .frame {
+  stroke: var(--th-grid) !important;
+  stroke-width: 1.65 !important;
+  fill: none !important;
+  opacity: 0.92;
+}
+html[data-theme] #board .grid {
+  stroke: var(--th-grid) !important;
+  stroke-width: 1.15 !important;
+  opacity: 0.88;
+}
+html[data-theme] #board .grid-hi {
+  stroke: var(--th-grid-hi) !important;
+  opacity: 0.55;
+}
+html[data-theme] #board .star {
+  stroke: var(--th-grid) !important;
+  stroke-width: 1.15 !important;
+  opacity: 0.86;
+}
+html[data-theme] #board .river {
+  fill: var(--th-river) !important;
+  paint-order: stroke;
+  stroke: var(--th-river-stroke, transparent);
+  stroke-width: var(--th-river-stroke-w, 0);
+  stroke-linejoin: round;
+}
+html[data-theme] #board .river-hi {
+  display: none;
+}
+html[data-theme] #board .legend {
+  fill: var(--th-legend) !important;
+  opacity: 0.86;
+  font-weight: 700;
+}
+html[data-theme] #board .piece.red .glyph {
+  fill: var(--th-red-glyph) !important;
+  font-weight: 800;
+}
+html[data-theme] #board .piece.black .glyph {
+  fill: var(--th-black-glyph) !important;
+  font-weight: 800;
+}
+html[data-theme] #board .piece .glyph-sh {
+  fill: var(--th-glyph-sh, rgba(0, 0, 0, 0.45)) !important;
+}
+html[data-theme] #board .piece .glyph-hi {
+  display: none;
+}
+html[data-theme] #board .selected-ring {
+  stroke: var(--th-sel-ring) !important;
+  stroke-width: 3 !important;
+}
+html[data-theme] #board .legal-dot,
+html[data-theme] #board .dot {
+  fill: var(--th-dot, var(--th-sel-ring)) !important;
+}
+html[data-theme] #board .pshadow-cast51 {
+  opacity: 0.34 !important;
+}
+html[data-theme] #board .pshadow-contact52 {
+  opacity: 0.45 !important;
+}
+
+/* Mode tabs & theme toggle */
+html[data-theme] .mode-tabs {
+  background: var(--th-nav-bg) !important;
+  border-color: var(--th-border) !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16) !important;
+}
+html[data-theme] .mode-tab {
+  color: var(--th-ink-dim) !important;
+}
+html[data-theme] .mode-tab[aria-current="page"] {
+  background: var(--th-cta-bg) !important;
+  color: var(--th-cta-ink) !important;
+  border-color: var(--th-cta-border, var(--th-border)) !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22) !important;
+}
+html[data-theme] button.theme-toggle {
+  background: var(--th-btn-bg) !important;
+  border-color: var(--th-btn-border) !important;
+  color: var(--th-btn-ink) !important;
+}
+
+/* Header & brand */
+html[data-theme] header.top h2#title,
+html[data-theme] header.top h1#title,
+html[data-theme] .brand-tag {
+  color: var(--th-ink) !important;
+  text-shadow: var(--th-title-shadow, none) !important;
+}
+html[data-theme] .sub,
+html[data-theme] .brand-line .sub {
+  color: var(--th-ink-dim) !important;
+}
+html[data-theme] .chip,
+html[data-theme] .purity,
+html[data-theme] .purity.assisted,
+html[data-theme] .diangu-toggle {
+  background: var(--th-btn-bg) !important;
+  border-image: none !important;
+  border: 1px solid var(--th-btn-border) !important;
+  border-radius: 999px !important;
+  color: var(--th-btn-ink) !important;
+  padding: 7px 14px !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+}
+html[data-theme] .diangu-toggle { padding: 2px 10px !important; }
+
+/* Language switcher */
+html[data-theme] .lang-switch {
+  background: var(--th-surface) !important;
+  border-color: var(--th-border) !important;
+}
+html[data-theme] .lang-btn {
+  color: var(--th-ink-dim) !important;
+  background: transparent !important;
+}
+html[data-theme] .lang-btn[aria-pressed="true"] {
+  background: var(--th-cta-bg) !important;
+  color: var(--th-cta-ink) !important;
+}
+
+/* Top CTA & Video bar */
+html[data-theme] button.share-friend {
+  background: var(--th-cta-bg) !important;
+  border-color: var(--th-cta-border, var(--th-btn-border)) !important;
+  color: var(--th-cta-ink) !important;
+  text-shadow: none !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+}
+html[data-theme] button.share-friend .share-ico {
+  fill: var(--th-cta-ink) !important;
+}
+html[data-theme] a.yt-cta,
+html[data-theme] a.main-yt,
+html[data-theme] a.main-ig,
+html[data-theme] a.dy-back {
+  background: var(--th-btn-bg) !important;
+  border-image: none !important;
+  border: 1.5px solid var(--th-btn-border) !important;
+  border-radius: 999px !important;
+  color: var(--th-btn-ink) !important;
+  padding: 9px 14px !important;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+html[data-theme] a.ig-post {
+  background: var(--th-ig-bg, var(--th-btn-bg)) !important;
+  border: 1.5px solid var(--th-ig-border, var(--th-btn-border)) !important;
+  color: var(--th-ig-ink, var(--th-btn-ink)) !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+}
+
+/* Global stats pill & Engine plaque */
+html[data-theme] .global-top {
+  background: var(--th-global-bg, var(--th-surface)) !important;
+  border-image: none !important;
+  border: 1.5px solid var(--th-global-border, var(--th-border)) !important;
+  border-radius: 12px !important;
+  color: var(--th-global-ink, var(--th-ink)) !important;
+  padding: 7px 16px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+html[data-theme] .global-top::before {
+  background-color: transparent !important;
+  filter: var(--th-ico-filter, none) !important;
+}
+html[data-theme] .engine-plaque {
+  background: var(--th-engine-bg, var(--th-surface)) !important;
+  border-image: none !important;
+  border: 1.5px solid var(--th-engine-border, var(--th-border)) !important;
+  border-radius: 12px !important;
+  color: var(--th-engine-ink, var(--th-ink)) !important;
+  padding: 9px 26px 9px 14px !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+html[data-theme] .engine-plaque .ep-label,
+html[data-theme] .engine-plaque .ep-line1,
+html[data-theme] .engine-plaque .ep-line2,
+html[data-theme] .engine-plaque b,
+html[data-theme] .engine-plaque .ep-caret {
+  color: var(--th-engine-ink, var(--th-ink)) !important;
+}
+html[data-theme] .engine-detail,
+html[data-theme] .diangu-card,
+html[data-theme] .goal,
+html[data-theme] .dy-blurb,
+html[data-theme] .dy-status,
+html[data-theme] .dy-record {
+  background: var(--th-surface) !important;
+  border-color: var(--th-border) !important;
+  color: var(--th-ink) !important;
+}
+html[data-theme] .diangu-source { color: var(--th-accent) !important; }
+html[data-theme] .diangu-story { color: var(--th-ink) !important; }
+
+/* Bottom 4/5 Action Buttons (悔棋 / 重開 / 提示 / 音效 / 覆盤) */
+html[data-theme] .controls button,
+html[data-theme] .rv-bar button {
+  background: var(--th-tile-bg) !important;
+  border-image: none !important;
+  border: 1.5px solid var(--th-tile-border) !important;
+  border-radius: 15px !important;
+  color: var(--th-tile-ink) !important;
+  padding: 10px 6px 9px !important;
+  box-shadow: var(--th-tile-shadow, 0 4px 0 rgba(0, 0, 0, 0.28), 0 6px 14px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35)) !important;
+}
+html[data-theme] .controls button .btn-label,
+html[data-theme] .rv-bar button .rv-label {
+  color: var(--th-tile-ink) !important;
+  text-shadow: none !important;
+}
+html[data-theme] .controls button .ico {
+  filter: var(--th-ico-filter, none) !important;
+}
+html[data-theme] .review-open {
+  background: var(--th-tile-bg) !important;
+  border-image: none !important;
+  border: 1.5px solid var(--th-tile-border) !important;
+  border-radius: 14px !important;
+  color: var(--th-tile-ink) !important;
+  padding: 11px 18px !important;
+  box-shadow: var(--th-tile-shadow, 0 4px 0 rgba(0, 0, 0, 0.26), 0 6px 14px rgba(0, 0, 0, 0.2)) !important;
+}
+
+/* Panels, 古譜書庫, Puzzle Cards, Stats Fold, Leaderboard, Recent Feed, About Site, Duiyi Panels */
+html[data-theme] .library,
+html[data-theme] .stats-fold,
+html[data-theme] .panel,
+html[data-theme] .dy-panel,
+html[data-theme] .review,
+html[data-theme] .about-site .about-card,
+html[data-theme] .sheet,
+html[data-theme] .dy-result-card {
+  background: var(--th-surface) !important;
+  border-image: none !important;
+  border: 1.5px solid var(--th-border) !important;
+  border-radius: 16px !important;
+  color: var(--th-ink) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16) !important;
+}
+html[data-theme] .library > summary,
+html[data-theme] .stats-fold > summary {
+  background: var(--th-surface-2) !important;
+  border-color: var(--th-border) !important;
+  color: var(--th-ink) !important;
+}
+html[data-theme] .library-title,
+html[data-theme] .stats-fold-title,
+html[data-theme] .panel h2,
+html[data-theme] .dy-panel h2,
+html[data-theme] .about-card h2,
+html[data-theme] .about-card h3,
+html[data-theme] .rv-eyebrow,
+html[data-theme] .rv-cn {
+  color: var(--th-ink) !important;
+}
+html[data-theme] .clear-progress,
+html[data-theme] .stats-fold-sub,
+html[data-theme] .dy-panel-note,
+html[data-theme] .about-card p,
+html[data-theme] .about-card li,
+html[data-theme] .rv-eval,
+html[data-theme] .rv-comment {
+  color: var(--th-ink-dim) !important;
+}
+html[data-theme] button.card,
+html[data-theme] .card {
+  background: var(--th-card-bg, var(--th-surface-2)) !important;
+  border-image: none !important;
+  border: 1.5px solid var(--th-border) !important;
+  border-radius: 14px !important;
+  color: var(--th-ink) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12) !important;
+}
+html[data-theme] button.card[aria-current="true"] {
+  border-color: var(--th-accent) !important;
+  box-shadow: 0 0 0 2px var(--th-accent) !important;
+}
+html[data-theme] button.card h3,
+html[data-theme] .card h3 { color: var(--th-ink) !important; }
+html[data-theme] button.card p,
+html[data-theme] .card p,
+html[data-theme] .card .card-source { color: var(--th-ink-dim) !important; }
+html[data-theme] a.card-video {
+  background: var(--th-btn-bg) !important;
+  border-color: var(--th-btn-border) !important;
+  color: var(--th-btn-ink) !important;
+}
+html[data-theme] .mode-entry {
+  background: var(--th-surface-2) !important;
+  border-color: var(--th-border) !important;
+  color: var(--th-ink) !important;
+}
+html[data-theme] .mode-entry-title { color: var(--th-ink) !important; }
+html[data-theme] .mode-entry-kicker,
+html[data-theme] .mode-entry-sub { color: var(--th-ink-dim) !important; }
+html[data-theme] .mode-entry-cta {
+  background: var(--th-cta-bg) !important;
+  color: var(--th-cta-ink) !important;
+}
+
+/* Stats, Leaderboard, Recent Feed, Duiyi Levels & Buttons */
+html[data-theme] .stat,
+html[data-theme] .lb li,
+html[data-theme] .recent-feed li,
+html[data-theme] .dy-mine-card,
+html[data-theme] .dy-lb-list li,
+html[data-theme] .rv-card {
+  background: var(--th-surface-2) !important;
+  border-color: var(--th-border) !important;
+  color: var(--th-ink) !important;
+}
+html[data-theme] .stat b,
+html[data-theme] .recent-feed .rf-who,
+html[data-theme] .recent-feed .rf-what b,
+html[data-theme] .lb-name { color: var(--th-ink) !important; }
+html[data-theme] .stat span,
+html[data-theme] .recent-feed .rf-when,
+html[data-theme] .recent-feed .rf-what,
+html[data-theme] .recent-feed .rf-times,
+html[data-theme] .lb-meta,
+html[data-theme] #local-count,
+html[data-theme] .dy-lb-sum { color: var(--th-ink-dim) !important; }
+
+html[data-theme] .dy-levels button,
+html[data-theme] .dy-lb-tabs button,
+html[data-theme] .rv-lines button,
+html[data-theme] .rv-exit,
+html[data-theme] .sheet button,
+html[data-theme] .dy-r-actions button,
+html[data-theme] .dy-r-actions a {
+  background: var(--th-btn-bg) !important;
+  border-image: none !important;
+  border: 1.5px solid var(--th-btn-border) !important;
+  color: var(--th-btn-ink) !important;
+  border-radius: 12px !important;
+}
+html[data-theme] .dy-levels button[aria-pressed="true"],
+html[data-theme] .dy-lb-tabs button[aria-selected="true"],
+html[data-theme] .rv-lines button[aria-pressed="true"] {
+  background: var(--th-cta-bg) !important;
+  color: var(--th-cta-ink) !important;
+  border-color: var(--th-cta-border, var(--th-accent)) !important;
+}
+html[data-theme] .scroll-hint-pill {
+  background: var(--th-btn-bg) !important;
+  border-color: var(--th-btn-border) !important;
+  color: var(--th-btn-ink) !important;
+}
+html[data-theme] input[type="text"] {
+  background: var(--th-surface-2) !important;
+  border-color: var(--th-border) !important;
+  color: var(--th-ink) !important;
+}
+html[data-theme] .about-card a { color: var(--th-accent) !important; }
+
+/* =========================================================================================
+   8 INDIVIDUAL THEME PALETTES (MATCHING RAY'S 8 CONCEPT IMAGES 1:1)
+   ========================================================================================= */
+
+/* 1. STARWARS — 星戰星艦甲板風 (DARK) */
+html[data-theme="starwars"] {
+  --th-scheme: dark;
+  --th-bg: #14263b;
+  --th-bg-img: url("../assets/themes/starwars/bg.webp?v=v5.23");
+  --th-board-img: url("../assets/themes/starwars/board.webp?v=v5.23");
+  --th-nav-bg: linear-gradient(180deg, rgba(28, 48, 72, 0.94), rgba(18, 33, 52, 0.96));
+  --th-surface: rgba(24, 43, 66, 0.93);
+  --th-surface-2: rgba(36, 58, 86, 0.9);
+  --th-modal-bg: #172a40;
+  --th-border: rgba(132, 186, 236, 0.38);
+  --th-ink: #eef6ff;
+  --th-ink-dim: #b4cce4;
+  --th-accent: #f3c663;
+  --th-cta-bg: linear-gradient(180deg, #fae098 0%, #eab956 100%);
+  --th-cta-border: #fff0be;
+  --th-cta-ink: #172638;
+  --th-btn-bg: linear-gradient(180deg, #435b77 0%, #2d4057 100%);
+  --th-btn-border: rgba(162, 206, 245, 0.45);
+  --th-btn-ink: #f0f7ff;
+  --th-ig-bg: linear-gradient(180deg, #405875 0%, #2b3e55 100%);
+  --th-ig-border: rgba(145, 205, 250, 0.55);
+  --th-ig-ink: #f2f8ff;
+  --th-global-bg: linear-gradient(180deg, #354d68 0%, #263950 100%);
+  --th-global-ink: #eef6ff;
+  --th-engine-bg: linear-gradient(180deg, #273c54 0%, #1c2d42 100%);
+  --th-engine-ink: #e8f3ff;
+  --th-tile-bg: linear-gradient(180deg, #526982 0%, #384c63 100%);
+  --th-tile-border: rgba(176, 212, 245, 0.55);
+  --th-tile-ink: #f4f9ff;
+  --th-tile-shadow: 0 4px 0 #1c2b3d, 0 7px 16px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  --th-ico-filter: sepia(0.9) brightness(0.96) saturate(1.30);
+  --th-grid: #e3eef9;
+  --th-grid-hi: rgba(18, 36, 58, 0.5);
+  --th-river: #081e38;
+  --th-river-stroke: #88e6ff;
+  --th-river-stroke-w: 2.8px;
+  --th-legend: #1a2c40;
+  --th-red-glyph: #ffffff;
+  --th-black-glyph: #ffffff;
+  --th-glyph-sh: rgba(0, 0, 0, 0.55);
+  --th-sel-ring: #3ee7ff;
+  --th-dot: #4aeaff;
+}
+
+/* 2. INK — 水墨青綠山水風 (DARK CELADON OUTER + XUAN PAPER BOARD) */
+html[data-theme="ink"] {
+  --th-scheme: dark;
+  --th-bg: #141916;
+  --th-bg-img: url("../assets/themes/ink/bg.webp?v=v5.23");
+  --th-board-img: url("../assets/themes/ink/board.webp?v=v5.23");
+  --th-nav-bg: linear-gradient(180deg, rgba(31, 45, 39, 0.94), rgba(20, 29, 25, 0.96));
+  --th-surface: rgba(25, 35, 30, 0.94);
+  --th-surface-2: rgba(36, 50, 44, 0.9);
+  --th-modal-bg: #19221e;
+  --th-border: rgba(154, 180, 160, 0.38);
+  --th-ink: #f1e9d8;
+  --th-ink-dim: #b9c5b8;
+  --th-accent: #dfc488;
+  --th-cta-bg: linear-gradient(180deg, #e7cf96 0%, #bfa062 100%);
+  --th-cta-border: #f5e5bd;
+  --th-cta-ink: #1b241d;
+  --th-btn-bg: linear-gradient(180deg, #4b6b60 0%, #314840 100%);
+  --th-btn-border: rgba(196, 178, 134, 0.52);
+  --th-btn-ink: #f3ecdc;
+  --th-ig-bg: linear-gradient(180deg, #4a6b5f 0%, #2f463e 100%);
+  --th-ig-border: rgba(202, 182, 134, 0.55);
+  --th-ig-ink: #f4eddd;
+  --th-global-bg: linear-gradient(180deg, #354c44 0%, #253630 100%);
+  --th-global-ink: #f0e8d6;
+  --th-engine-bg: linear-gradient(180deg, #273932 0%, #1c2a25 100%);
+  --th-engine-ink: #ece4d2;
+  --th-tile-bg: linear-gradient(180deg, #517367 0%, #354e45 100%);
+  --th-tile-border: rgba(202, 184, 138, 0.58);
+  --th-tile-ink: #f4eddd;
+  --th-tile-shadow: 0 4px 0 #1c2b25, 0 7px 16px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 245, 220, 0.25);
+  --th-ico-filter: sepia(0.6) brightness(0.92) saturate(0.80) hue-rotate(-4deg);
+  --th-grid: #2a332d;
+  --th-grid-hi: rgba(255, 246, 224, 0.35);
+  --th-river: #1a241e;
+  --th-river-stroke: rgba(235, 220, 192, 0.72);
+  --th-river-stroke-w: 2.2px;
+  --th-legend: #29332c;
+  --th-red-glyph: #f7e6c0;
+  --th-black-glyph: #efe6cc;
+  --th-glyph-sh: rgba(0, 0, 0, 0.5);
+  --th-sel-ring: #8ce2c4;
+  --th-dot: #7adbb8;
+}
+
+/* 3. PARK — 台灣公園石桌懷舊風 (LIGHT TERRAZZO STONE) */
+html[data-theme="park"] {
+  --th-scheme: light;
+  --th-bg: #cfc0a4;
+  --th-bg-img: url("../assets/themes/park/bg.webp?v=v5.23");
+  --th-board-img: url("../assets/themes/park/board.webp?v=v5.23");
+  --th-nav-bg: linear-gradient(180deg, rgba(239, 229, 210, 0.94), rgba(224, 210, 186, 0.95));
+  --th-surface: rgba(247, 240, 226, 0.94);
+  --th-surface-2: rgba(235, 223, 200, 0.92);
+  --th-card-bg: rgba(252, 247, 236, 0.95);
+  --th-modal-bg: #f5ecdc;
+  --th-border: rgba(115, 88, 56, 0.42);
+  --th-ink: #24190e;
+  --th-ink-dim: #57432e;
+  --th-accent: #a64b1e;
+  --th-cta-bg: linear-gradient(180deg, #ebb961 0%, #cf9539 100%);
+  --th-cta-border: #8f6324;
+  --th-cta-ink: #231407;
+  --th-btn-bg: linear-gradient(180deg, #e7d8be 0%, #d2bc98 100%);
+  --th-btn-border: #8a6d49;
+  --th-btn-ink: #24190e;
+  --th-ig-bg: linear-gradient(180deg, #d8be96 0%, #bf9f72 100%);
+  --th-ig-border: #7d5d38;
+  --th-ig-ink: #22160a;
+  --th-global-bg: linear-gradient(180deg, #efe4ce 0%, #dfd0b2 100%);
+  --th-global-ink: #24190e;
+  --th-engine-bg: linear-gradient(180deg, #efe3cc 0%, #decba9 100%);
+  --th-engine-ink: #24190e;
+  --th-tile-bg: linear-gradient(180deg, #c9a172 0%, #ab8050 100%);
+  --th-tile-border: #6d4d2b;
+  --th-tile-ink: #221509;
+  --th-tile-shadow: 0 4px 0 #6e4e2c, 0 6px 14px rgba(36, 24, 12, 0.28), inset 0 1px 0 rgba(255, 242, 215, 0.45);
+  --th-ico-filter: brightness(0.16) sepia(0.45);
+  --th-grid: #2d241b;
+  --th-grid-hi: rgba(255, 248, 232, 0.35);
+  --th-river: #261e16;
+  --th-river-stroke: rgba(235, 224, 200, 0.55);
+  --th-river-stroke-w: 1.5px;
+  --th-legend: #2b2219;
+  --th-red-glyph: #9e1b12;
+  --th-black-glyph: #17130e;
+  --th-glyph-sh: rgba(255, 245, 225, 0.45);
+  --th-sel-ring: #b82d1f;
+  --th-dot: #a82a1c;
+}
+
+/* 4. MACARON — 馬卡龍積木卡通風 (LIGHT PASTEL MINT) */
+html[data-theme="macaron"] {
+  --th-scheme: light;
+  --th-bg: #cbe8d8;
+  --th-bg-img: url("../assets/themes/macaron/bg.webp?v=v5.23");
+  --th-board-img: url("../assets/themes/macaron/board.webp?v=v5.23");
+  --th-nav-bg: linear-gradient(180deg, rgba(255, 249, 236, 0.94), rgba(247, 238, 220, 0.96));
+  --th-surface: rgba(255, 250, 240, 0.95);
+  --th-surface-2: rgba(238, 248, 242, 0.95);
+  --th-card-bg: #fffbf2;
+  --th-modal-bg: #fffaf0;
+  --th-border: rgba(124, 174, 152, 0.55);
+  --th-ink: #382a24;
+  --th-ink-dim: #655249;
+  --th-accent: #e06e60;
+  --th-cta-bg: linear-gradient(180deg, #f7b0a5 0%, #e98d80 100%);
+  --th-cta-border: #fff5e6;
+  --th-cta-ink: #ffffff;
+  --th-btn-bg: linear-gradient(180deg, #f5a69b 0%, #e6897d 100%);
+  --th-btn-border: #fff4e4;
+  --th-btn-ink: #ffffff;
+  --th-ig-bg: linear-gradient(180deg, #98ccb7 0%, #7bb59e 100%);
+  --th-ig-border: #fff5e8;
+  --th-ig-ink: #ffffff;
+  --th-global-bg: linear-gradient(180deg, #9cc5e4 0%, #7cabd1 100%);
+  --th-global-border: #eef7ff;
+  --th-global-ink: #ffffff;
+  --th-engine-bg: linear-gradient(180deg, #f29d91 0%, #e28073 100%);
+  --th-engine-border: #fff4e6;
+  --th-engine-ink: #ffffff;
+  --th-tile-bg: linear-gradient(180deg, #f6a69a 0%, #e78a7d 100%);
+  --th-tile-border: #fff5e8;
+  --th-tile-ink: #ffffff;
+  --th-tile-shadow: 0 4px 0 #c96f63, 0 7px 14px rgba(120, 78, 70, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  --th-ico-filter: sepia(0.9) brightness(0.98) saturate(1.20);
+  --th-grid: #8a684a;
+  --th-grid-hi: rgba(255, 255, 255, 0.5);
+  --th-river: #2c5784;
+  --th-river-stroke: #ffffff;
+  --th-river-stroke-w: 3.2px;
+  --th-legend: #5c4534;
+  --th-red-glyph: #ffffff;
+  --th-black-glyph: #ffffff;
+  --th-glyph-sh: rgba(65, 38, 30, 0.35);
+  --th-sel-ring: #ff7966;
+  --th-dot: #e86b5b;
+}
+/* Macaron alternating pastel mint on 2nd action button (重開), matching concept 04! */
+html[data-theme="macaron"] .controls button:nth-child(2) {
+  background: linear-gradient(180deg, #a2d4bf 0%, #83bca4 100%) !important;
+  box-shadow: 0 4px 0 #5f967f, 0 7px 14px rgba(60, 105, 88, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.55) !important;
+}
+html[data-theme="macaron"] .mode-tab { color: #5f4b43 !important; }
+html[data-theme="macaron"] .lang-btn { color: #5f4b43 !important; }
+
+/* 5. KYOTO — 日式京都抹茶櫻花風 (LIGHT TATAMI & HINOKI) */
+html[data-theme="kyoto"] {
+  --th-scheme: light;
+  --th-bg: #d6c396;
+  --th-bg-img: url("../assets/themes/kyoto/bg.webp?v=v5.23");
+  --th-board-img: url("../assets/themes/kyoto/board.webp?v=v5.23");
+  --th-nav-bg: linear-gradient(180deg, rgba(246, 237, 214, 0.94), rgba(232, 218, 186, 0.95));
+  --th-surface: rgba(250, 244, 228, 0.95);
+  --th-surface-2: rgba(240, 230, 204, 0.94);
+  --th-card-bg: #fcf7ea;
+  --th-modal-bg: #faf3e2;
+  --th-border: rgba(136, 118, 78, 0.45);
+  --th-ink: #261d14;
+  --th-ink-dim: #574836;
+  --th-accent: #8c2f24;
+  --th-cta-bg: linear-gradient(180deg, #ecd8b4 0%, #d5b888 100%);
+  --th-cta-border: #9a7b4f;
+  --th-cta-ink: #24190e;
+  --th-btn-bg: linear-gradient(180deg, #ebd6b2 0%, #d5b98b 100%);
+  --th-btn-border: #9c7e54;
+  --th-btn-ink: #261c12;
+  --th-ig-bg: linear-gradient(180deg, #88905c 0%, #6d7546 100%);
+  --th-ig-border: #5a6139;
+  --th-ig-ink: #fcf9ef;
+  --th-global-bg: linear-gradient(180deg, #efe4c2 0%, #dfd0a2 100%);
+  --th-global-ink: #261d14;
+  --th-engine-bg: linear-gradient(180deg, #efe4c4 0%, #dfd0a5 100%);
+  --th-engine-ink: #261d14;
+  --th-tile-bg: linear-gradient(180deg, #edd9b7 0%, #d7bc90 100%);
+  --th-tile-border: #9b7d53;
+  --th-tile-ink: #261b10;
+  --th-tile-shadow: 0 4px 0 #8d6f45, 0 6px 14px rgba(45, 32, 16, 0.24), inset 0 1px 0 rgba(255, 250, 236, 0.65);
+  --th-ico-filter: brightness(0.18) sepia(0.45);
+  --th-grid: #3b422b;
+  --th-grid-hi: rgba(255, 252, 240, 0.3);
+  --th-river: #28301d;
+  --th-river-stroke: rgba(235, 238, 210, 0.45);
+  --th-river-stroke-w: 1.5px;
+  --th-legend: #303622;
+  --th-red-glyph: #faecd4;
+  --th-black-glyph: #f2dda8;
+  --th-glyph-sh: rgba(0, 0, 0, 0.45);
+  --th-sel-ring: #df5d73;
+  --th-dot: #c9475d;
+}
+
+/* 6. PARCHMENT — 奇幻中世紀羊皮紙寶藏圖風 (DARK LEATHER + GOLDEN PARCHMENT) */
+html[data-theme="parchment"] {
+  --th-scheme: dark;
+  --th-bg: #261b12;
+  --th-bg-img: url("../assets/themes/parchment/bg.webp?v=v5.23");
+  --th-board-img: url("../assets/themes/parchment/board.webp?v=v5.23");
+  --th-nav-bg: linear-gradient(180deg, rgba(58, 41, 26, 0.95), rgba(38, 26, 16, 0.97));
+  --th-surface: rgba(44, 31, 20, 0.94);
+  --th-surface-2: rgba(60, 43, 28, 0.92);
+  --th-modal-bg: #2b1e13;
+  --th-border: rgba(182, 144, 82, 0.48);
+  --th-ink: #f4e4c4;
+  --th-ink-dim: #cab38d;
+  --th-accent: #ecc36b;
+  --th-cta-bg: linear-gradient(180deg, #e7c273 0%, #bd903d 100%);
+  --th-cta-border: #f8dfa3;
+  --th-cta-ink: #241609;
+  --th-btn-bg: linear-gradient(180deg, #523b26 0%, #362517 100%);
+  --th-btn-border: #a68249;
+  --th-btn-ink: #f5e2ba;
+  --th-ig-bg: linear-gradient(180deg, #583f29 0%, #3a2819 100%);
+  --th-ig-border: #b38c4e;
+  --th-ig-ink: #f6e4be;
+  --th-global-bg: linear-gradient(180deg, #44301f 0%, #2e2014 100%);
+  --th-global-ink: #f4e2bc;
+  --th-engine-bg: linear-gradient(180deg, #3b291a 0%, #291c11 100%);
+  --th-engine-ink: #f0dcb4;
+  --th-tile-bg: linear-gradient(180deg, #523a25 0%, #332315 100%);
+  --th-tile-border: #a68249;
+  --th-tile-ink: #f4dfa8;
+  --th-tile-shadow: 0 4px 0 #1d130b, 0 7px 16px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(245, 214, 150, 0.28);
+  --th-ico-filter: sepia(0.6) brightness(0.60) saturate(1.60) hue-rotate(-8deg);
+  --th-grid: #3c2714;
+  --th-grid-hi: rgba(255, 238, 198, 0.3);
+  --th-river: #2c1a0b;
+  --th-river-stroke: rgba(226, 192, 132, 0.72);
+  --th-river-stroke-w: 2.2px;
+  --th-legend: #362311;
+  --th-red-glyph: #f9e2a4;
+  --th-black-glyph: #f2dca4;
+  --th-glyph-sh: rgba(0, 0, 0, 0.55);
+  --th-sel-ring: #ffd266;
+  --th-dot: #d69d32;
+}
+
+/* 7. GARDEN — 療癒繪本花園風 (LIGHT SUNLIT LINEN + RUSTIC WOOD BUTTONS) */
+html[data-theme="garden"] {
+  --th-scheme: light;
+  --th-bg: #e6d7be;
+  --th-bg-img: url("../assets/themes/garden/bg.webp?v=v5.23");
+  --th-board-img: url("../assets/themes/garden/board.webp?v=v5.23");
+  --th-nav-bg: linear-gradient(180deg, rgba(250, 243, 228, 0.94), rgba(238, 226, 203, 0.95));
+  --th-surface: rgba(252, 247, 236, 0.95);
+  --th-surface-2: rgba(243, 235, 218, 0.94);
+  --th-card-bg: #fdf9f0;
+  --th-modal-bg: #fbf6ea;
+  --th-border: rgba(118, 132, 92, 0.45);
+  --th-ink: #2d2116;
+  --th-ink-dim: #5c4b39;
+  --th-accent: #4c7c58;
+  --th-cta-bg: linear-gradient(180deg, #f3d796 0%, #deb664 100%);
+  --th-cta-border: #9f7a38;
+  --th-cta-ink: #2b1d0d;
+  --th-btn-bg: linear-gradient(180deg, #62432b 0%, #442d1b 100%);
+  --th-btn-border: #8e6948;
+  --th-btn-ink: #fcf2df;
+  --th-ig-bg: linear-gradient(180deg, #5e4028 0%, #402a19 100%);
+  --th-ig-border: #8c6848;
+  --th-ig-ink: #fcf2df;
+  --th-global-bg: linear-gradient(180deg, #5a3e27 0%, #3f2a19 100%);
+  --th-global-ink: #fcf2df;
+  --th-engine-bg: linear-gradient(180deg, #563b25 0%, #3c2818 100%);
+  --th-engine-ink: #fbf1de;
+  --th-tile-bg: linear-gradient(180deg, #795436 0%, #583a23 100%);
+  --th-tile-border: #a37b56;
+  --th-tile-ink: #fdf3e0;
+  --th-tile-shadow: 0 4px 0 #3a2414, 0 7px 14px rgba(45, 28, 14, 0.28), inset 0 1px 0 rgba(255, 238, 208, 0.3);
+  --th-ico-filter: sepia(0.9) brightness(0.84) saturate(1.60) hue-rotate(-4deg);
+  --th-grid: #573f26;
+  --th-grid-hi: rgba(255, 248, 232, 0.4);
+  --th-river: #1a3840;
+  --th-river-stroke: rgba(236, 250, 252, 0.78);
+  --th-river-stroke-w: 2.6px;
+  --th-legend: #4b3520;
+  --th-red-glyph: #fff6e6;
+  --th-black-glyph: #f6f0de;
+  --th-glyph-sh: rgba(25, 18, 10, 0.45);
+  --th-sel-ring: #3ea888;
+  --th-dot: #3a9c7e;
+}
+
+/* 8. TILE — 台灣復古花磚冰果室風 (DARK MAHOGANY + GLAZED CERAMIC TILE BUTTONS) */
+html[data-theme="tile"] {
+  --th-scheme: dark;
+  --th-bg: #1e130c;
+  --th-bg-img: url("../assets/themes/tile/bg.webp?v=v5.23");
+  --th-board-img: url("../assets/themes/tile/board.webp?v=v5.23");
+  --th-nav-bg: linear-gradient(180deg, rgba(49, 31, 19, 0.95), rgba(31, 19, 12, 0.97));
+  --th-surface: rgba(38, 24, 15, 0.95);
+  --th-surface-2: rgba(54, 35, 22, 0.92);
+  --th-modal-bg: #24170f;
+  --th-border: rgba(212, 168, 92, 0.42);
+  --th-ink: #f8eed9;
+  --th-ink-dim: #d2bfa0;
+  --th-accent: #e5b75a;
+  --th-cta-bg: linear-gradient(180deg, #f5da95 0%, #d7a64c 100%);
+  --th-cta-border: #fff0c2;
+  --th-cta-ink: #25160a;
+  --th-btn-bg: linear-gradient(180deg, #4e3321 0%, #332014 100%);
+  --th-btn-border: rgba(212, 170, 98, 0.5);
+  --th-btn-ink: #f8edd6;
+  --th-ig-bg: linear-gradient(180deg, #523623 0%, #362215 100%);
+  --th-ig-border: rgba(218, 175, 102, 0.55);
+  --th-ig-ink: #f9eed8;
+  --th-global-bg: linear-gradient(180deg, #482f1e 0%, #301e12 100%);
+  --th-global-ink: #f8edd6;
+  --th-engine-bg: linear-gradient(180deg, #3e2819 0%, #2a1a10 100%);
+  --th-engine-ink: #f4e6cc;
+  --th-tile-bg: linear-gradient(180deg, #fcf6e8 0%, #eae0c8 100%);
+  --th-tile-border: #bfa882;
+  --th-tile-ink: #1e2a34;
+  --th-tile-shadow: 0 4px 0 #8d7654, 0 7px 16px rgba(0, 0, 0, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.9);
+  --th-ico-filter: brightness(0.28) sepia(0.8) hue-rotate(175deg) saturate(2.6);
+  --th-grid: #1c466e;
+  --th-grid-hi: rgba(255, 255, 255, 0.45);
+  --th-river: #163c62;
+  --th-river-stroke: rgba(255, 250, 240, 0.5);
+  --th-river-stroke-w: 1.5px;
+  --th-legend: #1c4368;
+  --th-red-glyph: #fff9ed;
+  --th-black-glyph: #fff9ed;
+  --th-glyph-sh: rgba(0, 0, 0, 0.45);
+  --th-sel-ring: #2c82a8;
+  --th-dot: #1f6b94;
+}
+/* Retro crimson icon on 1st tile (悔棋) just like concept 08! */
+html[data-theme="tile"] .controls button:nth-child(1) .ico {
+  filter: brightness(0.32) sepia(1) hue-rotate(-35deg) saturate(4.2) !important;
+}
+
+/* ===================== V5.23 頂部「全球累計… 點開查看」可點擊橫條 ＋ 戰績排行榜彈窗 ===================== */
+button.global-top-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  margin: 6px 0 8px;
+  padding: 6px 10px 6px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(214, 170, 100, 0.45);
+  background: linear-gradient(180deg, rgba(64, 41, 22, 0.92), rgba(38, 23, 11, 0.96));
+  color: var(--champagne, #f2d9a0);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 236, 196, 0.16), 0 3px 10px rgba(0, 0, 0, 0.28);
+  -webkit-tap-highlight-color: transparent;
+  transition: filter 0.14s ease, transform 0.12s ease;
+}
+button.global-top-btn:hover { filter: brightness(1.07); }
+button.global-top-btn:active { transform: translateY(1px); filter: brightness(0.96); }
+button.global-top-btn .global-top {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+  border: 0 !important;
+  border-image: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-size: 13.5px !important;
+  line-height: 1.3 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+button.global-top-btn .global-top .gnum {
+  font-size: 17px !important;
+  margin: 0 2px;
+}
+.global-top-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f3d48e, #d4a253);
+  color: #281608;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+@media (max-width: 380px) {
+  button.global-top-btn { padding: 5px 8px 5px 10px; gap: 6px; }
+  button.global-top-btn .global-top { font-size: 12.5px !important; }
+  button.global-top-btn .global-top .gnum { font-size: 15.5px !important; }
+  .global-top-pill { padding: 3px 8px; font-size: 11.5px; }
+}
+
+/* Theme override for global-top-btn */
+html[data-theme] button.global-top-btn {
+  background: var(--th-global-bg, var(--th-surface)) !important;
+  border: 1.5px solid var(--th-global-border, var(--th-border)) !important;
+  color: var(--th-global-ink, var(--th-ink)) !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+html[data-theme] button.global-top-btn .global-top {
+  color: var(--th-global-ink, var(--th-ink)) !important;
+}
+html[data-theme] .global-top-pill {
+  background: var(--th-cta-bg) !important;
+  color: var(--th-cta-ink) !important;
+  border: 1px solid var(--th-cta-border, transparent);
+}
+
+/* Stats / Leaderboard Modal */
+.stats-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 880;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  background: rgba(8, 6, 4, 0.76);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.stats-modal-card {
+  width: min(560px, 100%);
+  max-height: min(86vh, 760px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--th-modal-bg, #221710);
+  border: 1.5px solid var(--th-border, rgba(214, 170, 100, 0.45));
+  color: var(--th-ink, #f4ead8);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.58);
+}
+.stats-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid var(--th-border, rgba(214, 170, 100, 0.3));
+  background: var(--th-surface-2, rgba(44, 29, 18, 0.85));
+}
+.stats-modal-title {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: var(--th-ink, #f8e5bc);
+}
+.stats-modal-close {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--th-border, rgba(214, 170, 100, 0.45));
+  background: var(--th-surface, rgba(255, 255, 255, 0.08));
+  color: var(--th-ink, #f4ead8);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+}
+.stats-modal-body {
+  overflow-y: auto;
+  padding: 12px 14px 16px;
+  -webkit-overflow-scrolling: touch;
+}
+.stats-modal-body > .panel {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* V5.23 Self-Audit Polish: crisp solid text on engine numbers & bottom action labels across all 8 themes */
+html[data-theme] .engine-plaque .ep-nums b {
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: var(--th-engine-num, var(--th-engine-ink, var(--th-ink))) !important;
+  color: var(--th-engine-num, var(--th-engine-ink, var(--th-ink))) !important;
+  font-weight: 900 !important;
+}
+html[data-theme] .controls button .btn-label,
+html[data-theme] .rv-bar button .rv-label {
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: var(--th-tile-ink) !important;
+  color: var(--th-tile-ink) !important;
+  font-weight: 800 !important;
+  opacity: 1 !important;
+}
+html[data-theme="starwars"] { --th-engine-num: #ffd978; }
+html[data-theme="ink"]      { --th-engine-num: #ebd08c; }
+html[data-theme="park"]     { --th-engine-num: #8f2d14; }
+html[data-theme="macaron"]  { --th-engine-num: #fff8dc; }
+html[data-theme="kyoto"]    { --th-engine-num: #7a261a; }
+html[data-theme="parchment"]{ --th-engine-num: #f7d586; }
+html[data-theme="garden"]   { --th-engine-num: #f7d788; }
+html[data-theme="tile"]     { --th-engine-num: #f5ce78; }
+
+/* ===================== V5.23 Tactile 3D Button Textures & Soft Floating Shadows ===================== */
+html[data-theme="starwars"] {
+  --th-sq-img: url("../assets/themes/starwars/btn-square.webp?v=v5.23");
+  --th-pill-img: url("../assets/themes/starwars/btn-pill.webp?v=v5.23");
+  --th-btn-float: inset 0 1.5px 0 rgba(175, 224, 255, 0.34), inset 0 -3px 0 rgba(6, 12, 24, 0.65), 0 6px 14px rgba(0, 6, 18, 0.52), 0 2px 4px rgba(0, 6, 18, 0.38);
+  --th-sq-float: inset 0 1.5px 0 rgba(185, 230, 255, 0.38), inset 0 -3.5px 0 rgba(6, 12, 24, 0.72), 0 7px 16px rgba(0, 6, 18, 0.58), 0 2.5px 5px rgba(0, 6, 18, 0.42);
+  --th-cta-float: inset 0 1.5px 0 rgba(255, 246, 210, 0.78), inset 0 -3px 0 rgba(124, 82, 16, 0.55), 0 6px 14px rgba(0, 6, 18, 0.48), 0 2px 4px rgba(0, 6, 18, 0.32);
+  --th-btn-active-shadow: inset 0 2px 4px rgba(0, 6, 18, 0.55), 0 2px 5px rgba(0, 6, 18, 0.42);
+  --th-btn-text-sh: 0 1px 2px rgba(0, 8, 22, 0.72);
+  --th-ico-drop: drop-shadow(0 1.5px 2px rgba(0, 8, 22, 0.65));
+}
+html[data-theme="ink"] {
+  --th-sq-img: url("../assets/themes/ink/btn-square.webp?v=v5.23");
+  --th-pill-img: url("../assets/themes/ink/btn-pill.webp?v=v5.23");
+  --th-btn-float: inset 0 1.5px 0 rgba(215, 242, 236, 0.28), inset 0 -3px 0 rgba(8, 18, 18, 0.62), 0 6px 14px rgba(4, 12, 12, 0.48), 0 2px 4px rgba(4, 12, 12, 0.34);
+  --th-sq-float: inset 0 1.5px 0 rgba(220, 245, 240, 0.32), inset 0 -3.5px 0 rgba(8, 18, 18, 0.68), 0 7px 16px rgba(4, 12, 12, 0.52), 0 2.5px 5px rgba(4, 12, 12, 0.38);
+  --th-cta-float: inset 0 1.5px 0 rgba(255, 248, 224, 0.72), inset 0 -3px 0 rgba(120, 92, 34, 0.48), 0 6px 14px rgba(4, 12, 12, 0.44), 0 2px 4px rgba(4, 12, 12, 0.3);
+  --th-btn-active-shadow: inset 0 2px 4px rgba(4, 12, 12, 0.52), 0 2px 5px rgba(4, 12, 12, 0.38);
+  --th-btn-text-sh: 0 1px 2px rgba(6, 16, 16, 0.68);
+  --th-ico-drop: drop-shadow(0 1.5px 2px rgba(6, 16, 16, 0.6));
+}
+html[data-theme="park"] {
+  --th-sq-img: url("../assets/themes/park/btn-square.webp?v=v5.23");
+  --th-pill-img: url("../assets/themes/park/btn-pill.webp?v=v5.23");
+  --th-btn-float: inset 0 1.5px 0 rgba(255, 252, 240, 0.75), inset 0 -3px 0 rgba(128, 96, 56, 0.36), 0 6px 14px rgba(78, 56, 28, 0.24), 0 2px 4px rgba(78, 56, 28, 0.18);
+  --th-sq-float: inset 0 1.5px 0 rgba(255, 248, 228, 0.62), inset 0 -3.5px 0 rgba(110, 72, 28, 0.46), 0 7px 16px rgba(72, 48, 20, 0.28), 0 2.5px 5px rgba(72, 48, 20, 0.2);
+  --th-cta-float: inset 0 1.5px 0 rgba(255, 250, 226, 0.8), inset 0 -3px 0 rgba(132, 92, 26, 0.42), 0 6px 14px rgba(78, 56, 28, 0.25), 0 2px 4px rgba(78, 56, 28, 0.18);
+  --th-btn-active-shadow: inset 0 2px 4px rgba(78, 56, 28, 0.32), 0 2px 4px rgba(78, 56, 28, 0.2);
+  --th-btn-text-sh: 0 1px 0 rgba(255, 248, 230, 0.55);
+  --th-ico-drop: drop-shadow(0 1px 0 rgba(255, 248, 230, 0.55));
+}
+html[data-theme="macaron"] {
+  --th-sq-img: url("../assets/themes/macaron/btn-square.webp?v=v5.23");
+  --th-pill-img: url("../assets/themes/macaron/btn-pill.webp?v=v5.23");
+  --th-btn-float: inset 0 2px 0 rgba(255, 255, 255, 0.62), inset 0 -3.5px 0 rgba(58, 128, 114, 0.28), 0 6px 14px rgba(56, 98, 92, 0.22), 0 2px 4px rgba(56, 98, 92, 0.16);
+  --th-sq-float: inset 0 2px 0 rgba(255, 244, 240, 0.55), inset 0 -4px 0 rgba(186, 86, 76, 0.34), 0 7px 16px rgba(132, 72, 68, 0.26), 0 2.5px 5px rgba(132, 72, 68, 0.18);
+  --th-cta-float: inset 0 2px 0 rgba(255, 246, 242, 0.62), inset 0 -3.5px 0 rgba(186, 84, 74, 0.36), 0 6px 14px rgba(132, 72, 68, 0.24), 0 2px 4px rgba(132, 72, 68, 0.16);
+  --th-btn-active-shadow: inset 0 2px 4px rgba(72, 92, 88, 0.25), 0 2px 5px rgba(72, 92, 88, 0.18);
+  --th-btn-text-sh: 0 1px 0 rgba(255, 255, 255, 0.45);
+  --th-ico-drop: drop-shadow(0 1px 1px rgba(110, 42, 36, 0.24));
+}
+html[data-theme="kyoto"] {
+  --th-sq-img: url("../assets/themes/kyoto/btn-square.webp?v=v5.23");
+  --th-pill-img: url("../assets/themes/kyoto/btn-pill.webp?v=v5.23");
+  --th-btn-float: inset 0 1.5px 0 rgba(255, 250, 236, 0.72), inset 0 -3px 0 rgba(134, 102, 58, 0.36), 0 6px 14px rgba(82, 62, 34, 0.24), 0 2px 4px rgba(82, 62, 34, 0.18);
+  --th-sq-float: inset 0 1.5px 0 rgba(255, 250, 236, 0.72), inset 0 -3.5px 0 rgba(134, 102, 58, 0.42), 0 7px 16px rgba(82, 62, 34, 0.28), 0 2.5px 5px rgba(82, 62, 34, 0.2);
+  --th-cta-float: inset 0 1.5px 0 rgba(255, 250, 236, 0.75), inset 0 -3px 0 rgba(134, 102, 58, 0.38), 0 6px 14px rgba(82, 62, 34, 0.25), 0 2px 4px rgba(82, 62, 34, 0.18);
+  --th-btn-active-shadow: inset 0 2px 4px rgba(82, 62, 34, 0.28), 0 2px 4px rgba(82, 62, 34, 0.18);
+  --th-btn-text-sh: 0 1px 0 rgba(255, 250, 236, 0.62);
+  --th-ico-drop: drop-shadow(0 1px 0 rgba(255, 250, 236, 0.62));
+}
+html[data-theme="parchment"] {
+  --th-sq-img: url("../assets/themes/parchment/btn-square.webp?v=v5.23");
+  --th-pill-img: url("../assets/themes/parchment/btn-pill.webp?v=v5.23");
+  --th-btn-float: inset 0 1.5px 0 rgba(246, 214, 146, 0.34), inset 0 -3px 0 rgba(16, 9, 4, 0.72), 0 6px 15px rgba(10, 5, 2, 0.56), 0 2px 4px rgba(10, 5, 2, 0.42);
+  --th-sq-float: inset 0 1.5px 0 rgba(248, 218, 152, 0.36), inset 0 -3.5px 0 rgba(16, 9, 4, 0.78), 0 8px 18px rgba(10, 5, 2, 0.62), 0 3px 5px rgba(10, 5, 2, 0.46);
+  --th-cta-float: inset 0 1.5px 0 rgba(255, 245, 206, 0.78), inset 0 -3px 0 rgba(118, 78, 18, 0.52), 0 6px 14px rgba(10, 5, 2, 0.52), 0 2px 4px rgba(10, 5, 2, 0.36);
+  --th-btn-active-shadow: inset 0 2px 5px rgba(10, 5, 2, 0.62), 0 2px 5px rgba(10, 5, 2, 0.45);
+  --th-btn-text-sh: 0 1.5px 2px rgba(14, 7, 2, 0.8);
+  --th-ico-drop: drop-shadow(0 1.5px 2px rgba(14, 7, 2, 0.76));
+}
+html[data-theme="garden"] {
+  --th-sq-img: url("../assets/themes/garden/btn-square.webp?v=v5.23");
+  --th-pill-img: url("../assets/themes/garden/btn-pill.webp?v=v5.23");
+  --th-btn-float: inset 0 1.5px 0 rgba(255, 232, 194, 0.32), inset 0 -3px 0 rgba(28, 16, 8, 0.58), 0 6px 14px rgba(52, 34, 16, 0.34), 0 2px 4px rgba(52, 34, 16, 0.24);
+  --th-sq-float: inset 0 1.5px 0 rgba(255, 236, 204, 0.34), inset 0 -3.5px 0 rgba(28, 16, 8, 0.64), 0 7px 16px rgba(52, 34, 16, 0.38), 0 2.5px 5px rgba(52, 34, 16, 0.26);
+  --th-cta-float: inset 0 1.5px 0 rgba(255, 248, 224, 0.78), inset 0 -3px 0 rgba(128, 92, 28, 0.42), 0 6px 14px rgba(52, 34, 16, 0.28), 0 2px 4px rgba(52, 34, 16, 0.2);
+  --th-btn-active-shadow: inset 0 2px 4px rgba(28, 16, 8, 0.48), 0 2px 5px rgba(52, 34, 16, 0.28);
+  --th-btn-text-sh: 0 1.5px 2px rgba(24, 14, 6, 0.72);
+  --th-ico-drop: drop-shadow(0 1.5px 2px rgba(24, 14, 6, 0.68));
+}
+html[data-theme="tile"] {
+  --th-sq-img: url("../assets/themes/tile/btn-square.webp?v=v5.23");
+  --th-pill-img: url("../assets/themes/tile/btn-pill.webp?v=v5.23");
+  --th-btn-float: inset 0 1.5px 0 rgba(246, 212, 152, 0.3), inset 0 -3px 0 rgba(14, 8, 4, 0.72), 0 6px 15px rgba(8, 4, 2, 0.56), 0 2px 4px rgba(8, 4, 2, 0.42);
+  --th-sq-float: inset 0 2px 0 rgba(255, 255, 255, 0.9), inset 0 -3.5px 0 rgba(132, 108, 72, 0.48), 0 7px 16px rgba(8, 4, 2, 0.56), 0 2.5px 5px rgba(8, 4, 2, 0.4);
+  --th-cta-float: inset 0 1.5px 0 rgba(255, 248, 214, 0.82), inset 0 -3px 0 rgba(128, 86, 20, 0.48), 0 6px 14px rgba(8, 4, 2, 0.5), 0 2px 4px rgba(8, 4, 2, 0.34);
+  --th-btn-active-shadow: inset 0 2px 4px rgba(14, 8, 4, 0.5), 0 2px 5px rgba(8, 4, 2, 0.42);
+  --th-btn-text-sh: 0 1px 0 rgba(255, 252, 244, 0.65);
+  --th-ico-drop: drop-shadow(0 1px 1px rgba(16, 36, 56, 0.28));
+}
+
+/* Primary Share / Copy CTA buttons — sculpted bevel + floating drop shadow */
+html[data-theme] button.share-friend {
+  box-shadow: var(--th-cta-float) !important;
+  transition: transform 0.12s ease, filter 0.14s ease, box-shadow 0.12s ease !important;
+}
+html[data-theme] button.share-friend:hover { filter: brightness(1.06); transform: translateY(-1px); }
+html[data-theme] button.share-friend:active { transform: translateY(2px) !important; filter: brightness(0.95); box-shadow: var(--th-btn-active-shadow) !important; }
+
+/* Top Horizontal Pill / Bar Buttons — real AI-illustrated btn-pill.webp + 3D thickness + soft floating shadow */
+html[data-theme] a.yt-cta,
+html[data-theme] a.main-yt,
+html[data-theme] a.main-ig,
+html[data-theme] a.dy-back,
+html[data-theme] button.theme-toggle,
+html[data-theme] button.global-top-btn {
+  background: var(--th-pill-img) center / 100% 100% no-repeat !important;
+  box-shadow: var(--th-btn-float) !important;
+  text-shadow: var(--th-btn-text-sh, none);
+  transition: transform 0.12s ease, filter 0.14s ease, box-shadow 0.12s ease !important;
+}
+html[data-theme] a.ig-post {
+  background: var(--th-pill-img) center / 100% 100% no-repeat !important;
+  box-shadow: var(--th-btn-float) !important;
+  text-shadow: var(--th-btn-text-sh, none);
+  transition: transform 0.12s ease, filter 0.14s ease, box-shadow 0.12s ease !important;
+}
+/* Kyoto keeps its signature matcha-green IG discussion bar with the same tactile 3D thickness & floating shadow */
+html[data-theme="kyoto"] a.ig-post {
+  background: linear-gradient(180deg, rgba(130, 152, 98, 0.88) 0%, rgba(92, 114, 68, 0.94) 100%), var(--th-pill-img) center / 100% 100% no-repeat !important;
+  background-blend-mode: multiply, normal !important;
+  text-shadow: 0 1px 2px rgba(26, 38, 16, 0.45);
+}
+/* Macaron keeps its signature playful coral/mint/sky pastel trio on top bars */
+html[data-theme="macaron"] a.ig-post {
+  background: linear-gradient(180deg, #9ad3f4 0%, #72bce8 100%) !important;
+  border-color: #5ca6d6 !important;
+  color: #163d5c !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.65), inset 0 -3.5px 0 rgba(52, 112, 162, 0.3), 0 6px 14px rgba(56, 98, 128, 0.24), 0 2px 4px rgba(56, 98, 128, 0.16) !important;
+}
+html[data-theme="macaron"] button.global-top-btn {
+  background: linear-gradient(180deg, #fff4d6 0%, #f6e2b4 100%) !important;
+  border-color: #dfbe82 !important;
+  color: #4a351e !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.78), inset 0 -3px 0 rgba(168, 128, 64, 0.28), 0 6px 14px rgba(108, 84, 48, 0.2), 0 2px 4px rgba(108, 84, 48, 0.14) !important;
+}
+/* Tile dark mahogany top bars get dark text-shadow instead of light ceramic text-shadow */
+html[data-theme="tile"] a.yt-cta,
+html[data-theme="tile"] a.main-yt,
+html[data-theme="tile"] a.main-ig,
+html[data-theme="tile"] a.ig-post,
+html[data-theme="tile"] a.dy-back,
+html[data-theme="tile"] button.theme-toggle,
+html[data-theme="tile"] button.global-top-btn {
+  text-shadow: 0 1px 2px rgba(8, 4, 2, 0.72);
+}
+
+html[data-theme] a.yt-cta:hover,
+html[data-theme] a.main-yt:hover,
+html[data-theme] a.main-ig:hover,
+html[data-theme] a.ig-post:hover,
+html[data-theme] a.dy-back:hover,
+html[data-theme] button.theme-toggle:hover,
+html[data-theme] button.global-top-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+html[data-theme] a.yt-cta:active,
+html[data-theme] a.main-yt:active,
+html[data-theme] a.main-ig:active,
+html[data-theme] a.ig-post:active,
+html[data-theme] a.dy-back:active,
+html[data-theme] button.theme-toggle:active,
+html[data-theme] button.global-top-btn:active {
+  transform: translateY(2px) !important;
+  filter: brightness(0.95);
+  box-shadow: var(--th-btn-active-shadow) !important;
+}
+
+/* Tactile polish for global-top-pill & engine plaque */
+html[data-theme] .global-top-pill {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -1.5px 0 rgba(0, 0, 0, 0.22), 0 2px 5px rgba(0, 0, 0, 0.26) !important;
+}
+html[data-theme] .engine-plaque {
+  box-shadow: var(--th-btn-float) !important;
+}
+
+/* Bottom 4/5 Square Action Buttons (悔棋 / 重開 / 提示 / 音效 / 覆盤) — real AI-illustrated btn-square.webp + 3D floating depth */
+html[data-theme] .controls button,
+html[data-theme] .rv-bar button {
+  background: var(--th-sq-img) center / 100% 100% no-repeat !important;
+  border-radius: 14px !important;
+  box-shadow: var(--th-sq-float) !important;
+  transition: transform 0.12s ease, filter 0.14s ease, box-shadow 0.12s ease !important;
+}
+html[data-theme] .review-open {
+  background: var(--th-pill-img) center / 100% 100% no-repeat !important;
+  box-shadow: var(--th-sq-float) !important;
+  transition: transform 0.12s ease, filter 0.14s ease, box-shadow 0.12s ease !important;
+}
+/* Macaron 2nd bottom square button (重開) uses matching pastel mint toy-block texture just like concept 04! */
+html[data-theme="macaron"] .controls button:nth-child(2) {
+  background: var(--th-pill-img) center / 100% 100% no-repeat !important;
+  border-color: #7ccab6 !important;
+  color: #174c42 !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.65), inset 0 -4px 0 rgba(62, 138, 120, 0.3), 0 7px 16px rgba(56, 108, 96, 0.24), 0 2.5px 5px rgba(56, 108, 96, 0.18) !important;
+}
+html[data-theme="macaron"] .controls button:nth-child(2) .btn-label {
+  -webkit-text-fill-color: #174c42 !important;
+  color: #174c42 !important;
+}
+html[data-theme="macaron"] .controls button:nth-child(2) .ico {
+  filter: brightness(0.32) sepia(0.8) hue-rotate(120deg) saturate(1.9) drop-shadow(0 1px 0 rgba(255, 255, 255, 0.5)) !important;
+}
+
+html[data-theme] .controls button .btn-label,
+html[data-theme] .rv-bar button .rv-label {
+  text-shadow: var(--th-btn-text-sh, none) !important;
+}
+html[data-theme] .controls button .ico {
+  filter: var(--th-ico-filter, none) var(--th-ico-drop, none) !important;
+}
+html[data-theme="tile"] .controls button:nth-child(1) .ico {
+  filter: brightness(0.32) sepia(1) hue-rotate(-35deg) saturate(4.2) drop-shadow(0 1px 1px rgba(80, 16, 10, 0.28)) !important;
+}
+html[data-theme] .controls button:hover,
+html[data-theme] .rv-bar button:hover,
+html[data-theme] .review-open:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1.5px);
+}
+html[data-theme] .controls button:active,
+html[data-theme] .rv-bar button:active,
+html[data-theme] .review-open:active {
+  transform: translateY(2px) !important;
+  filter: brightness(0.95);
+  box-shadow: var(--th-btn-active-shadow) !important;
+}
+
+/* V5.23 Tactile Button Self-Audit Contrast Polish */
+html[data-theme="macaron"] {
+  --th-btn-ink: #174c42;
+  --th-global-ink: #4a351e;
+}
+html[data-theme="macaron"] button.global-top-btn .global-top {
+  color: #4a351e !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+html[data-theme="macaron"] .global-top::before {
+  filter: brightness(0.36) sepia(0.65) saturate(1.5) !important;
+}
+html[data-theme="tile"] .global-top::before {
+  filter: sepia(0.35) saturate(1.2) brightness(1.18) !important;
+}
+
+/* ===================== V5.23 Final Optical Polish: Crisp Grid, Bold River, Heavy 3D Pieces & Sharp Button Outlines ===================== */
+html[data-theme] #board {
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42), 0 3px 8px rgba(0, 0, 0, 0.28) !important;
+}
+html[data-theme] #board .frame {
+  stroke: var(--th-grid) !important;
+  stroke-width: 2.2 !important;
+  opacity: 0.98 !important;
+}
+html[data-theme] #board .grid {
+  stroke: var(--th-grid) !important;
+  stroke-width: 1.55 !important;
+  opacity: 0.96 !important;
+}
+html[data-theme] #board .grid-hi {
+  stroke: var(--th-grid-hi) !important;
+  opacity: 0.3 !important;
+}
+html[data-theme] #board .star {
+  stroke: var(--th-grid) !important;
+  stroke-width: 1.45 !important;
+  opacity: 0.95 !important;
+}
+html[data-theme] #board .river {
+  fill: var(--th-river) !important;
+  font-size: 27px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.14em !important;
+  opacity: 1 !important;
+  paint-order: stroke;
+  stroke: var(--th-river-stroke, transparent);
+  stroke-width: var(--th-river-stroke-w, 0);
+  stroke-linejoin: round;
+}
+html[data-theme] #board .legend {
+  opacity: 0.95 !important;
+  font-weight: 800 !important;
+}
+
+/* Heavy, grounded 2-layer directional drop shadow + bold crisp typography on every custom piece */
+html[data-theme] #board .pshadow-cast51 {
+  opacity: 0.62 !important;
+}
+html[data-theme] #board .pshadow-contact52 {
+  opacity: 0.78 !important;
+}
+html[data-theme] #board .piece .disc-img {
+  filter: drop-shadow(0 2.2px 2.2px rgba(0, 0, 0, 0.44)) drop-shadow(0 5px 5.5px rgba(0, 0, 0, 0.28));
+}
+html[data-theme] #board .piece .glyph,
+html[data-theme] #board .piece .glyph-sh {
+  font-size: 23.5px !important;
+  font-weight: 900 !important;
+}
+html[data-theme] #board .piece .glyph-sh {
+  opacity: 0.82 !important;
+}
+
+/* Per-theme deeper crisp grid lines, bold river ink & sharp button outlines */
+html[data-theme="starwars"] {
+  --th-grid: #274463;
+  --th-river: #0d2138;
+  --th-river-stroke: rgba(192, 238, 255, 0.92);
+  --th-river-stroke-w: 3.2px;
+  --th-btn-border: #6a8eb4;
+  --th-tile-border: #6a8eb4;
+}
+html[data-theme="ink"] {
+  --th-grid: #221d16;
+  --th-river: #15120d;
+  --th-river-stroke: rgba(242, 230, 204, 0.72);
+  --th-river-stroke-w: 2.2px;
+  --th-btn-border: #6b8e84;
+  --th-tile-border: #6f948a;
+}
+html[data-theme="park"] {
+  --th-grid: #2f2316;
+  --th-river: #1d140a;
+  --th-river-stroke: rgba(235, 220, 195, 0.55);
+  --th-river-stroke-w: 1.8px;
+  --th-btn-border: #9a7e56;
+  --th-tile-border: #8a5c2a;
+}
+html[data-theme="macaron"] {
+  --th-grid: #3c5472;
+  --th-river: #163b5e;
+  --th-river-stroke: rgba(255, 252, 245, 0.92);
+  --th-river-stroke-w: 3px;
+  --th-legend: #364e68;
+  --th-btn-border: #6ab5a4;
+  --th-tile-border: #d47266;
+  --th-cta-border: #cc675b;
+}
+html[data-theme="kyoto"] {
+  --th-grid: #382e1e;
+  --th-river: #1e170e;
+  --th-river-stroke: rgba(232, 226, 196, 0.6);
+  --th-river-stroke-w: 1.8px;
+  --th-btn-border: #9d7e52;
+  --th-tile-border: #9d7e52;
+}
+html[data-theme="parchment"] {
+  --th-grid: #2a1a0c;
+  --th-river: #1d1006;
+  --th-river-stroke: rgba(232, 200, 142, 0.78);
+  --th-river-stroke-w: 2.4px;
+  --th-btn-border: #b68e4d;
+  --th-tile-border: #b68e4d;
+}
+html[data-theme="garden"] {
+  --th-grid: #3c2915;
+  --th-river: #102e38;
+  --th-river-stroke: rgba(242, 252, 255, 0.88);
+  --th-river-stroke-w: 2.8px;
+  --th-btn-border: #946d49;
+  --th-tile-border: #9c724c;
+}
+html[data-theme="tile"] {
+  --th-grid: #143c64;
+  --th-river: #0d2e50;
+  --th-river-stroke: rgba(255, 252, 244, 0.75);
+  --th-river-stroke-w: 2px;
+  --th-btn-border: rgba(218, 174, 98, 0.65);
+  --th-tile-border: #9c825a;
+}
+
+/* Crisp grounded 1px contact outline on all themed buttons so none ever look fuzzy */
+html[data-theme] a.yt-cta,
+html[data-theme] a.main-yt,
+html[data-theme] a.main-ig,
+html[data-theme] a.ig-post,
+html[data-theme] a.dy-back,
+html[data-theme] button.theme-toggle,
+html[data-theme] button.global-top-btn,
+html[data-theme] button.share-friend,
+html[data-theme] .controls button,
+html[data-theme] .rv-bar button {
+  outline: 1px solid rgba(0, 0, 0, 0.14);
+  outline-offset: -1px;
+}
+
+/* ===================== V5.23 Specular Gloss & Deep 3D Shadows (ask-6244ri) ===================== */
+
+/* 1) One full step deeper contact + bottom-right directional cast shadows on ALL custom pieces */
+html[data-theme] #board .pshadow-cast51 {
+  opacity: 0.80 !important;
+}
+html[data-theme] #board .pshadow-contact52 {
+  opacity: 0.94 !important;
+}
+html[data-theme] #board .piece .disc-img {
+  filter: drop-shadow(1.8px 3.2px 2.2px rgba(0, 0, 0, 0.62)) drop-shadow(4.5px 7.5px 6.5px rgba(0, 0, 0, 0.44)) !important;
+}
+
+/* 2) Directional top-left specular gloss sheen + double-layer 3D bevel + deeper floating shadows on ALL themed buttons */
+html[data-theme] {
+  --th-gloss-overlay: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.04) 34%, rgba(255, 255, 255, 0) 52%, rgba(0, 0, 0, 0.16) 100%);
+  --th-sq-gloss-overlay: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 36%, rgba(0, 0, 0, 0) 54%, rgba(0, 0, 0, 0.20) 100%);
+}
+html[data-theme="park"],
+html[data-theme="kyoto"],
+html[data-theme="macaron"] {
+  --th-gloss-overlay: linear-gradient(135deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.04) 36%, rgba(255, 255, 255, 0) 54%, rgba(64, 42, 18, 0.12) 100%);
+  --th-sq-gloss-overlay: linear-gradient(135deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.04) 38%, rgba(0, 0, 0, 0) 54%, rgba(64, 42, 18, 0.15) 100%);
+}
+
+/* Deeper grounded 2-layer shadows + double-bevel inner rim per theme */
+html[data-theme="starwars"] {
+  --th-btn-float: inset 0 2px 0 rgba(198, 236, 255, 0.44), inset 0 4px 8px rgba(170, 224, 255, 0.14), inset 0 -4px 0 rgba(4, 10, 22, 0.78), 1px 3px 5px rgba(0, 4, 14, 0.58), 3px 8px 18px rgba(0, 4, 14, 0.66);
+  --th-sq-float:  inset 0 2px 0 rgba(206, 240, 255, 0.48), inset 0 5px 10px rgba(170, 224, 255, 0.16), inset 0 -4.5px 0 rgba(4, 10, 22, 0.84), 1.5px 3.5px 6px rgba(0, 4, 14, 0.64), 4px 10px 20px rgba(0, 4, 14, 0.72);
+  --th-cta-float: inset 0 2px 0 rgba(255, 250, 222, 0.86), inset 0 -4px 0 rgba(114, 72, 12, 0.66), 1px 3px 5px rgba(0, 4, 14, 0.52), 3px 8px 18px rgba(0, 4, 14, 0.58);
+}
+html[data-theme="ink"] {
+  --th-btn-float: inset 0 2px 0 rgba(226, 248, 242, 0.36), inset 0 4px 8px rgba(210, 242, 234, 0.12), inset 0 -4px 0 rgba(6, 16, 16, 0.76), 1px 3px 5px rgba(2, 10, 10, 0.56), 3px 8px 18px rgba(2, 10, 10, 0.64);
+  --th-sq-float:  inset 0 2px 0 rgba(232, 250, 246, 0.40), inset 0 5px 10px rgba(210, 242, 234, 0.14), inset 0 -4.5px 0 rgba(6, 16, 16, 0.82), 1.5px 3.5px 6px rgba(2, 10, 10, 0.62), 4px 10px 20px rgba(2, 10, 10, 0.70);
+  --th-cta-float: inset 0 2px 0 rgba(255, 250, 228, 0.82), inset 0 -4px 0 rgba(112, 82, 26, 0.60), 1px 3px 5px rgba(2, 10, 10, 0.50), 3px 8px 18px rgba(2, 10, 10, 0.56);
+}
+html[data-theme="park"] {
+  --th-btn-float: inset 0 2px 0 rgba(255, 253, 244, 0.84), inset 0 4px 6px rgba(255, 250, 234, 0.20), inset 0 -4px 0 rgba(110, 78, 42, 0.48), 1px 3px 5px rgba(56, 38, 16, 0.34), 3px 8px 16px rgba(56, 38, 16, 0.36);
+  --th-sq-float:  inset 0 2px 0 rgba(255, 250, 234, 0.72), inset 0 5px 8px rgba(255, 248, 224, 0.18), inset 0 -4.5px 0 rgba(92, 58, 20, 0.58), 1.5px 4px 6px rgba(52, 34, 12, 0.40), 4px 10px 18px rgba(52, 34, 12, 0.42);
+  --th-cta-float: inset 0 2px 0 rgba(255, 252, 232, 0.86), inset 0 -4px 0 rgba(118, 78, 18, 0.54), 1px 3px 5px rgba(56, 38, 16, 0.34), 3px 8px 16px rgba(56, 38, 16, 0.36);
+}
+html[data-theme="macaron"] {
+  --th-btn-float: inset 0 2px 0 rgba(255, 255, 255, 0.76), inset 0 4px 8px rgba(255, 255, 255, 0.22), inset 0 -4px 0 rgba(48, 114, 100, 0.38), 1px 3px 5px rgba(42, 78, 72, 0.32), 3px 8px 16px rgba(42, 78, 72, 0.32);
+  --th-sq-float:  inset 0 2.5px 0 rgba(255, 248, 244, 0.68), inset 0 5px 10px rgba(255, 245, 240, 0.20), inset 0 -5px 0 rgba(172, 70, 60, 0.46), 1.5px 4px 6px rgba(112, 54, 50, 0.38), 4px 10px 18px rgba(112, 54, 50, 0.38);
+  --th-cta-float: inset 0 2px 0 rgba(255, 248, 244, 0.74), inset 0 -4.5px 0 rgba(172, 70, 60, 0.46), 1px 3px 5px rgba(112, 54, 50, 0.34), 3px 8px 16px rgba(112, 54, 50, 0.34);
+}
+html[data-theme="kyoto"] {
+  --th-btn-float: inset 0 2px 0 rgba(255, 252, 240, 0.82), inset 0 4px 7px rgba(255, 250, 232, 0.18), inset 0 -4px 0 rgba(118, 88, 46, 0.48), 1px 3px 5px rgba(62, 46, 22, 0.34), 3px 8px 16px rgba(62, 46, 22, 0.36);
+  --th-sq-float:  inset 0 2px 0 rgba(255, 252, 240, 0.82), inset 0 5px 8px rgba(255, 250, 232, 0.18), inset 0 -4.5px 0 rgba(118, 88, 46, 0.54), 1.5px 4px 6px rgba(62, 46, 22, 0.40), 4px 10px 18px rgba(62, 46, 22, 0.42);
+  --th-cta-float: inset 0 2px 0 rgba(255, 252, 240, 0.84), inset 0 -4px 0 rgba(118, 88, 46, 0.50), 1px 3px 5px rgba(62, 46, 22, 0.34), 3px 8px 16px rgba(62, 46, 22, 0.36);
+}
+html[data-theme="parchment"] {
+  --th-btn-float: inset 0 2px 0 rgba(252, 224, 158, 0.44), inset 0 4px 8px rgba(246, 212, 140, 0.14), inset 0 -4px 0 rgba(12, 6, 2, 0.84), 1px 3px 5px rgba(6, 3, 1, 0.62), 3px 8px 18px rgba(6, 3, 1, 0.68);
+  --th-sq-float:  inset 0 2px 0 rgba(255, 228, 166, 0.48), inset 0 5px 10px rgba(246, 212, 140, 0.16), inset 0 -4.5px 0 rgba(12, 6, 2, 0.88), 1.5px 4px 6px rgba(6, 3, 1, 0.68), 4px 10px 20px rgba(6, 3, 1, 0.74);
+  --th-cta-float: inset 0 2px 0 rgba(255, 248, 214, 0.86), inset 0 -4px 0 rgba(108, 68, 14, 0.64), 1px 3px 5px rgba(6, 3, 1, 0.56), 3px 8px 18px rgba(6, 3, 1, 0.62);
+}
+html[data-theme="garden"] {
+  --th-btn-float: inset 0 2px 0 rgba(255, 238, 206, 0.40), inset 0 4px 8px rgba(255, 232, 194, 0.14), inset 0 -4px 0 rgba(22, 12, 5, 0.72), 1px 3px 5px rgba(42, 26, 10, 0.44), 3px 8px 16px rgba(42, 26, 10, 0.46);
+  --th-sq-float:  inset 0 2px 0 rgba(255, 240, 212, 0.44), inset 0 5px 9px rgba(255, 232, 194, 0.16), inset 0 -4.5px 0 rgba(22, 12, 5, 0.78), 1.5px 4px 6px rgba(42, 26, 10, 0.50), 4px 10px 18px rgba(42, 26, 10, 0.52);
+  --th-cta-float: inset 0 2px 0 rgba(255, 250, 228, 0.86), inset 0 -4px 0 rgba(116, 80, 20, 0.54), 1px 3px 5px rgba(42, 26, 10, 0.38), 3px 8px 16px rgba(42, 26, 10, 0.40);
+}
+html[data-theme="tile"] {
+  --th-btn-float: inset 0 2px 0 rgba(252, 222, 166, 0.38), inset 0 4px 8px rgba(246, 212, 152, 0.12), inset 0 -4px 0 rgba(10, 5, 2, 0.84), 1px 3px 5px rgba(4, 2, 1, 0.62), 3px 8px 18px rgba(4, 2, 1, 0.68);
+  --th-sq-float:  inset 0 2.5px 0 rgba(255, 255, 255, 0.96), inset 0 5px 10px rgba(255, 255, 255, 0.35), inset 0 -4.5px 0 rgba(118, 94, 58, 0.58), 1.5px 4px 6px rgba(4, 2, 1, 0.64), 4px 10px 20px rgba(4, 2, 1, 0.70);
+  --th-cta-float: inset 0 2px 0 rgba(255, 250, 222, 0.88), inset 0 -4px 0 rgba(116, 76, 14, 0.60), 1px 3px 5px rgba(4, 2, 1, 0.56), 3px 8px 18px rgba(4, 2, 1, 0.62);
+}
+
+/* Layer the diagonal top-left gloss right on top of the high-res WebP button textures! */
+html[data-theme] a.yt-cta,
+html[data-theme] a.main-yt,
+html[data-theme] a.main-ig,
+html[data-theme] a.ig-post,
+html[data-theme] a.dy-back,
+html[data-theme] button.theme-toggle,
+html[data-theme] button.global-top-btn {
+  background: var(--th-gloss-overlay), var(--th-pill-img) center / 100% 100% no-repeat !important;
+}
+html[data-theme="kyoto"] a.ig-post {
+  background: var(--th-gloss-overlay), linear-gradient(180deg, rgba(130, 152, 98, 0.88) 0%, rgba(92, 114, 68, 0.94) 100%), var(--th-pill-img) center / 100% 100% no-repeat !important;
+}
+html[data-theme="macaron"] a.ig-post {
+  background: var(--th-gloss-overlay), linear-gradient(180deg, #9ad3f4 0%, #72bce8 100%) !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.75), inset 0 -4px 0 rgba(46, 102, 150, 0.40), 1px 3px 5px rgba(42, 78, 108, 0.32), 3px 8px 16px rgba(42, 78, 108, 0.32) !important;
+}
+html[data-theme="macaron"] button.global-top-btn {
+  background: var(--th-gloss-overlay), linear-gradient(180deg, #fff4d6 0%, #f6e2b4 100%) !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.86), inset 0 -4px 0 rgba(154, 114, 52, 0.38), 1px 3px 5px rgba(96, 72, 36, 0.28), 3px 8px 16px rgba(96, 72, 36, 0.28) !important;
+}
+html[data-theme] .controls button,
+html[data-theme] .rv-bar button {
+  background: var(--th-sq-gloss-overlay), var(--th-sq-img) center / 100% 100% no-repeat !important;
+}
+html[data-theme="macaron"] .controls button:nth-child(2) {
+  background: var(--th-sq-gloss-overlay), var(--th-pill-img) center / 100% 100% no-repeat !important;
+  box-shadow: inset 0 2.5px 0 rgba(255, 255, 255, 0.76), inset 0 -5px 0 rgba(52, 126, 108, 0.40), 1.5px 4px 6px rgba(44, 92, 82, 0.36), 4px 10px 18px rgba(44, 92, 82, 0.36) !important;
+}
+
+/* V5.23 material pass: restrained satin sheen on parchment antique-bronze buttons (no white plastic glare) */
+html[data-theme="parchment"] {
+  --th-gloss-overlay: linear-gradient(135deg, rgba(236, 206, 150, 0.12) 0%, rgba(236, 206, 150, 0.03) 34%, rgba(255, 255, 255, 0) 52%, rgba(0, 0, 0, 0.18) 100%);
+  --th-sq-gloss-overlay: linear-gradient(135deg, rgba(236, 206, 150, 0.13) 0%, rgba(236, 206, 150, 0.03) 36%, rgba(0, 0, 0, 0) 54%, rgba(0, 0, 0, 0.22) 100%);
+}
+
+/* ===================== V5.23 Per-theme Typography + Concept-matched Soft Shadows (ask-n7eat3) ===================== */
+/* Bundled OFL fonts (subset to the site's characters) so Kai / rounded-sans render the same everywhere */
+@font-face {
+  font-family: "LXGW WenKai TC";
+  src: url("../assets/fonts/lxgw-wenkai-tc-medium-sub.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Huninn";
+  src: url("../assets/fonts/huninn-sub.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Defaults (Song/Ming fallback) */
+html[data-theme] {
+  --th-piece-font: "Noto Serif CJK TC", "Songti TC", serif;
+  --th-river-font: "Noto Serif CJK TC", "Songti TC", serif;
+  --th-ui-font: "Noto Serif CJK TC", "Songti TC", serif;
+  --th-piece-weight: 900;
+  --th-river-weight: 900;
+}
+/* 01 starwars: clean sharp sans-serif */
+html[data-theme="starwars"] {
+  --th-piece-font: "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif;
+  --th-river-font: "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif;
+  --th-ui-font: "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif;
+}
+/* 04 macaron: clean bold rounded sans-serif everywhere, strictly no Kai/Ming/serif */
+html[data-theme="macaron"] {
+  --th-piece-font: "Huninn", "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif;
+  --th-river-font: "Huninn", "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif;
+  --th-ui-font: "Huninn", "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif;
+}
+/* 08 tile: pieces are bold 黑體 in concept; river 楚河 is regular/Kai script */
+html[data-theme="tile"] {
+  --th-piece-font: "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif;
+  --th-river-font: "LXGW WenKai TC", "Kaiti TC", "DFKai-SB", "BiauKai", "Noto Serif CJK TC", serif;
+  --th-ui-font: "Noto Serif CJK TC", "Songti TC", serif;
+  --th-river-weight: 700;
+}
+/* 02 ink, 03 park, 05 kyoto, 06 parchment, 07 garden: 楷書 / 毛筆 calligraphy */
+html[data-theme="ink"],
+html[data-theme="park"],
+html[data-theme="kyoto"],
+html[data-theme="parchment"],
+html[data-theme="garden"] {
+  --th-piece-font: "LXGW WenKai TC", "Kaiti TC", "DFKai-SB", "BiauKai", "Noto Serif CJK TC", serif;
+  --th-river-font: "LXGW WenKai TC", "Kaiti TC", "DFKai-SB", "BiauKai", "Noto Serif CJK TC", serif;
+  --th-ui-font: "LXGW WenKai TC", "Kaiti TC", "DFKai-SB", "BiauKai", "Noto Serif CJK TC", serif;
+  --th-piece-weight: 700;
+  --th-river-weight: 700;
+}
+
+html[data-theme] body,
+html[data-theme] button,
+html[data-theme] input,
+html[data-theme] a,
+html[data-theme] .theme-modal,
+html[data-theme] .stats-modal {
+  font-family: var(--th-ui-font) !important;
+}
+html[data-theme] #board .piece .glyph,
+html[data-theme] #board .piece .glyph-sh,
+html[data-theme] #board .piece .glyph-hi {
+  font-family: var(--th-piece-font) !important;
+  font-weight: var(--th-piece-weight) !important;
+}
+html[data-theme] #board .river,
+html[data-theme] #board .river-hi,
+html[data-theme] #board .legend {
+  font-family: var(--th-river-font) !important;
+  font-weight: var(--th-river-weight) !important;
+}
+
+/* ---- Shadows: softer, concept-matched, never harsh black rings ---- */
+/* Light / pastel themes: soft low-opacity warm-brown / Morandi drop shadows */
+html[data-theme="macaron"] #board .piece .disc-img {
+  filter: drop-shadow(1px 2px 2.5px rgba(118, 82, 62, 0.30)) drop-shadow(2px 4.5px 6px rgba(118, 82, 62, 0.16)) !important;
+}
+html[data-theme="kyoto"] #board .piece .disc-img {
+  filter: drop-shadow(1px 2px 2.5px rgba(92, 68, 36, 0.32)) drop-shadow(2px 4.5px 6px rgba(92, 68, 36, 0.16)) !important;
+}
+html[data-theme="garden"] #board .piece .disc-img {
+  filter: drop-shadow(1px 2px 2.5px rgba(84, 60, 32, 0.34)) drop-shadow(2px 4.5px 6px rgba(84, 60, 32, 0.18)) !important;
+}
+html[data-theme="tile"] #board .piece .disc-img {
+  filter: drop-shadow(1px 2px 2.5px rgba(70, 56, 40, 0.34)) drop-shadow(2px 4.5px 6px rgba(70, 56, 40, 0.18)) !important;
+}
+html[data-theme="macaron"] #board .pshadow-cast51,
+html[data-theme="kyoto"] #board .pshadow-cast51,
+html[data-theme="garden"] #board .pshadow-cast51,
+html[data-theme="tile"] #board .pshadow-cast51 { opacity: 0.34 !important; }
+html[data-theme="macaron"] #board .pshadow-contact52,
+html[data-theme="kyoto"] #board .pshadow-contact52,
+html[data-theme="garden"] #board .pshadow-contact52,
+html[data-theme="tile"] #board .pshadow-contact52 { opacity: 0.42 !important; }
+html[data-theme="macaron"] #board .pshadow { fill: #7a5644 !important; }
+html[data-theme="kyoto"] #board .pshadow { fill: #5e4624 !important; }
+html[data-theme="garden"] #board .pshadow { fill: #54401f !important; }
+html[data-theme="tile"] #board .pshadow { fill: #4a3a28 !important; }
+
+/* Dark themes: natural restrained grounded shadows */
+html[data-theme="starwars"] #board .piece .disc-img,
+html[data-theme="ink"] #board .piece .disc-img,
+html[data-theme="park"] #board .piece .disc-img,
+html[data-theme="parchment"] #board .piece .disc-img {
+  filter: drop-shadow(1.2px 2.4px 2.4px rgba(10, 6, 3, 0.46)) drop-shadow(3px 5.5px 6px rgba(10, 6, 3, 0.26)) !important;
+}
+html[data-theme="starwars"] #board .pshadow-cast51,
+html[data-theme="ink"] #board .pshadow-cast51,
+html[data-theme="park"] #board .pshadow-cast51,
+html[data-theme="parchment"] #board .pshadow-cast51 { opacity: 0.52 !important; }
+html[data-theme="starwars"] #board .pshadow-contact52,
+html[data-theme="ink"] #board .pshadow-contact52,
+html[data-theme="park"] #board .pshadow-contact52,
+html[data-theme="parchment"] #board .pshadow-contact52 { opacity: 0.62 !important; }
+html[data-theme="starwars"] #board .pshadow { fill: #0a1422 !important; }
+
+/* Button shadows: light themes get soft warm tinted shadows, no black outline ring */
+html[data-theme="macaron"] {
+  --th-btn-float: inset 0 2px 0 rgba(255, 255, 255, 0.70), inset 0 -3px 0 rgba(48, 114, 100, 0.26), 0 2px 4px rgba(110, 84, 70, 0.14), 0 5px 12px rgba(110, 84, 70, 0.14);
+  --th-sq-float:  inset 0 2px 0 rgba(255, 248, 244, 0.62), inset 0 -4px 0 rgba(172, 70, 60, 0.30), 0 2.5px 5px rgba(120, 70, 64, 0.16), 0 6px 14px rgba(120, 70, 64, 0.16);
+  --th-cta-float: inset 0 2px 0 rgba(255, 248, 244, 0.68), inset 0 -3.5px 0 rgba(172, 70, 60, 0.30), 0 2px 4px rgba(120, 70, 64, 0.14), 0 5px 12px rgba(120, 70, 64, 0.14);
+}
+html[data-theme="macaron"] a.ig-post {
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.70), inset 0 -3px 0 rgba(46, 102, 150, 0.28), 0 2px 4px rgba(42, 78, 108, 0.14), 0 5px 12px rgba(42, 78, 108, 0.14) !important;
+}
+html[data-theme="macaron"] button.global-top-btn {
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.80), inset 0 -3px 0 rgba(154, 114, 52, 0.26), 0 2px 4px rgba(108, 84, 48, 0.12), 0 5px 12px rgba(108, 84, 48, 0.12) !important;
+}
+html[data-theme="macaron"] .controls button:nth-child(2) {
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.70), inset 0 -4px 0 rgba(52, 126, 108, 0.28), 0 2.5px 5px rgba(44, 92, 82, 0.16), 0 6px 14px rgba(44, 92, 82, 0.16) !important;
+}
+html[data-theme="kyoto"] {
+  --th-btn-float: inset 0 1.5px 0 rgba(255, 252, 240, 0.76), inset 0 -3px 0 rgba(118, 88, 46, 0.32), 0 2px 4px rgba(96, 72, 38, 0.16), 0 5px 12px rgba(96, 72, 38, 0.16);
+  --th-sq-float:  inset 0 1.5px 0 rgba(255, 252, 240, 0.76), inset 0 -3.5px 0 rgba(118, 88, 46, 0.36), 0 2.5px 5px rgba(96, 72, 38, 0.18), 0 6px 14px rgba(96, 72, 38, 0.18);
+  --th-cta-float: inset 0 1.5px 0 rgba(255, 252, 240, 0.78), inset 0 -3px 0 rgba(118, 88, 46, 0.34), 0 2px 4px rgba(96, 72, 38, 0.16), 0 5px 12px rgba(96, 72, 38, 0.16);
+}
+html[data-theme="garden"] {
+  --th-btn-float: inset 0 1.5px 0 rgba(255, 238, 206, 0.36), inset 0 -3px 0 rgba(60, 38, 16, 0.42), 0 2px 4px rgba(70, 46, 22, 0.20), 0 5px 12px rgba(70, 46, 22, 0.20);
+  --th-sq-float:  inset 0 1.5px 0 rgba(255, 240, 212, 0.40), inset 0 -3.5px 0 rgba(60, 38, 16, 0.46), 0 2.5px 5px rgba(70, 46, 22, 0.22), 0 6px 14px rgba(70, 46, 22, 0.22);
+  --th-cta-float: inset 0 1.5px 0 rgba(255, 250, 228, 0.80), inset 0 -3px 0 rgba(116, 80, 20, 0.40), 0 2px 4px rgba(70, 46, 22, 0.18), 0 5px 12px rgba(70, 46, 22, 0.18);
+}
+html[data-theme="tile"] {
+  --th-btn-float: inset 0 1.5px 0 rgba(252, 222, 166, 0.34), inset 0 -3px 0 rgba(60, 38, 18, 0.42), 0 2px 4px rgba(80, 56, 30, 0.20), 0 5px 12px rgba(80, 56, 30, 0.20);
+  --th-sq-float:  inset 0 2px 0 rgba(255, 255, 255, 0.90), inset 0 -3.5px 0 rgba(118, 94, 58, 0.40), 0 2.5px 5px rgba(80, 60, 36, 0.22), 0 6px 14px rgba(80, 60, 36, 0.22);
+  --th-cta-float: inset 0 1.5px 0 rgba(255, 250, 222, 0.82), inset 0 -3px 0 rgba(116, 76, 14, 0.42), 0 2px 4px rgba(80, 56, 30, 0.18), 0 5px 12px rgba(80, 56, 30, 0.18);
+}
+/* Dark themes: restrained grounded button shadows */
+html[data-theme="starwars"] {
+  --th-btn-float: inset 0 1.5px 0 rgba(198, 236, 255, 0.38), inset 0 -3px 0 rgba(4, 10, 22, 0.60), 0 2px 4px rgba(0, 6, 18, 0.40), 0 6px 14px rgba(0, 6, 18, 0.42);
+  --th-sq-float:  inset 0 1.5px 0 rgba(206, 240, 255, 0.42), inset 0 -3.5px 0 rgba(4, 10, 22, 0.66), 0 2.5px 5px rgba(0, 6, 18, 0.44), 0 7px 16px rgba(0, 6, 18, 0.46);
+  --th-cta-float: inset 0 1.5px 0 rgba(255, 250, 222, 0.80), inset 0 -3px 0 rgba(114, 72, 12, 0.52), 0 2px 4px rgba(0, 6, 18, 0.36), 0 6px 14px rgba(0, 6, 18, 0.38);
+}
+html[data-theme="ink"] {
+  --th-btn-float: inset 0 1.5px 0 rgba(226, 248, 242, 0.32), inset 0 -3px 0 rgba(6, 16, 16, 0.58), 0 2px 4px rgba(2, 10, 10, 0.38), 0 6px 14px rgba(2, 10, 10, 0.40);
+  --th-sq-float:  inset 0 1.5px 0 rgba(232, 250, 246, 0.36), inset 0 -3.5px 0 rgba(6, 16, 16, 0.64), 0 2.5px 5px rgba(2, 10, 10, 0.42), 0 7px 16px rgba(2, 10, 10, 0.44);
+  --th-cta-float: inset 0 1.5px 0 rgba(255, 250, 228, 0.78), inset 0 -3px 0 rgba(112, 82, 26, 0.48), 0 2px 4px rgba(2, 10, 10, 0.34), 0 6px 14px rgba(2, 10, 10, 0.36);
+}
+html[data-theme="park"] {
+  --th-btn-float: inset 0 1.5px 0 rgba(255, 253, 244, 0.78), inset 0 -3px 0 rgba(110, 78, 42, 0.36), 0 2px 4px rgba(56, 38, 16, 0.22), 0 5px 12px rgba(56, 38, 16, 0.22);
+  --th-sq-float:  inset 0 1.5px 0 rgba(255, 250, 234, 0.68), inset 0 -3.5px 0 rgba(92, 58, 20, 0.44), 0 2.5px 5px rgba(52, 34, 12, 0.26), 0 6px 14px rgba(52, 34, 12, 0.26);
+  --th-cta-float: inset 0 1.5px 0 rgba(255, 252, 232, 0.82), inset 0 -3px 0 rgba(118, 78, 18, 0.42), 0 2px 4px rgba(56, 38, 16, 0.22), 0 5px 12px rgba(56, 38, 16, 0.22);
+}
+html[data-theme="parchment"] {
+  --th-btn-float: inset 0 1.5px 0 rgba(252, 224, 158, 0.38), inset 0 -3px 0 rgba(12, 6, 2, 0.62), 0 2px 4px rgba(6, 3, 1, 0.42), 0 6px 14px rgba(6, 3, 1, 0.44);
+  --th-sq-float:  inset 0 1.5px 0 rgba(255, 228, 166, 0.42), inset 0 -3.5px 0 rgba(12, 6, 2, 0.66), 0 2.5px 5px rgba(6, 3, 1, 0.46), 0 7px 16px rgba(6, 3, 1, 0.48);
+  --th-cta-float: inset 0 1.5px 0 rgba(255, 248, 214, 0.82), inset 0 -3px 0 rgba(108, 68, 14, 0.52), 0 2px 4px rgba(6, 3, 1, 0.38), 0 6px 14px rgba(6, 3, 1, 0.40);
+}
+/* Remove the hard dark 1px outline ring around themed buttons */
+html[data-theme] a.yt-cta,
+html[data-theme] a.main-yt,
+html[data-theme] a.main-ig,
+html[data-theme] a.ig-post,
+html[data-theme] a.dy-back,
+html[data-theme] button.theme-toggle,
+html[data-theme] button.global-top-btn,
+html[data-theme] button.share-friend,
+html[data-theme] .controls button,
+html[data-theme] .rv-bar button {
+  outline: none;
+}
+
+/* ===================== V5.23 06_parchment: 100% AI-generated transparent UI assets (ask-q5ybb6) ===================== */
+/* Typography: concept 06 piece glyphs & 楚河漢界 are elegant Song/Ming serif */
+html[data-theme="parchment"] {
+  --th-piece-font: "Noto Serif CJK TC", "Noto Serif TC", "PMingLiU", "Songti TC", serif;
+  --th-river-font: "Noto Serif CJK TC", "Noto Serif TC", "PMingLiU", "Songti TC", serif;
+  --th-ui-font: "Noto Serif CJK TC", "Noto Serif TC", "PMingLiU", "Songti TC", serif;
+  --th-piece-weight: 900;
+  --th-river-weight: 900;
+  --th-red-glyph: #dcc08c;
+  --th-black-glyph: #d6ccb8;
+  --th-glyph-sh: rgba(18, 9, 3, 0.62);
+}
+html[data-theme="parchment"] #board .piece .glyph {
+  paint-order: stroke;
+  stroke: rgba(22, 11, 4, 0.55);
+  stroke-width: 0.8px;
+  stroke-linejoin: round;
+}
+/* Restrained grounded shadow: baked contact shadow in the art + soft warm cast */
+html[data-theme="parchment"] #board .piece .disc-img {
+  filter: drop-shadow(1.4px 2.6px 2.6px rgba(28, 15, 5, 0.42)) !important;
+}
+html[data-theme="parchment"] #board .pshadow-cast51 { opacity: 0.40 !important; }
+html[data-theme="parchment"] #board .pshadow-contact52 { opacity: 0.50 !important; }
+
+/* Image-backed buttons carry their own bevel, rim light and shadow: no CSS borders / gloss / shadow stacks */
+html[data-theme="parchment"] a.yt-cta,
+html[data-theme="parchment"] a.main-yt,
+html[data-theme="parchment"] a.main-ig,
+html[data-theme="parchment"] a.ig-post,
+html[data-theme="parchment"] a.dy-back,
+html[data-theme="parchment"] button.theme-toggle,
+html[data-theme="parchment"] button.global-top-btn,
+html[data-theme="parchment"] .controls button,
+html[data-theme="parchment"] .rv-bar button,
+html[data-theme="parchment"] .review-open {
+  background: var(--th-pill-img) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-image: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+html[data-theme="parchment"] .controls button,
+html[data-theme="parchment"] .rv-bar button,
+html[data-theme="parchment"] .review-open {
+  background: var(--th-sq-img) center / 100% 100% no-repeat !important;
+}
+/* Dedicated embossed-icon tiles for the 4 bottom action buttons (index + duiyi) */
+html[data-theme="parchment"] .controls button#undo,
+html[data-theme="parchment"] .controls button#dy-undo {
+  background: url("../assets/themes/parchment/btn-undo.webp?v=v5.23") center / 100% 100% no-repeat !important;
+}
+html[data-theme="parchment"] .controls button#reset,
+html[data-theme="parchment"] .controls button#dy-restart {
+  background: url("../assets/themes/parchment/btn-restart.webp?v=v5.23") center / 100% 100% no-repeat !important;
+}
+html[data-theme="parchment"] .controls button#hint,
+html[data-theme="parchment"] .controls button#dy-hint {
+  background: url("../assets/themes/parchment/btn-hint.webp?v=v5.23") center / 100% 100% no-repeat !important;
+}
+html[data-theme="parchment"] .controls button#sfx,
+html[data-theme="parchment"] .controls button#dy-mute {
+  background: url("../assets/themes/parchment/btn-sound.webp?v=v5.23") center / 100% 100% no-repeat !important;
+}
+/* Hide duplicate inline SVG icons on the 4 dedicated tiles; keep a slot so the label sits in the clean lower band */
+html[data-theme="parchment"] .controls button#undo .ico,
+html[data-theme="parchment"] .controls button#reset .ico,
+html[data-theme="parchment"] .controls button#hint .ico,
+html[data-theme="parchment"] .controls button#sfx .ico,
+html[data-theme="parchment"] .controls button#dy-undo .ico,
+html[data-theme="parchment"] .controls button#dy-restart .ico,
+html[data-theme="parchment"] .controls button#dy-hint .ico,
+html[data-theme="parchment"] .controls button#dy-mute .ico {
+  visibility: hidden !important;
+  filter: none !important;
+}
+html[data-theme="parchment"] .controls button#undo,
+html[data-theme="parchment"] .controls button#reset,
+html[data-theme="parchment"] .controls button#hint,
+html[data-theme="parchment"] .controls button#sfx,
+html[data-theme="parchment"] .controls button#dy-undo,
+html[data-theme="parchment"] .controls button#dy-restart,
+html[data-theme="parchment"] .controls button#dy-hint,
+html[data-theme="parchment"] .controls button#dy-mute {
+  position: relative;
+  justify-content: flex-end !important;
+  padding-bottom: 11% !important;
+}
+html[data-theme="parchment"] .controls button .btn-label {
+  color: #d8c298 !important;
+  -webkit-text-fill-color: #d8c298 !important;
+  text-shadow: 0 1px 1.5px rgba(12, 6, 2, 0.75) !important;
+  filter: none !important;
+}
+/* Light interaction states only */
+html[data-theme="parchment"] a.yt-cta:hover,
+html[data-theme="parchment"] a.main-yt:hover,
+html[data-theme="parchment"] a.main-ig:hover,
+html[data-theme="parchment"] a.ig-post:hover,
+html[data-theme="parchment"] a.dy-back:hover,
+html[data-theme="parchment"] button.theme-toggle:hover,
+html[data-theme="parchment"] button.global-top-btn:hover,
+html[data-theme="parchment"] .controls button:hover,
+html[data-theme="parchment"] .rv-bar button:hover,
+html[data-theme="parchment"] .review-open:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1.5px);
+}
+html[data-theme="parchment"] a.yt-cta:active,
+html[data-theme="parchment"] a.main-yt:active,
+html[data-theme="parchment"] a.main-ig:active,
+html[data-theme="parchment"] a.ig-post:active,
+html[data-theme="parchment"] a.dy-back:active,
+html[data-theme="parchment"] button.theme-toggle:active,
+html[data-theme="parchment"] button.global-top-btn:active,
+html[data-theme="parchment"] .controls button:active,
+html[data-theme="parchment"] .rv-bar button:active,
+html[data-theme="parchment"] .review-open:active {
+  filter: brightness(0.95);
+  transform: translateY(1px) !important;
+  box-shadow: none !important;
+}
+html[data-theme="parchment"] .controls button:disabled {
+  filter: grayscale(0.6) brightness(0.7) !important;
+  opacity: 0.7 !important;
+}
+/* Sound muted: clearly dimmed tile + diagonal muted slash across the embossed speaker */
+html[data-theme="parchment"] .controls button#sfx[aria-pressed="true"],
+html[data-theme="parchment"] .controls button#dy-mute[aria-pressed="true"] {
+  filter: grayscale(0.55) brightness(0.75) !important;
+}
+html[data-theme="parchment"] .controls button#sfx[aria-pressed="true"]::after,
+html[data-theme="parchment"] .controls button#dy-mute[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 36%;
+  width: 46%;
+  height: 3px;
+  border-radius: 2px;
+  background: #e2c89a;
+  box-shadow: 0 0 0 1.5px rgba(20, 10, 3, 0.8);
+  transform: translate(-50%, -50%) rotate(-38deg);
+  pointer-events: none;
+}
+
+/* ===================== V5.23 pieceSet: individual engraved piece images (glyph baked into art) ===================== */
+/* Any theme with pieceSet: true marks its pieces with .piece-art; hide the flat SVG text overlay visually but keep it for accessibility/hit-testing. */
+html[data-theme] #board .piece.piece-art .face,
+html[data-theme] #board .piece.piece-art .face text {
+  opacity: 0 !important;
+  fill: transparent !important;
+  stroke: none !important;
+}
+
+/* ===================== V5.23 06_parchment: every button / bar / badge / panel = native AI-generated embossed cutout ===================== */
+html[data-theme="parchment"] {
+  --pa-primary: url("../assets/themes/parchment/btn-primary.webp?v=v5.23b");
+  --pa-half: url("../assets/themes/parchment/btn-half.webp?v=v5.23b");
+  --pa-wide: url("../assets/themes/parchment/btn-wide.webp?v=v5.23b");
+  --pa-badge: url("../assets/themes/parchment/btn-badge.webp?v=v5.23b");
+  --pa-panel: url("../assets/themes/parchment/panel-info.webp?v=v5.23b");
+  --pa-drop: drop-shadow(0 3px 4px rgba(10, 6, 2, 0.42));
+}
+/* Half-width dark leather + bronze: YT 頻道 / 追蹤 IG (+ same-class 風格 toggle, ← 古譜殘局) */
+html[data-theme="parchment"] a.yt-cta,
+html[data-theme="parchment"] a.main-yt,
+html[data-theme="parchment"] a.main-ig,
+html[data-theme="parchment"] a.dy-back,
+html[data-theme="parchment"] button.theme-toggle {
+  background: var(--pa-half) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #dfc89b !important;
+  -webkit-text-fill-color: #dfc89b !important;
+  text-shadow: 0 1px 1.5px rgba(8, 4, 1, 0.8) !important;
+  filter: var(--pa-drop) !important;
+}
+html[data-theme="parchment"] button.theme-toggle .theme-ico { fill: #dfc89b !important; }
+/* Full-width dark leather + bronze bars: 回 IG 貼文留言討論 / 全球累計人次 (+ 覆盤／看解說) */
+html[data-theme="parchment"] a.ig-post,
+html[data-theme="parchment"] button.global-top-btn,
+html[data-theme="parchment"] .review-open {
+  background: var(--pa-wide) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #dfc89b !important;
+  -webkit-text-fill-color: #dfc89b !important;
+  text-shadow: 0 1px 1.5px rgba(8, 4, 1, 0.8) !important;
+  filter: var(--pa-drop) !important;
+}
+html[data-theme="parchment"] a.ig-post .ig-post-ico { color: #dfc89b !important; stroke: #dfc89b !important; }
+html[data-theme="parchment"] button.global-top-btn .global-top {
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #dfc89b !important;
+  -webkit-text-fill-color: #dfc89b !important;
+  padding: 0 !important;
+}
+/* Aged brass primary: 分享給朋友 / 複製網址 (replaces flat yellow CSS gradient) */
+html[data-theme="parchment"] button.share-friend {
+  background: var(--pa-primary) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #26180a !important;
+  -webkit-text-fill-color: #26180a !important;
+  text-shadow: 0 1px 0 rgba(255, 232, 184, 0.38) !important;
+  filter: var(--pa-drop) !important;
+}
+html[data-theme="parchment"] button.share-friend .share-label {
+  color: #26180a !important;
+  -webkit-text-fill-color: #26180a !important;
+}
+html[data-theme="parchment"] button.share-friend .share-ico {
+  fill: #2c1c0c !important;
+  filter: drop-shadow(0 1px 0 rgba(255, 232, 184, 0.38)) !important;
+}
+/* Small aged brass badge: 點開查看 */
+html[data-theme="parchment"] .global-top-pill {
+  background: var(--pa-badge) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #26180a !important;
+  -webkit-text-fill-color: #26180a !important;
+  text-shadow: 0 1px 0 rgba(255, 232, 184, 0.38) !important;
+  padding: 6px 14px !important;
+}
+/* Engraved bronze info panel: 引擎全盤演算 */
+html[data-theme="parchment"] .engine-plaque {
+  background: var(--pa-panel) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  filter: var(--pa-drop) !important;
+  padding: 12px 30px 12px 22px !important;
+}
+html[data-theme="parchment"] .engine-detail {
+  background: rgba(28, 17, 8, 0.92) !important;
+  border: 1px solid rgba(150, 112, 62, 0.55) !important;
+}
+/* Bottom 4 carved filigree tiles: labels integrated in warm antique bronze-gold */
+html[data-theme="parchment"] .controls button .btn-label {
+  color: #dcc494 !important;
+  -webkit-text-fill-color: #dcc494 !important;
+  text-shadow: 0 -1px 0 rgba(255, 226, 170, 0.22), 0 1px 1.5px rgba(10, 5, 2, 0.85) !important;
+}
+html[data-theme="parchment"] .controls button,
+html[data-theme="parchment"] .rv-bar button,
+html[data-theme="parchment"] .review-open {
+  box-shadow: none !important;
+  border: none !important;
+}
+html[data-theme="parchment"] .controls button,
+html[data-theme="parchment"] .rv-bar button {
+  filter: var(--pa-drop) !important;
+}
+/* Light interaction states */
+html[data-theme="parchment"] button.share-friend:hover,
+html[data-theme="parchment"] a.yt-cta:hover,
+html[data-theme="parchment"] a.main-yt:hover,
+html[data-theme="parchment"] a.main-ig:hover,
+html[data-theme="parchment"] a.ig-post:hover,
+html[data-theme="parchment"] a.dy-back:hover,
+html[data-theme="parchment"] button.theme-toggle:hover,
+html[data-theme="parchment"] button.global-top-btn:hover,
+html[data-theme="parchment"] .controls button:hover,
+html[data-theme="parchment"] .rv-bar button:hover,
+html[data-theme="parchment"] .review-open:hover,
+html[data-theme="parchment"] .engine-plaque:hover {
+  filter: var(--pa-drop) brightness(1.07) !important;
+}
+html[data-theme="parchment"] button.share-friend:active,
+html[data-theme="parchment"] a.yt-cta:active,
+html[data-theme="parchment"] a.main-yt:active,
+html[data-theme="parchment"] a.main-ig:active,
+html[data-theme="parchment"] a.ig-post:active,
+html[data-theme="parchment"] a.dy-back:active,
+html[data-theme="parchment"] button.theme-toggle:active,
+html[data-theme="parchment"] button.global-top-btn:active,
+html[data-theme="parchment"] .controls button:active,
+html[data-theme="parchment"] .rv-bar button:active,
+html[data-theme="parchment"] .review-open:active,
+html[data-theme="parchment"] .engine-plaque:active {
+  transform: translateY(1px) !important;
+  filter: var(--pa-drop) brightness(0.96) !important;
+  box-shadow: none !important;
+}
+html[data-theme="parchment"] .controls button:disabled {
+  filter: var(--pa-drop) grayscale(0.6) brightness(0.7) !important;
+}
+html[data-theme="parchment"] .controls button#sfx[aria-pressed="true"],
+html[data-theme="parchment"] .controls button#dy-mute[aria-pressed="true"] {
+  filter: var(--pa-drop) grayscale(0.55) brightness(0.75) !important;
+}
+/* Mode tabs (古譜殘局 / 江湖全盤): selected = aged brass primary, other = dark leather + bronze */
+html[data-theme="parchment"] .mode-tabs .mode-tab {
+  background: var(--pa-half) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #dfc89b !important;
+  -webkit-text-fill-color: #dfc89b !important;
+  text-shadow: 0 1px 1.5px rgba(8, 4, 1, 0.8) !important;
+  filter: var(--pa-drop) !important;
+}
+html[data-theme="parchment"] .mode-tabs .mode-tab[aria-current="page"] {
+  background: var(--pa-primary) center / 100% 100% no-repeat !important;
+  color: #26180a !important;
+  -webkit-text-fill-color: #26180a !important;
+  text-shadow: 0 1px 0 rgba(255, 232, 184, 0.38) !important;
+}
+/* duiyi difficulty buttons: selected = aged brass primary, others = dark leather + bronze */
+html[data-theme="parchment"] .dy-levels button,
+html[data-theme="parchment"] .dy-lb-tabs button {
+  background: var(--pa-half) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #dfc89b !important;
+  -webkit-text-fill-color: #dfc89b !important;
+  text-shadow: 0 1px 1.5px rgba(8, 4, 1, 0.8) !important;
+  filter: var(--pa-drop) !important;
+}
+html[data-theme="parchment"] .dy-levels button[aria-pressed="true"],
+html[data-theme="parchment"] .dy-lb-tabs button[aria-selected="true"] {
+  background: var(--pa-primary) center / 100% 100% no-repeat !important;
+  color: #26180a !important;
+  -webkit-text-fill-color: #26180a !important;
+  text-shadow: 0 1px 0 rgba(255, 232, 184, 0.38) !important;
+}
+html[data-theme="parchment"] .mode-tabs .mode-tab:hover,
+html[data-theme="parchment"] .dy-levels button:hover,
+html[data-theme="parchment"] .dy-lb-tabs button:hover { filter: var(--pa-drop) brightness(1.07) !important; }
+html[data-theme="parchment"] .mode-tabs .mode-tab:active,
+html[data-theme="parchment"] .dy-levels button:active,
+html[data-theme="parchment"] .dy-lb-tabs button:active { transform: translateY(1px) !important; filter: var(--pa-drop) brightness(0.96) !important; }
+
+/* ===================== V5.23 01_starwars: AAA pure AI-generated pieces & embossed starship alloy UI cutouts ===================== */
+html[data-theme="starwars"] {
+  --sw-primary: url("../assets/themes/starwars/btn-primary.webp?v=v5.23c");
+  --sw-half: url("../assets/themes/starwars/btn-half.webp?v=v5.23c");
+  --sw-wide: url("../assets/themes/starwars/btn-wide.webp?v=v5.23c");
+  --sw-badge: url("../assets/themes/starwars/btn-badge.webp?v=v5.23c");
+  --sw-panel: url("../assets/themes/starwars/panel-info.webp?v=v5.23c");
+  --sw-drop: drop-shadow(0 3px 5px rgba(4, 10, 22, 0.48));
+}
+
+/* Restrained grounded piece shadow on brushed titanium deck */
+html[data-theme="starwars"] #board .piece .disc-img {
+  filter: drop-shadow(1.4px 2.8px 3px rgba(6, 14, 28, 0.48)) !important;
+}
+html[data-theme="starwars"] #board .pshadow-cast51 { opacity: 0.42 !important; }
+html[data-theme="starwars"] #board .pshadow-contact52 { opacity: 0.52 !important; }
+
+/* Half-width dark brushed titanium: YT 頻道 / 追蹤 IG (+ 風格 toggle, ← 古譜殘局) */
+html[data-theme="starwars"] a.yt-cta,
+html[data-theme="starwars"] a.main-yt,
+html[data-theme="starwars"] a.main-ig,
+html[data-theme="starwars"] a.dy-back,
+html[data-theme="starwars"] button.theme-toggle {
+  background: var(--sw-half) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-image: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #eef5ff !important;
+  -webkit-text-fill-color: #eef5ff !important;
+  text-shadow: 0 1px 2px rgba(4, 10, 22, 0.85) !important;
+  filter: var(--sw-drop) !important;
+}
+html[data-theme="starwars"] button.theme-toggle .theme-ico { fill: #eef5ff !important; }
+
+/* Full-width dark brushed titanium bars: 回 IG 貼文留言討論 / 全球累計人次 / 覆盤看解說 */
+html[data-theme="starwars"] a.ig-post,
+html[data-theme="starwars"] button.global-top-btn,
+html[data-theme="starwars"] .review-open {
+  background: var(--sw-wide) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-image: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #eef5ff !important;
+  -webkit-text-fill-color: #eef5ff !important;
+  text-shadow: 0 1px 2px rgba(4, 10, 22, 0.85) !important;
+  filter: var(--sw-drop) !important;
+}
+html[data-theme="starwars"] a.ig-post .ig-post-ico { color: #eef5ff !important; stroke: #eef5ff !important; }
+html[data-theme="starwars"] button.global-top-btn .global-top {
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #eef5ff !important;
+  -webkit-text-fill-color: #eef5ff !important;
+  padding: 0 !important;
+}
+
+/* Brushed amber-gold metallic primary: 分享給朋友 / 複製網址 */
+html[data-theme="starwars"] button.share-friend {
+  background: var(--sw-primary) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-image: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #161d2b !important;
+  -webkit-text-fill-color: #161d2b !important;
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.42) !important;
+  filter: var(--sw-drop) !important;
+}
+html[data-theme="starwars"] button.share-friend .share-label {
+  color: #161d2b !important;
+  -webkit-text-fill-color: #161d2b !important;
+}
+html[data-theme="starwars"] button.share-friend .share-ico {
+  fill: #161d2b !important;
+  filter: drop-shadow(0 1px 0 rgba(255, 240, 200, 0.42)) !important;
+}
+
+/* Compact warm brushed amber-gold badge: 點開查看 */
+html[data-theme="starwars"] .global-top-pill {
+  background: var(--sw-badge) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #161d2b !important;
+  -webkit-text-fill-color: #161d2b !important;
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.42) !important;
+  padding: 6px 14px !important;
+}
+
+/* Recessed dark brushed starship HUD alloy panel: 引擎全盤演算 */
+html[data-theme="starwars"] .engine-plaque {
+  background: var(--sw-panel) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-image: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  filter: var(--sw-drop) !important;
+  padding: 12px 30px 12px 22px !important;
+}
+html[data-theme="starwars"] .engine-detail {
+  background: rgba(16, 28, 46, 0.94) !important;
+  border: 1px solid rgba(130, 168, 212, 0.42) !important;
+}
+
+/* Bottom 4 dedicated embossed-icon starship alloy tiles (index + duiyi) */
+html[data-theme="starwars"] .controls button,
+html[data-theme="starwars"] .rv-bar button {
+  background: var(--sw-half) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-image: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  filter: var(--sw-drop) !important;
+}
+html[data-theme="starwars"] .controls button#undo,
+html[data-theme="starwars"] .controls button#dy-undo {
+  background: url("../assets/themes/starwars/btn-undo.webp?v=v5.23c") center / 100% 100% no-repeat !important;
+}
+html[data-theme="starwars"] .controls button#reset,
+html[data-theme="starwars"] .controls button#dy-restart {
+  background: url("../assets/themes/starwars/btn-restart.webp?v=v5.23c") center / 100% 100% no-repeat !important;
+}
+html[data-theme="starwars"] .controls button#hint,
+html[data-theme="starwars"] .controls button#dy-hint {
+  background: url("../assets/themes/starwars/btn-hint.webp?v=v5.23c") center / 100% 100% no-repeat !important;
+}
+html[data-theme="starwars"] .controls button#sfx,
+html[data-theme="starwars"] .controls button#dy-mute {
+  background: url("../assets/themes/starwars/btn-sound.webp?v=v5.23c") center / 100% 100% no-repeat !important;
+}
+/* Hide duplicate inline SVG icons on the 4 dedicated tiles; keep label in clean lower titanium band */
+html[data-theme="starwars"] .controls button#undo .ico,
+html[data-theme="starwars"] .controls button#reset .ico,
+html[data-theme="starwars"] .controls button#hint .ico,
+html[data-theme="starwars"] .controls button#sfx .ico,
+html[data-theme="starwars"] .controls button#dy-undo .ico,
+html[data-theme="starwars"] .controls button#dy-restart .ico,
+html[data-theme="starwars"] .controls button#dy-hint .ico,
+html[data-theme="starwars"] .controls button#dy-mute .ico {
+  visibility: hidden !important;
+  filter: none !important;
+}
+html[data-theme="starwars"] .controls button#undo,
+html[data-theme="starwars"] .controls button#reset,
+html[data-theme="starwars"] .controls button#hint,
+html[data-theme="starwars"] .controls button#sfx,
+html[data-theme="starwars"] .controls button#dy-undo,
+html[data-theme="starwars"] .controls button#dy-restart,
+html[data-theme="starwars"] .controls button#dy-hint,
+html[data-theme="starwars"] .controls button#dy-mute {
+  position: relative;
+  justify-content: flex-end !important;
+  padding-bottom: 11% !important;
+}
+html[data-theme="starwars"] .controls button .btn-label {
+  color: #eef5ff !important;
+  -webkit-text-fill-color: #eef5ff !important;
+  text-shadow: 0 1px 2px rgba(4, 10, 22, 0.88) !important;
+  filter: none !important;
+}
+
+/* Muted state: dimmed tile + amber-gold diagonal slash over embossed speaker */
+html[data-theme="starwars"] .controls button#sfx[aria-pressed="true"],
+html[data-theme="starwars"] .controls button#dy-mute[aria-pressed="true"] {
+  filter: var(--sw-drop) grayscale(0.55) brightness(0.75) !important;
+}
+html[data-theme="starwars"] .controls button#sfx[aria-pressed="true"]::after,
+html[data-theme="starwars"] .controls button#dy-mute[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 36%;
+  width: 46%;
+  height: 3px;
+  border-radius: 2px;
+  background: #f3cb74;
+  box-shadow: 0 0 0 1.5px rgba(8, 16, 30, 0.85);
+  transform: translate(-50%, -50%) rotate(-38deg);
+  pointer-events: none;
+}
+
+/* Light interaction states */
+html[data-theme="starwars"] button.share-friend:hover,
+html[data-theme="starwars"] a.yt-cta:hover,
+html[data-theme="starwars"] a.main-yt:hover,
+html[data-theme="starwars"] a.main-ig:hover,
+html[data-theme="starwars"] a.ig-post:hover,
+html[data-theme="starwars"] a.dy-back:hover,
+html[data-theme="starwars"] button.theme-toggle:hover,
+html[data-theme="starwars"] button.global-top-btn:hover,
+html[data-theme="starwars"] .controls button:hover,
+html[data-theme="starwars"] .rv-bar button:hover,
+html[data-theme="starwars"] .review-open:hover,
+html[data-theme="starwars"] .engine-plaque:hover {
+  filter: var(--sw-drop) brightness(1.07) !important;
+}
+html[data-theme="starwars"] button.share-friend:active,
+html[data-theme="starwars"] a.yt-cta:active,
+html[data-theme="starwars"] a.main-yt:active,
+html[data-theme="starwars"] a.main-ig:active,
+html[data-theme="starwars"] a.ig-post:active,
+html[data-theme="starwars"] a.dy-back:active,
+html[data-theme="starwars"] button.theme-toggle:active,
+html[data-theme="starwars"] button.global-top-btn:active,
+html[data-theme="starwars"] .controls button:active,
+html[data-theme="starwars"] .rv-bar button:active,
+html[data-theme="starwars"] .review-open:active,
+html[data-theme="starwars"] .engine-plaque:active {
+  transform: translateY(1px) !important;
+  filter: var(--sw-drop) brightness(0.96) !important;
+  box-shadow: none !important;
+}
+html[data-theme="starwars"] .controls button:disabled {
+  filter: var(--sw-drop) grayscale(0.6) brightness(0.7) !important;
+  opacity: 0.72 !important;
+}
+
+/* Mode tabs (古譜殘局 / 江湖全盤): active = brushed gold primary, inactive = dark titanium */
+html[data-theme="starwars"] .mode-tabs .mode-tab {
+  background: var(--sw-half) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #eef5ff !important;
+  -webkit-text-fill-color: #eef5ff !important;
+  text-shadow: 0 1px 2px rgba(4, 10, 22, 0.85) !important;
+  filter: var(--sw-drop) !important;
+}
+html[data-theme="starwars"] .mode-tabs .mode-tab[aria-current="page"] {
+  background: var(--sw-primary) center / 100% 100% no-repeat !important;
+  color: #161d2b !important;
+  -webkit-text-fill-color: #161d2b !important;
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.42) !important;
+}
+
+/* duiyi difficulty & leaderboard tabs */
+html[data-theme="starwars"] .dy-levels button,
+html[data-theme="starwars"] .dy-lb-tabs button {
+  background: var(--sw-half) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #eef5ff !important;
+  -webkit-text-fill-color: #eef5ff !important;
+  text-shadow: 0 1px 2px rgba(4, 10, 22, 0.85) !important;
+  filter: var(--sw-drop) !important;
+}
+html[data-theme="starwars"] .dy-levels button[aria-pressed="true"],
+html[data-theme="starwars"] .dy-lb-tabs button[aria-selected="true"] {
+  background: var(--sw-primary) center / 100% 100% no-repeat !important;
+  color: #161d2b !important;
+  -webkit-text-fill-color: #161d2b !important;
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.42) !important;
+}
+html[data-theme="starwars"] .mode-tabs .mode-tab:hover,
+html[data-theme="starwars"] .dy-levels button:hover,
+html[data-theme="starwars"] .dy-lb-tabs button:hover { filter: var(--sw-drop) brightness(1.07) !important; }
+html[data-theme="starwars"] .mode-tabs .mode-tab:active,
+html[data-theme="starwars"] .dy-levels button:active,
+html[data-theme="starwars"] .dy-lb-tabs button:active { transform: translateY(1px) !important; filter: var(--sw-drop) brightness(0.96) !important; }
+
+/* ===================== V5.23 02_ink: dedicated bottom 4 square celadon-jade buttons ===================== */
+html[data-theme="ink"] .controls button#undo,
+html[data-theme="ink"] .controls button#dy-undo {
+  background: url("../assets/themes/ink/btn-undo.webp?v=v5.23") center / 100% 100% no-repeat !important;
+}
+html[data-theme="ink"] .controls button#reset,
+html[data-theme="ink"] .controls button#dy-restart {
+  background: url("../assets/themes/ink/btn-restart.webp?v=v5.23") center / 100% 100% no-repeat !important;
+}
+html[data-theme="ink"] .controls button#hint,
+html[data-theme="ink"] .controls button#dy-hint {
+  background: url("../assets/themes/ink/btn-hint.webp?v=v5.23") center / 100% 100% no-repeat !important;
+}
+html[data-theme="ink"] .controls button#sfx,
+html[data-theme="ink"] .controls button#dy-mute {
+  background: url("../assets/themes/ink/btn-sound.webp?v=v5.23") center / 100% 100% no-repeat !important;
+}
+/* Hide duplicate inline SVG icons on the 4 dedicated tiles; keep a slot so the label sits in the clean lower band */
+html[data-theme="ink"] .controls button#undo .ico,
+html[data-theme="ink"] .controls button#reset .ico,
+html[data-theme="ink"] .controls button#hint .ico,
+html[data-theme="ink"] .controls button#sfx .ico,
+html[data-theme="ink"] .controls button#dy-undo .ico,
+html[data-theme="ink"] .controls button#dy-restart .ico,
+html[data-theme="ink"] .controls button#dy-hint .ico,
+html[data-theme="ink"] .controls button#dy-mute .ico {
+  visibility: hidden !important;
+  filter: none !important;
+}
+html[data-theme="ink"] .controls button#undo,
+html[data-theme="ink"] .controls button#reset,
+html[data-theme="ink"] .controls button#hint,
+html[data-theme="ink"] .controls button#sfx,
+html[data-theme="ink"] .controls button#dy-undo,
+html[data-theme="ink"] .controls button#dy-restart,
+html[data-theme="ink"] .controls button#dy-hint,
+html[data-theme="ink"] .controls button#dy-mute {
+  position: relative;
+  justify-content: flex-end !important;
+  padding-bottom: 11% !important;
+}
+/* Sound muted: clearly dimmed tile + diagonal muted slash across the embossed speaker */
+html[data-theme="ink"] .controls button#sfx[aria-pressed="true"]::after,
+html[data-theme="ink"] .controls button#dy-mute[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 36%;
+  width: 46%;
+  height: 3px;
+  border-radius: 2px;
+  background: #e6d6b0;
+  box-shadow: 0 0 0 1.5px rgba(10, 18, 15, 0.8);
+  transform: translate(-50%, -50%) rotate(-38deg);
+  pointer-events: none;
+}
+
+/* ===================== V5.23 02_ink: every button / bar / badge / panel = native AI-generated embossed cutout ===================== */
+html[data-theme="ink"] {
+  --ink-primary: url("../assets/themes/ink/btn-primary.webp?v=v5.23");
+  --ink-half: url("../assets/themes/ink/btn-half.webp?v=v5.23");
+  --ink-wide: url("../assets/themes/ink/btn-wide.webp?v=v5.23");
+  --ink-badge: url("../assets/themes/ink/btn-badge.webp?v=v5.23");
+  --ink-panel: url("../assets/themes/ink/panel-info.webp?v=v5.23");
+  --ink-drop: drop-shadow(0 3px 4px rgba(6, 14, 11, 0.42));
+}
+/* Half-width celadon-jade + bronze: YT 頻道 / 追蹤 IG (+ same-class 風格 toggle, ← 古譜殘局) */
+html[data-theme="ink"] a.yt-cta,
+html[data-theme="ink"] a.main-yt,
+html[data-theme="ink"] a.main-ig,
+html[data-theme="ink"] a.dy-back,
+html[data-theme="ink"] button.theme-toggle {
+  background: var(--ink-half) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #eee0c0 !important;
+  -webkit-text-fill-color: #eee0c0 !important;
+  text-shadow: 0 1px 1.5px rgba(6, 14, 11, 0.8) !important;
+  filter: var(--ink-drop) !important;
+}
+html[data-theme="ink"] button.theme-toggle .theme-ico { fill: #eee0c0 !important; }
+/* Full-width celadon-jade + bronze bars: 回 IG 貼文留言討論 / 全球累計人次 (+ 覆盤／看解說) */
+html[data-theme="ink"] a.ig-post,
+html[data-theme="ink"] button.global-top-btn,
+html[data-theme="ink"] .review-open {
+  background: var(--ink-wide) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #eee0c0 !important;
+  -webkit-text-fill-color: #eee0c0 !important;
+  text-shadow: 0 1px 1.5px rgba(6, 14, 11, 0.8) !important;
+  filter: var(--ink-drop) !important;
+}
+html[data-theme="ink"] a.ig-post .ig-post-ico { color: #eee0c0 !important; stroke: #eee0c0 !important; }
+html[data-theme="ink"] button.global-top-btn .global-top {
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #eee0c0 !important;
+  -webkit-text-fill-color: #eee0c0 !important;
+  padding: 0 !important;
+}
+/* Warm antique gold-jade primary: 分享給朋友 / 複製網址 (replaces flat yellow CSS gradient) */
+html[data-theme="ink"] button.share-friend {
+  background: var(--ink-primary) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #22180c !important;
+  -webkit-text-fill-color: #22180c !important;
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.38) !important;
+  filter: var(--ink-drop) !important;
+}
+html[data-theme="ink"] button.share-friend .share-label {
+  color: #22180c !important;
+  -webkit-text-fill-color: #22180c !important;
+}
+html[data-theme="ink"] button.share-friend .share-ico {
+  fill: #261b0d !important;
+  filter: drop-shadow(0 1px 0 rgba(255, 240, 200, 0.38)) !important;
+}
+/* Small warm antique gold-jade badge: 點開查看 */
+html[data-theme="ink"] .global-top-pill {
+  background: var(--ink-badge) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #22180c !important;
+  -webkit-text-fill-color: #22180c !important;
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.38) !important;
+  padding: 6px 14px !important;
+}
+/* Recessed dark ink-pine bronze-framed info panel: 引擎全盤演算 */
+html[data-theme="ink"] .engine-plaque {
+  background: var(--ink-panel) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  filter: var(--ink-drop) !important;
+  padding: 12px 30px 12px 22px !important;
+}
+html[data-theme="ink"] .engine-detail {
+  background: rgba(18, 30, 26, 0.94) !important;
+  border: 1px solid rgba(154, 134, 92, 0.55) !important;
+}
+/* Bottom 4 celadon-jade tiles: labels integrated in warm antique ivory-gold */
+html[data-theme="ink"] .controls button .btn-label {
+  color: #ece0c2 !important;
+  -webkit-text-fill-color: #ece0c2 !important;
+  text-shadow: 0 -1px 0 rgba(255, 236, 192, 0.2), 0 1px 1.5px rgba(6, 14, 11, 0.85) !important;
+  filter: none !important;
+}
+html[data-theme="ink"] .controls button,
+html[data-theme="ink"] .rv-bar button,
+html[data-theme="ink"] .review-open {
+  box-shadow: none !important;
+  border: none !important;
+}
+html[data-theme="ink"] .controls button,
+html[data-theme="ink"] .rv-bar button {
+  filter: var(--ink-drop) !important;
+}
+/* Light interaction states */
+html[data-theme="ink"] button.share-friend:hover,
+html[data-theme="ink"] a.yt-cta:hover,
+html[data-theme="ink"] a.main-yt:hover,
+html[data-theme="ink"] a.main-ig:hover,
+html[data-theme="ink"] a.ig-post:hover,
+html[data-theme="ink"] a.dy-back:hover,
+html[data-theme="ink"] button.theme-toggle:hover,
+html[data-theme="ink"] button.global-top-btn:hover,
+html[data-theme="ink"] .controls button:hover,
+html[data-theme="ink"] .rv-bar button:hover,
+html[data-theme="ink"] .review-open:hover,
+html[data-theme="ink"] .engine-plaque:hover {
+  filter: var(--ink-drop) brightness(1.07) !important;
+}
+html[data-theme="ink"] button.share-friend:active,
+html[data-theme="ink"] a.yt-cta:active,
+html[data-theme="ink"] a.main-yt:active,
+html[data-theme="ink"] a.main-ig:active,
+html[data-theme="ink"] a.ig-post:active,
+html[data-theme="ink"] a.dy-back:active,
+html[data-theme="ink"] button.theme-toggle:active,
+html[data-theme="ink"] button.global-top-btn:active,
+html[data-theme="ink"] .controls button:active,
+html[data-theme="ink"] .rv-bar button:active,
+html[data-theme="ink"] .review-open:active,
+html[data-theme="ink"] .engine-plaque:active {
+  transform: translateY(1px) !important;
+  filter: var(--ink-drop) brightness(0.96) !important;
+  box-shadow: none !important;
+}
+html[data-theme="ink"] .controls button:disabled {
+  filter: var(--ink-drop) grayscale(0.6) brightness(0.7) !important;
+}
+html[data-theme="ink"] .controls button#sfx[aria-pressed="true"],
+html[data-theme="ink"] .controls button#dy-mute[aria-pressed="true"] {
+  filter: var(--ink-drop) grayscale(0.55) brightness(0.75) !important;
+}
+/* Mode tabs (古譜殘局 / 江湖全盤): selected = warm antique gold primary, other = celadon-jade */
+html[data-theme="ink"] .mode-tabs .mode-tab {
+  background: var(--ink-half) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #eee0c0 !important;
+  -webkit-text-fill-color: #eee0c0 !important;
+  text-shadow: 0 1px 1.5px rgba(6, 14, 11, 0.8) !important;
+  filter: var(--ink-drop) !important;
+}
+html[data-theme="ink"] .mode-tabs .mode-tab[aria-current="page"] {
+  background: var(--ink-primary) center / 100% 100% no-repeat !important;
+  color: #22180c !important;
+  -webkit-text-fill-color: #22180c !important;
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.38) !important;
+}
+/* duiyi difficulty & leaderboard tabs: selected = warm antique gold primary, others = celadon-jade */
+html[data-theme="ink"] .dy-levels button,
+html[data-theme="ink"] .dy-lb-tabs button {
+  background: var(--ink-half) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #eee0c0 !important;
+  -webkit-text-fill-color: #eee0c0 !important;
+  text-shadow: 0 1px 1.5px rgba(6, 14, 11, 0.8) !important;
+  filter: var(--ink-drop) !important;
+}
+html[data-theme="ink"] .dy-levels button[aria-pressed="true"],
+html[data-theme="ink"] .dy-lb-tabs button[aria-selected="true"] {
+  background: var(--ink-primary) center / 100% 100% no-repeat !important;
+  color: #22180c !important;
+  -webkit-text-fill-color: #22180c !important;
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.38) !important;
+}
+html[data-theme="ink"] .mode-tabs .mode-tab:hover,
+html[data-theme="ink"] .dy-levels button:hover,
+html[data-theme="ink"] .dy-lb-tabs button:hover { filter: var(--ink-drop) brightness(1.07) !important; }
+html[data-theme="ink"] .mode-tabs .mode-tab:active,
+html[data-theme="ink"] .dy-levels button:active,
+html[data-theme="ink"] .dy-lb-tabs button:active { transform: translateY(1px) !important; filter: var(--ink-drop) brightness(0.96) !important; }
+
+/* ===================== V5.24 03_park: every button / bar / badge / panel = native AI-generated carved wood & terrazzo cutout ===================== */
+html[data-theme="park"] {
+  --pk-primary: url("../assets/themes/park/btn-primary.webp?v=v5.24");
+  --pk-half: url("../assets/themes/park/btn-half.webp?v=v5.24");
+  --pk-wide: url("../assets/themes/park/btn-wide.webp?v=v5.24");
+  --pk-badge: url("../assets/themes/park/btn-badge.webp?v=v5.24");
+  --pk-panel: url("../assets/themes/park/panel-info.webp?v=v5.24");
+  --pk-drop: drop-shadow(0 2px 3px rgba(28, 19, 10, 0.28));
+}
+/* Half-width weathered park-bench walnut wood: YT 頻道 / 追蹤 IG (+ 風格 toggle, ← 古譜殘局) */
+html[data-theme="park"] a.yt-cta,
+html[data-theme="park"] a.main-yt,
+html[data-theme="park"] a.main-ig,
+html[data-theme="park"] a.dy-back,
+html[data-theme="park"] button.theme-toggle {
+  background: var(--pk-half) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #f4e6cc !important;
+  -webkit-text-fill-color: #f4e6cc !important;
+  text-shadow: 0 1px 1.5px rgba(18, 10, 4, 0.72) !important;
+  filter: var(--pk-drop) !important;
+}
+html[data-theme="park"] button.theme-toggle .theme-ico { fill: #f4e6cc !important; }
+/* Full-width weathered park-bench walnut wood bars: 回 IG 貼文留言討論 / 全球累計人次 (+ 覆盤／看解說) */
+html[data-theme="park"] a.ig-post,
+html[data-theme="park"] button.global-top-btn,
+html[data-theme="park"] .review-open {
+  background: var(--pk-wide) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #f4e6cc !important;
+  -webkit-text-fill-color: #f4e6cc !important;
+  text-shadow: 0 1px 1.5px rgba(18, 10, 4, 0.72) !important;
+  filter: var(--pk-drop) !important;
+}
+html[data-theme="park"] a.ig-post .ig-post-ico { color: #f4e6cc !important; stroke: #f4e6cc !important; }
+html[data-theme="park"] button.global-top-btn .global-top {
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #f4e6cc !important;
+  -webkit-text-fill-color: #f4e6cc !important;
+  padding: 0 !important;
+}
+/* Seasoned honey-oak primary: 分享給朋友 / 複製網址 (replaces flat yellow CSS gradient) */
+html[data-theme="park"] button.share-friend {
+  background: var(--pk-primary) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #25170b !important;
+  -webkit-text-fill-color: #25170b !important;
+  text-shadow: 0 1px 0 rgba(255, 240, 208, 0.42) !important;
+  filter: var(--pk-drop) !important;
+}
+html[data-theme="park"] button.share-friend .share-label {
+  color: #25170b !important;
+  -webkit-text-fill-color: #25170b !important;
+}
+html[data-theme="park"] button.share-friend .share-ico {
+  fill: #2a1a0c !important;
+  filter: drop-shadow(0 1px 0 rgba(255, 240, 208, 0.42)) !important;
+}
+/* Small honey-oak badge: 點開查看 */
+html[data-theme="park"] .global-top-pill {
+  background: var(--pk-badge) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #25170b !important;
+  -webkit-text-fill-color: #25170b !important;
+  text-shadow: 0 1px 0 rgba(255, 240, 208, 0.42) !important;
+  padding: 6px 14px !important;
+}
+/* Recessed weathered terrazzo-and-walnut info panel: 引擎全盤演算 */
+html[data-theme="park"] .engine-plaque {
+  background: var(--pk-panel) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #261a0e !important;
+  -webkit-text-fill-color: #261a0e !important;
+  filter: var(--pk-drop) !important;
+  padding: 12px 30px 12px 22px !important;
+}
+html[data-theme="park"] .engine-detail {
+  background: rgba(244, 236, 220, 0.96) !important;
+  border: 1px solid rgba(105, 76, 46, 0.45) !important;
+  color: #261a0e !important;
+}
+/* Bottom 4 solid seasoned oak wood tiles: individual icon cutouts + wood-burned espresso labels */
+html[data-theme="park"] .controls button#undo,
+html[data-theme="park"] .controls button#dy-undo {
+  background: url("../assets/themes/park/btn-undo.webp?v=v5.24") center / 100% 100% no-repeat !important;
+}
+html[data-theme="park"] .controls button#reset,
+html[data-theme="park"] .controls button#dy-restart {
+  background: url("../assets/themes/park/btn-restart.webp?v=v5.24") center / 100% 100% no-repeat !important;
+}
+html[data-theme="park"] .controls button#hint,
+html[data-theme="park"] .controls button#dy-hint {
+  background: url("../assets/themes/park/btn-hint.webp?v=v5.24") center / 100% 100% no-repeat !important;
+}
+html[data-theme="park"] .controls button#sfx,
+html[data-theme="park"] .controls button#dy-mute {
+  background: url("../assets/themes/park/btn-sound.webp?v=v5.24") center / 100% 100% no-repeat !important;
+}
+html[data-theme="park"] .controls button .ico {
+  opacity: 0 !important;
+}
+html[data-theme="park"] .controls button .btn-label {
+  color: #26180d !important;
+  -webkit-text-fill-color: #26180d !important;
+  text-shadow: 0 1px 0 rgba(255, 242, 214, 0.45) !important;
+}
+html[data-theme="park"] .controls button,
+html[data-theme="park"] .rv-bar button,
+html[data-theme="park"] .review-open {
+  box-shadow: none !important;
+  border: none !important;
+}
+html[data-theme="park"] .controls button,
+html[data-theme="park"] .rv-bar button {
+  filter: var(--pk-drop) !important;
+}
+/* Light interaction states */
+html[data-theme="park"] button.share-friend:hover,
+html[data-theme="park"] a.yt-cta:hover,
+html[data-theme="park"] a.main-yt:hover,
+html[data-theme="park"] a.main-ig:hover,
+html[data-theme="park"] a.ig-post:hover,
+html[data-theme="park"] a.dy-back:hover,
+html[data-theme="park"] button.theme-toggle:hover,
+html[data-theme="park"] button.global-top-btn:hover,
+html[data-theme="park"] .controls button:hover,
+html[data-theme="park"] .rv-bar button:hover,
+html[data-theme="park"] .review-open:hover,
+html[data-theme="park"] .engine-plaque:hover {
+  filter: var(--pk-drop) brightness(1.06) !important;
+}
+html[data-theme="park"] button.share-friend:active,
+html[data-theme="park"] a.yt-cta:active,
+html[data-theme="park"] a.main-yt:active,
+html[data-theme="park"] a.main-ig:active,
+html[data-theme="park"] a.ig-post:active,
+html[data-theme="park"] a.dy-back:active,
+html[data-theme="park"] button.theme-toggle:active,
+html[data-theme="park"] button.global-top-btn:active,
+html[data-theme="park"] .controls button:active,
+html[data-theme="park"] .rv-bar button:active,
+html[data-theme="park"] .review-open:active,
+html[data-theme="park"] .engine-plaque:active {
+  transform: translateY(1px) !important;
+  filter: var(--pk-drop) brightness(0.96) !important;
+  box-shadow: none !important;
+}
+html[data-theme="park"] .controls button:disabled {
+  filter: var(--pk-drop) grayscale(0.55) brightness(0.82) !important;
+}
+html[data-theme="park"] .controls button#sfx[aria-pressed="true"],
+html[data-theme="park"] .controls button#dy-mute[aria-pressed="true"] {
+  filter: var(--pk-drop) grayscale(0.5) brightness(0.82) !important;
+}
+/* Mode tabs (古譜殘局 / 江湖全盤): selected = honey-oak primary, other = weathered walnut */
+html[data-theme="park"] .mode-tabs .mode-tab {
+  background: var(--pk-half) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #f4e6cc !important;
+  -webkit-text-fill-color: #f4e6cc !important;
+  text-shadow: 0 1px 1.5px rgba(18, 10, 4, 0.72) !important;
+  filter: var(--pk-drop) !important;
+}
+html[data-theme="park"] .mode-tabs .mode-tab[aria-current="page"] {
+  background: var(--pk-primary) center / 100% 100% no-repeat !important;
+  color: #25170b !important;
+  -webkit-text-fill-color: #25170b !important;
+  text-shadow: 0 1px 0 rgba(255, 240, 208, 0.42) !important;
+}
+/* duiyi difficulty & leaderboard tabs: selected = honey-oak primary, others = weathered walnut */
+html[data-theme="park"] .dy-levels button,
+html[data-theme="park"] .dy-lb-tabs button {
+  background: var(--pk-half) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #f4e6cc !important;
+  -webkit-text-fill-color: #f4e6cc !important;
+  text-shadow: 0 1px 1.5px rgba(18, 10, 4, 0.72) !important;
+  filter: var(--pk-drop) !important;
+}
+html[data-theme="park"] .dy-levels button[aria-pressed="true"],
+html[data-theme="park"] .dy-lb-tabs button[aria-selected="true"] {
+  background: var(--pk-primary) center / 100% 100% no-repeat !important;
+  color: #25170b !important;
+  -webkit-text-fill-color: #25170b !important;
+  text-shadow: 0 1px 0 rgba(255, 240, 208, 0.42) !important;
+}
+html[data-theme="park"] .mode-tabs .mode-tab:hover,
+html[data-theme="park"] .dy-levels button:hover,
+html[data-theme="park"] .dy-lb-tabs button:hover { filter: var(--pk-drop) brightness(1.06) !important; }
+html[data-theme="park"] .mode-tabs .mode-tab:active,
+html[data-theme="park"] .dy-levels button:active,
+html[data-theme="park"] .dy-lb-tabs button:active { transform: translateY(1px) !important; filter: var(--pk-drop) brightness(0.96) !important; }
+
+/* ===================== V5.24 04_macaron: AAA pure AI-generated pieces & pastel toy-block UI cutouts ===================== */
+html[data-theme="macaron"] {
+  --th-piece-font: "Huninn", "Noto Sans CJK TC", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --th-river-font: "Huninn", "Noto Sans CJK TC", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --th-ui-font: "Huninn", "Noto Sans CJK TC", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --th-piece-weight: 800;
+  --th-river-weight: 800;
+  --mc-primary: url("../assets/themes/macaron/btn-primary.webp?v=v5.24");
+  --mc-half: url("../assets/themes/macaron/btn-half.webp?v=v5.24");
+  --mc-wide: url("../assets/themes/macaron/btn-wide.webp?v=v5.24");
+  --mc-badge: url("../assets/themes/macaron/btn-badge.webp?v=v5.24");
+  --mc-panel: url("../assets/themes/macaron/panel-info.webp?v=v5.24");
+  --mc-drop: drop-shadow(0 3px 5px rgba(108, 76, 62, 0.22));
+}
+
+/* Soft, low-opacity warm-brown grounded piece shadows (never harsh dark rings) */
+html[data-theme="macaron"] #board .piece .disc-img {
+  filter: drop-shadow(1.2px 2.2px 2.4px rgba(108, 76, 62, 0.28)) !important;
+}
+html[data-theme="macaron"] #board .pshadow-cast51 { opacity: 0.28 !important; }
+html[data-theme="macaron"] #board .pshadow-contact52 { opacity: 0.36 !important; }
+
+/* Half-width sage-mint pastel toy-block bars: YT 頻道 / 追蹤 IG (+ 風格 toggle, ← 古譜殘局) */
+html[data-theme="macaron"] a.yt-cta,
+html[data-theme="macaron"] a.main-yt,
+html[data-theme="macaron"] a.main-ig,
+html[data-theme="macaron"] a.dy-back,
+html[data-theme="macaron"] button.theme-toggle {
+  background: var(--mc-half) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-image: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #3e2c23 !important;
+  -webkit-text-fill-color: #3e2c23 !important;
+  text-shadow: 0 1px 0 rgba(255, 251, 242, 0.55) !important;
+  filter: var(--mc-drop) !important;
+}
+html[data-theme="macaron"] button.theme-toggle .theme-ico { fill: #3e2c23 !important; }
+
+/* Full-width sage-mint pastel bars: 回 IG 貼文留言討論 / 全球累計人次 (+ 覆盤／看解說) */
+html[data-theme="macaron"] a.ig-post,
+html[data-theme="macaron"] button.global-top-btn,
+html[data-theme="macaron"] .review-open {
+  background: var(--mc-wide) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-image: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #3e2c23 !important;
+  -webkit-text-fill-color: #3e2c23 !important;
+  text-shadow: 0 1px 0 rgba(255, 251, 242, 0.55) !important;
+  filter: var(--mc-drop) !important;
+}
+html[data-theme="macaron"] a.ig-post .ig-post-ico { color: #3e2c23 !important; stroke: #3e2c23 !important; }
+html[data-theme="macaron"] button.global-top-btn .global-top {
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #3e2c23 !important;
+  -webkit-text-fill-color: #3e2c23 !important;
+  padding: 0 !important;
+}
+
+/* Warm pastel peach-apricot primary: 分享給朋友 / 複製網址 */
+html[data-theme="macaron"] button.share-friend {
+  background: var(--mc-primary) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-image: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #4a352a !important;
+  -webkit-text-fill-color: #4a352a !important;
+  text-shadow: 0 1px 0 rgba(255, 250, 240, 0.58) !important;
+  filter: var(--mc-drop) !important;
+}
+html[data-theme="macaron"] button.share-friend .share-label {
+  color: #4a352a !important;
+  -webkit-text-fill-color: #4a352a !important;
+}
+html[data-theme="macaron"] button.share-friend .share-ico {
+  fill: #4a352a !important;
+  filter: drop-shadow(0 1px 0 rgba(255, 250, 240, 0.55)) !important;
+}
+
+/* Small pastel peach-apricot badge: 點開查看 */
+html[data-theme="macaron"] .global-top-pill {
+  background: var(--mc-badge) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #4a352a !important;
+  -webkit-text-fill-color: #4a352a !important;
+  text-shadow: 0 1px 0 rgba(255, 250, 240, 0.55) !important;
+  padding: 6px 14px !important;
+}
+
+/* Soft vanilla-cream & peach wooden-block info panel: 引擎全盤演算 (NO dark/black box) */
+html[data-theme="macaron"] .engine-plaque {
+  background: var(--mc-panel) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-image: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #4a352a !important;
+  -webkit-text-fill-color: #4a352a !important;
+  filter: var(--mc-drop) !important;
+  padding: 12px 30px 12px 22px !important;
+}
+html[data-theme="macaron"] .engine-detail {
+  background: rgba(255, 249, 238, 0.96) !important;
+  border: 1px solid rgba(232, 166, 152, 0.65) !important;
+  color: #4a352a !important;
+  box-shadow: 0 4px 12px rgba(108, 76, 62, 0.14) !important;
+}
+
+/* Dedicated embossed-icon pastel toy-block tiles for bottom 4 action buttons (index + duiyi) */
+html[data-theme="macaron"] .controls button,
+html[data-theme="macaron"] .controls button:nth-child(2),
+html[data-theme="macaron"] .rv-bar button {
+  border: none !important;
+  border-image: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  filter: var(--mc-drop) !important;
+}
+html[data-theme="macaron"] .controls button#undo,
+html[data-theme="macaron"] .controls button#dy-undo {
+  background: url("../assets/themes/macaron/btn-undo.webp?v=v5.24") center / 100% 100% no-repeat !important;
+}
+html[data-theme="macaron"] .controls button#reset,
+html[data-theme="macaron"] .controls button#dy-restart {
+  background: url("../assets/themes/macaron/btn-restart.webp?v=v5.24") center / 100% 100% no-repeat !important;
+}
+html[data-theme="macaron"] .controls button#hint,
+html[data-theme="macaron"] .controls button#dy-hint {
+  background: url("../assets/themes/macaron/btn-hint.webp?v=v5.24") center / 100% 100% no-repeat !important;
+}
+html[data-theme="macaron"] .controls button#sfx,
+html[data-theme="macaron"] .controls button#dy-mute {
+  background: url("../assets/themes/macaron/btn-sound.webp?v=v5.24") center / 100% 100% no-repeat !important;
+}
+/* Hide duplicate inline SVG icons on the 4 dedicated tiles; keep lower band for crisp live labels */
+html[data-theme="macaron"] .controls button#undo .ico,
+html[data-theme="macaron"] .controls button#reset .ico,
+html[data-theme="macaron"] .controls button#hint .ico,
+html[data-theme="macaron"] .controls button#sfx .ico,
+html[data-theme="macaron"] .controls button#dy-undo .ico,
+html[data-theme="macaron"] .controls button#dy-restart .ico,
+html[data-theme="macaron"] .controls button#dy-hint .ico,
+html[data-theme="macaron"] .controls button#dy-mute .ico {
+  visibility: hidden !important;
+  filter: none !important;
+}
+html[data-theme="macaron"] .controls button#undo,
+html[data-theme="macaron"] .controls button#reset,
+html[data-theme="macaron"] .controls button#hint,
+html[data-theme="macaron"] .controls button#sfx,
+html[data-theme="macaron"] .controls button#dy-undo,
+html[data-theme="macaron"] .controls button#dy-restart,
+html[data-theme="macaron"] .controls button#dy-hint,
+html[data-theme="macaron"] .controls button#dy-mute {
+  position: relative;
+  justify-content: flex-end !important;
+  padding-bottom: 11% !important;
+}
+html[data-theme="macaron"] .controls button .btn-label {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(92, 54, 44, 0.45) !important;
+  filter: none !important;
+}
+html[data-theme="macaron"] .rv-bar button {
+  background: var(--mc-half) center / 100% 100% no-repeat !important;
+  color: #3e2c23 !important;
+  -webkit-text-fill-color: #3e2c23 !important;
+  text-shadow: 0 1px 0 rgba(255, 251, 242, 0.55) !important;
+}
+
+/* Light interaction states */
+html[data-theme="macaron"] button.share-friend:hover,
+html[data-theme="macaron"] a.yt-cta:hover,
+html[data-theme="macaron"] a.main-yt:hover,
+html[data-theme="macaron"] a.main-ig:hover,
+html[data-theme="macaron"] a.ig-post:hover,
+html[data-theme="macaron"] a.dy-back:hover,
+html[data-theme="macaron"] button.theme-toggle:hover,
+html[data-theme="macaron"] button.global-top-btn:hover,
+html[data-theme="macaron"] .controls button:hover,
+html[data-theme="macaron"] .rv-bar button:hover,
+html[data-theme="macaron"] .review-open:hover,
+html[data-theme="macaron"] .engine-plaque:hover {
+  filter: var(--mc-drop) brightness(1.06) !important;
+}
+html[data-theme="macaron"] button.share-friend:active,
+html[data-theme="macaron"] a.yt-cta:active,
+html[data-theme="macaron"] a.main-yt:active,
+html[data-theme="macaron"] a.main-ig:active,
+html[data-theme="macaron"] a.ig-post:active,
+html[data-theme="macaron"] a.dy-back:active,
+html[data-theme="macaron"] button.theme-toggle:active,
+html[data-theme="macaron"] button.global-top-btn:active,
+html[data-theme="macaron"] .controls button:active,
+html[data-theme="macaron"] .rv-bar button:active,
+html[data-theme="macaron"] .review-open:active,
+html[data-theme="macaron"] .engine-plaque:active {
+  transform: translateY(1px) !important;
+  filter: var(--mc-drop) brightness(0.97) !important;
+  box-shadow: none !important;
+}
+html[data-theme="macaron"] .controls button:disabled {
+  filter: var(--mc-drop) grayscale(0.45) opacity(0.65) !important;
+}
+html[data-theme="macaron"] .controls button#sfx[aria-pressed="true"],
+html[data-theme="macaron"] .controls button#dy-mute[aria-pressed="true"] {
+  filter: var(--mc-drop) grayscale(0.45) brightness(0.88) !important;
+}
+
+/* Mode tabs (古譜殘局 / 江湖全盤): selected = peach-apricot primary, other = sage-mint */
+html[data-theme="macaron"] .mode-tabs .mode-tab {
+  background: var(--mc-half) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #3e2c23 !important;
+  -webkit-text-fill-color: #3e2c23 !important;
+  text-shadow: 0 1px 0 rgba(255, 251, 242, 0.55) !important;
+  filter: var(--mc-drop) !important;
+}
+html[data-theme="macaron"] .mode-tabs .mode-tab[aria-current="page"] {
+  background: var(--mc-primary) center / 100% 100% no-repeat !important;
+  color: #4a352a !important;
+  -webkit-text-fill-color: #4a352a !important;
+  text-shadow: 0 1px 0 rgba(255, 250, 240, 0.58) !important;
+}
+
+/* duiyi difficulty & leaderboard tabs: selected = peach-apricot primary, others = sage-mint */
+html[data-theme="macaron"] .dy-levels button,
+html[data-theme="macaron"] .dy-lb-tabs button {
+  background: var(--mc-half) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #3e2c23 !important;
+  -webkit-text-fill-color: #3e2c23 !important;
+  text-shadow: 0 1px 0 rgba(255, 251, 242, 0.55) !important;
+  filter: var(--mc-drop) !important;
+}
+html[data-theme="macaron"] .dy-levels button[aria-pressed="true"],
+html[data-theme="macaron"] .dy-lb-tabs button[aria-selected="true"] {
+  background: var(--mc-primary) center / 100% 100% no-repeat !important;
+  color: #4a352a !important;
+  -webkit-text-fill-color: #4a352a !important;
+  text-shadow: 0 1px 0 rgba(255, 250, 240, 0.58) !important;
+}
+html[data-theme="macaron"] .mode-tabs .mode-tab:hover,
+html[data-theme="macaron"] .dy-levels button:hover,
+html[data-theme="macaron"] .dy-lb-tabs button:hover { filter: var(--mc-drop) brightness(1.06) !important; }
+html[data-theme="macaron"] .mode-tabs .mode-tab:active,
+html[data-theme="macaron"] .dy-levels button:active,
+html[data-theme="macaron"] .dy-lb-tabs button:active { transform: translateY(1px) !important; filter: var(--mc-drop) brightness(0.97) !important; }
+
+/* ===================== V5.24 05_kyoto: every button / bar / badge / panel = native AI-generated hinoki, matcha & washi cutout ===================== */
+html[data-theme="kyoto"] {
+  --ky-primary: url("../assets/themes/kyoto/btn-primary.webp?v=v5.24");
+  --ky-half: url("../assets/themes/kyoto/btn-half.webp?v=v5.24");
+  --ky-wide: url("../assets/themes/kyoto/btn-wide.webp?v=v5.24");
+  --ky-badge: url("../assets/themes/kyoto/btn-badge.webp?v=v5.24");
+  --ky-panel: url("../assets/themes/kyoto/panel-info.webp?v=v5.24");
+  --ky-drop: drop-shadow(0 2px 3px rgba(56, 40, 20, 0.22));
+}
+/* Half-width muted Kyoto matcha-green ceramic lacquer with gold-leaf flecks: YT 頻道 / 追蹤 IG (+ 風格 toggle, ← 古譜殘局) */
+html[data-theme="kyoto"] a.yt-cta,
+html[data-theme="kyoto"] a.main-yt,
+html[data-theme="kyoto"] a.main-ig,
+html[data-theme="kyoto"] a.dy-back,
+html[data-theme="kyoto"] button.theme-toggle {
+  background: var(--ky-half) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #211a10 !important;
+  -webkit-text-fill-color: #211a10 !important;
+  text-shadow: 0 1px 0 rgba(246, 242, 218, 0.42) !important;
+  filter: var(--ky-drop) !important;
+}
+html[data-theme="kyoto"] button.theme-toggle .theme-ico { fill: #261d12 !important; }
+/* Full-width muted matcha-green lacquer bars: 回 IG 貼文留言討論 / 全球累計人次 (+ 覆盤／看解說) */
+html[data-theme="kyoto"] a.ig-post,
+html[data-theme="kyoto"] button.global-top-btn,
+html[data-theme="kyoto"] .review-open {
+  background: var(--ky-wide) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #211a10 !important;
+  -webkit-text-fill-color: #211a10 !important;
+  text-shadow: 0 1px 0 rgba(246, 242, 218, 0.42) !important;
+  filter: var(--ky-drop) !important;
+}
+html[data-theme="kyoto"] a.ig-post .ig-post-ico { color: #261d12 !important; stroke: #261d12 !important; }
+html[data-theme="kyoto"] button.global-top-btn .global-top {
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #211a10 !important;
+  -webkit-text-fill-color: #211a10 !important;
+  padding: 0 !important;
+}
+/* Warm pale hinoki cedar & sakura-gold primary: 分享給朋友 / 複製網址 */
+html[data-theme="kyoto"] button.share-friend {
+  background: var(--ky-primary) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #261a0e !important;
+  -webkit-text-fill-color: #261a0e !important;
+  text-shadow: 0 1px 0 rgba(255, 248, 232, 0.55) !important;
+  filter: var(--ky-drop) !important;
+}
+html[data-theme="kyoto"] button.share-friend .share-label {
+  color: #261a0e !important;
+  -webkit-text-fill-color: #261a0e !important;
+}
+html[data-theme="kyoto"] button.share-friend .share-ico {
+  fill: #2d1e10 !important;
+  filter: drop-shadow(0 1px 0 rgba(255, 248, 232, 0.55)) !important;
+}
+/* Small pale hinoki wood badge: 點開查看 */
+html[data-theme="kyoto"] .global-top-pill {
+  background: var(--ky-badge) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #261a0e !important;
+  -webkit-text-fill-color: #261a0e !important;
+  text-shadow: 0 1px 0 rgba(255, 248, 232, 0.55) !important;
+  padding: 6px 14px !important;
+}
+/* Soft washi-cream & pale hinoki tea-scroll info panel: 引擎全盤演算 */
+html[data-theme="kyoto"] .engine-plaque {
+  background: var(--ky-panel) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #261d14 !important;
+  -webkit-text-fill-color: #261d14 !important;
+  filter: var(--ky-drop) !important;
+  padding: 12px 30px 12px 22px !important;
+}
+html[data-theme="kyoto"] .engine-detail {
+  background: rgba(250, 244, 228, 0.96) !important;
+  border: 1px solid rgba(136, 118, 78, 0.4) !important;
+  color: #261d14 !important;
+}
+/* Bottom 4 pale hinoki cedar wood tiles: individual embossed icon cutouts + espresso labels */
+html[data-theme="kyoto"] .controls button#undo,
+html[data-theme="kyoto"] .controls button#dy-undo {
+  background: url("../assets/themes/kyoto/btn-undo.webp?v=v5.24") center / 100% 100% no-repeat !important;
+}
+html[data-theme="kyoto"] .controls button#reset,
+html[data-theme="kyoto"] .controls button#dy-restart {
+  background: url("../assets/themes/kyoto/btn-restart.webp?v=v5.24") center / 100% 100% no-repeat !important;
+}
+html[data-theme="kyoto"] .controls button#hint,
+html[data-theme="kyoto"] .controls button#dy-hint {
+  background: url("../assets/themes/kyoto/btn-hint.webp?v=v5.24") center / 100% 100% no-repeat !important;
+}
+html[data-theme="kyoto"] .controls button#sfx,
+html[data-theme="kyoto"] .controls button#dy-mute {
+  background: url("../assets/themes/kyoto/btn-sound.webp?v=v5.24") center / 100% 100% no-repeat !important;
+}
+html[data-theme="kyoto"] .controls button .ico {
+  opacity: 0 !important;
+}
+html[data-theme="kyoto"] .controls button .btn-label {
+  color: #2a1c10 !important;
+  -webkit-text-fill-color: #2a1c10 !important;
+  text-shadow: 0 1px 0 rgba(255, 248, 232, 0.55) !important;
+}
+html[data-theme="kyoto"] .controls button,
+html[data-theme="kyoto"] .rv-bar button,
+html[data-theme="kyoto"] .review-open {
+  box-shadow: none !important;
+  border: none !important;
+}
+html[data-theme="kyoto"] .controls button,
+html[data-theme="kyoto"] .rv-bar button {
+  filter: var(--ky-drop) !important;
+}
+/* Gentle interaction states */
+html[data-theme="kyoto"] button.share-friend:hover,
+html[data-theme="kyoto"] a.yt-cta:hover,
+html[data-theme="kyoto"] a.main-yt:hover,
+html[data-theme="kyoto"] a.main-ig:hover,
+html[data-theme="kyoto"] a.ig-post:hover,
+html[data-theme="kyoto"] a.dy-back:hover,
+html[data-theme="kyoto"] button.theme-toggle:hover,
+html[data-theme="kyoto"] button.global-top-btn:hover,
+html[data-theme="kyoto"] .controls button:hover,
+html[data-theme="kyoto"] .rv-bar button:hover,
+html[data-theme="kyoto"] .review-open:hover,
+html[data-theme="kyoto"] .engine-plaque:hover {
+  filter: var(--ky-drop) brightness(1.06) !important;
+}
+html[data-theme="kyoto"] button.share-friend:active,
+html[data-theme="kyoto"] a.yt-cta:active,
+html[data-theme="kyoto"] a.main-yt:active,
+html[data-theme="kyoto"] a.main-ig:active,
+html[data-theme="kyoto"] a.ig-post:active,
+html[data-theme="kyoto"] a.dy-back:active,
+html[data-theme="kyoto"] button.theme-toggle:active,
+html[data-theme="kyoto"] button.global-top-btn:active,
+html[data-theme="kyoto"] .controls button:active,
+html[data-theme="kyoto"] .rv-bar button:active,
+html[data-theme="kyoto"] .review-open:active,
+html[data-theme="kyoto"] .engine-plaque:active {
+  transform: translateY(1px) !important;
+  filter: var(--ky-drop) brightness(0.96) !important;
+  box-shadow: none !important;
+}
+html[data-theme="kyoto"] .controls button:disabled {
+  filter: var(--ky-drop) grayscale(0.55) brightness(0.86) !important;
+}
+html[data-theme="kyoto"] .controls button#sfx[aria-pressed="true"],
+html[data-theme="kyoto"] .controls button#dy-mute[aria-pressed="true"] {
+  filter: var(--ky-drop) grayscale(0.5) brightness(0.86) !important;
+}
+/* Mode tabs (古譜殘局 / 江湖全盤): selected = pale hinoki primary, other = muted matcha */
+html[data-theme="kyoto"] .mode-tabs .mode-tab {
+  background: var(--ky-half) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #211a10 !important;
+  -webkit-text-fill-color: #211a10 !important;
+  text-shadow: 0 1px 0 rgba(246, 242, 218, 0.42) !important;
+  filter: var(--ky-drop) !important;
+}
+html[data-theme="kyoto"] .mode-tabs .mode-tab[aria-current="page"] {
+  background: var(--ky-primary) center / 100% 100% no-repeat !important;
+  color: #261a0e !important;
+  -webkit-text-fill-color: #261a0e !important;
+  text-shadow: 0 1px 0 rgba(255, 248, 232, 0.55) !important;
+}
+/* duiyi difficulty & leaderboard tabs: selected = pale hinoki primary, others = muted matcha */
+html[data-theme="kyoto"] .dy-levels button,
+html[data-theme="kyoto"] .dy-lb-tabs button {
+  background: var(--ky-half) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #211a10 !important;
+  -webkit-text-fill-color: #211a10 !important;
+  text-shadow: 0 1px 0 rgba(246, 242, 218, 0.42) !important;
+  filter: var(--ky-drop) !important;
+}
+html[data-theme="kyoto"] .dy-levels button[aria-pressed="true"],
+html[data-theme="kyoto"] .dy-lb-tabs button[aria-selected="true"] {
+  background: var(--ky-primary) center / 100% 100% no-repeat !important;
+  color: #261a0e !important;
+  -webkit-text-fill-color: #261a0e !important;
+  text-shadow: 0 1px 0 rgba(255, 248, 232, 0.55) !important;
+}
+html[data-theme="kyoto"] .mode-tabs .mode-tab:hover,
+html[data-theme="kyoto"] .dy-levels button:hover,
+html[data-theme="kyoto"] .dy-lb-tabs button:hover { filter: var(--ky-drop) brightness(1.06) !important; }
+html[data-theme="kyoto"] .mode-tabs .mode-tab:active,
+html[data-theme="kyoto"] .dy-levels button:active,
+html[data-theme="kyoto"] .dy-lb-tabs button:active { transform: translateY(1px) !important; filter: var(--ky-drop) brightness(0.96) !important; }
+
+/* ===================== V5.23 07_garden: 100% AI-generated transparent UI assets & engraved pieces ===================== */
+html[data-theme="garden"] {
+  --th-piece-font: "Noto Serif CJK TC", "Noto Serif TC", "PMingLiU", "Songti TC", serif;
+  --th-river-font: "Noto Serif CJK TC", "Noto Serif TC", "PMingLiU", "Songti TC", serif;
+  --th-ui-font: "Noto Sans CJK TC", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --th-piece-weight: 900;
+  --th-river-weight: 900;
+  --th-red-glyph: #f8f0dc;
+  --th-black-glyph: #f8f0dc;
+  --th-glyph-sh: rgba(58, 34, 14, 0.36);
+
+  --gd-primary: url("../assets/themes/garden/btn-primary.webp?v=v5.23b");
+  --gd-half: url("../assets/themes/garden/btn-half.webp?v=v5.23b");
+  --gd-wide: url("../assets/themes/garden/btn-wide.webp?v=v5.23b");
+  --gd-badge: url("../assets/themes/garden/btn-badge.webp?v=v5.23b");
+  --gd-panel: url("../assets/themes/garden/panel-info.webp?v=v5.23b");
+  --gd-drop: drop-shadow(0 2.5px 3.5px rgba(58, 34, 14, 0.28));
+}
+
+/* Soft, low-opacity warm-brown storybook shadow on pieces (never harsh black) */
+html[data-theme="garden"] #board .piece .disc-img {
+  filter: drop-shadow(1.2px 2.2px 2.4px rgba(58, 34, 14, 0.34)) !important;
+}
+html[data-theme="garden"] #board .pshadow-cast51 { opacity: 0.28 !important; }
+html[data-theme="garden"] #board .pshadow-contact52 { opacity: 0.36 !important; }
+
+/* Half-width dark walnut wood: YT 頻道 / 追蹤 IG (+ 風格 toggle, ← 古譜殘局) */
+html[data-theme="garden"] a.yt-cta,
+html[data-theme="garden"] a.main-yt,
+html[data-theme="garden"] a.main-ig,
+html[data-theme="garden"] a.dy-back,
+html[data-theme="garden"] button.theme-toggle {
+  background: var(--gd-half) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-image: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #f6e8c8 !important;
+  -webkit-text-fill-color: #f6e8c8 !important;
+  text-shadow: 0 1px 1.5px rgba(42, 24, 10, 0.62) !important;
+  filter: var(--gd-drop) !important;
+}
+html[data-theme="garden"] button.theme-toggle .theme-ico {
+  fill: #f6e8c8 !important;
+}
+
+/* Full-width dark walnut wood bars: 回 IG 貼文留言討論 / 全球累計人次 (+ 覆盤／看解說) */
+html[data-theme="garden"] a.ig-post,
+html[data-theme="garden"] button.global-top-btn,
+html[data-theme="garden"] .review-open {
+  background: var(--gd-wide) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-image: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #f6e8c8 !important;
+  -webkit-text-fill-color: #f6e8c8 !important;
+  text-shadow: 0 1px 1.5px rgba(42, 24, 10, 0.62) !important;
+  filter: var(--gd-drop) !important;
+}
+html[data-theme="garden"] a.ig-post .ig-post-ico {
+  color: #f6e8c8 !important;
+  stroke: #f6e8c8 !important;
+}
+html[data-theme="garden"] button.global-top-btn .global-top {
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #f6e8c8 !important;
+  -webkit-text-fill-color: #f6e8c8 !important;
+  padding: 0 !important;
+}
+
+/* Sunlit honey-gold primary plaque: 分享給朋友 / 複製網址 */
+html[data-theme="garden"] button.share-friend {
+  background: var(--gd-primary) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-image: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #38210f !important;
+  -webkit-text-fill-color: #38210f !important;
+  text-shadow: 0 1px 0 rgba(255, 244, 210, 0.45) !important;
+  filter: var(--gd-drop) !important;
+}
+html[data-theme="garden"] button.share-friend .share-label {
+  color: #38210f !important;
+  -webkit-text-fill-color: #38210f !important;
+}
+html[data-theme="garden"] button.share-friend .share-ico {
+  fill: #38210f !important;
+  filter: drop-shadow(0 1px 0 rgba(255, 244, 210, 0.45)) !important;
+}
+
+/* Small honey-gold badge: 點開查看 */
+html[data-theme="garden"] .global-top-pill {
+  background: var(--gd-badge) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #38210f !important;
+  -webkit-text-fill-color: #38210f !important;
+  text-shadow: 0 1px 0 rgba(255, 244, 210, 0.45) !important;
+  padding: 6px 14px !important;
+}
+
+/* Warm walnut wood info panel: 引擎全盤演算 */
+html[data-theme="garden"] .engine-plaque {
+  background: var(--gd-panel) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #f6e8c8 !important;
+  -webkit-text-fill-color: #f6e8c8 !important;
+  text-shadow: 0 1px 1.5px rgba(42, 24, 10, 0.55) !important;
+  filter: var(--gd-drop) !important;
+  padding: 12px 30px 12px 22px !important;
+}
+html[data-theme="garden"] .engine-detail {
+  background: rgba(58, 38, 22, 0.94) !important;
+  border: 1px solid rgba(196, 158, 96, 0.48) !important;
+  color: #f6e8c8 !important;
+}
+
+/* Dedicated embossed-icon walnut & wildflower square tiles for the 4 bottom action buttons (index + duiyi) */
+html[data-theme="garden"] .controls button,
+html[data-theme="garden"] .rv-bar button {
+  background: var(--th-sq-img) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-image: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  filter: var(--gd-drop) !important;
+}
+html[data-theme="garden"] .controls button#undo,
+html[data-theme="garden"] .controls button#dy-undo {
+  background: url("../assets/themes/garden/btn-undo.webp?v=v5.23b") center / 100% 100% no-repeat !important;
+}
+html[data-theme="garden"] .controls button#reset,
+html[data-theme="garden"] .controls button#dy-restart {
+  background: url("../assets/themes/garden/btn-restart.webp?v=v5.23b") center / 100% 100% no-repeat !important;
+}
+html[data-theme="garden"] .controls button#hint,
+html[data-theme="garden"] .controls button#dy-hint {
+  background: url("../assets/themes/garden/btn-hint.webp?v=v5.23b") center / 100% 100% no-repeat !important;
+}
+html[data-theme="garden"] .controls button#sfx,
+html[data-theme="garden"] .controls button#dy-mute {
+  background: url("../assets/themes/garden/btn-sound.webp?v=v5.23b") center / 100% 100% no-repeat !important;
+}
+
+/* Hide duplicate inline SVG icons on the 4 dedicated tiles; keep slot so label sits in clean lower wood band */
+html[data-theme="garden"] .controls button#undo .ico,
+html[data-theme="garden"] .controls button#reset .ico,
+html[data-theme="garden"] .controls button#hint .ico,
+html[data-theme="garden"] .controls button#sfx .ico,
+html[data-theme="garden"] .controls button#dy-undo .ico,
+html[data-theme="garden"] .controls button#dy-restart .ico,
+html[data-theme="garden"] .controls button#dy-hint .ico,
+html[data-theme="garden"] .controls button#dy-mute .ico {
+  visibility: hidden !important;
+  filter: none !important;
+}
+html[data-theme="garden"] .controls button#undo,
+html[data-theme="garden"] .controls button#reset,
+html[data-theme="garden"] .controls button#hint,
+html[data-theme="garden"] .controls button#sfx,
+html[data-theme="garden"] .controls button#dy-undo,
+html[data-theme="garden"] .controls button#dy-restart,
+html[data-theme="garden"] .controls button#dy-hint,
+html[data-theme="garden"] .controls button#dy-mute {
+  position: relative;
+  justify-content: flex-end !important;
+  padding-bottom: 11% !important;
+}
+html[data-theme="garden"] .controls button .btn-label {
+  color: #f6e8c8 !important;
+  -webkit-text-fill-color: #f6e8c8 !important;
+  text-shadow: 0 -1px 0 rgba(255, 240, 200, 0.2), 0 1px 1.5px rgba(36, 20, 8, 0.72) !important;
+  filter: none !important;
+}
+
+/* Light interaction states: hover brighten + active translateY(1px) */
+html[data-theme="garden"] button.share-friend:hover,
+html[data-theme="garden"] a.yt-cta:hover,
+html[data-theme="garden"] a.main-yt:hover,
+html[data-theme="garden"] a.main-ig:hover,
+html[data-theme="garden"] a.ig-post:hover,
+html[data-theme="garden"] a.dy-back:hover,
+html[data-theme="garden"] button.theme-toggle:hover,
+html[data-theme="garden"] button.global-top-btn:hover,
+html[data-theme="garden"] .controls button:hover,
+html[data-theme="garden"] .rv-bar button:hover,
+html[data-theme="garden"] .review-open:hover,
+html[data-theme="garden"] .engine-plaque:hover {
+  filter: var(--gd-drop) brightness(1.07) !important;
+}
+html[data-theme="garden"] button.share-friend:active,
+html[data-theme="garden"] a.yt-cta:active,
+html[data-theme="garden"] a.main-yt:active,
+html[data-theme="garden"] a.main-ig:active,
+html[data-theme="garden"] a.ig-post:active,
+html[data-theme="garden"] a.dy-back:active,
+html[data-theme="garden"] button.theme-toggle:active,
+html[data-theme="garden"] button.global-top-btn:active,
+html[data-theme="garden"] .controls button:active,
+html[data-theme="garden"] .rv-bar button:active,
+html[data-theme="garden"] .review-open:active,
+html[data-theme="garden"] .engine-plaque:active {
+  transform: translateY(1px) !important;
+  filter: var(--gd-drop) brightness(0.96) !important;
+  box-shadow: none !important;
+}
+html[data-theme="garden"] .controls button:disabled {
+  filter: var(--gd-drop) grayscale(0.55) brightness(0.75) !important;
+  opacity: 0.72 !important;
+}
+
+/* Sound muted: dimmed tile + diagonal muted slash across the embossed speaker */
+html[data-theme="garden"] .controls button#sfx[aria-pressed="true"],
+html[data-theme="garden"] .controls button#dy-mute[aria-pressed="true"] {
+  filter: var(--gd-drop) grayscale(0.55) brightness(0.75) !important;
+}
+html[data-theme="garden"] .controls button#sfx[aria-pressed="true"]::after,
+html[data-theme="garden"] .controls button#dy-mute[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 36%;
+  width: 46%;
+  height: 3px;
+  border-radius: 2px;
+  background: #f6e8c8;
+  box-shadow: 0 0 0 1.5px rgba(42, 24, 10, 0.72);
+  transform: translate(-50%, -50%) rotate(-38deg);
+  pointer-events: none;
+}
+
+/* Mode tabs (古譜殘局 / 江湖全盤): selected = sunlit honey-gold primary, other = dark walnut wood */
+html[data-theme="garden"] .mode-tabs .mode-tab {
+  background: var(--gd-half) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #f6e8c8 !important;
+  -webkit-text-fill-color: #f6e8c8 !important;
+  text-shadow: 0 1px 1.5px rgba(42, 24, 10, 0.62) !important;
+  filter: var(--gd-drop) !important;
+}
+html[data-theme="garden"] .mode-tabs .mode-tab[aria-current="page"] {
+  background: var(--gd-primary) center / 100% 100% no-repeat !important;
+  color: #38210f !important;
+  -webkit-text-fill-color: #38210f !important;
+  text-shadow: 0 1px 0 rgba(255, 244, 210, 0.45) !important;
+}
+
+/* duiyi difficulty & leaderboard tabs: selected = sunlit honey-gold primary, others = dark walnut wood */
+html[data-theme="garden"] .dy-levels button,
+html[data-theme="garden"] .dy-lb-tabs button {
+  background: var(--gd-half) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #f6e8c8 !important;
+  -webkit-text-fill-color: #f6e8c8 !important;
+  text-shadow: 0 1px 1.5px rgba(42, 24, 10, 0.62) !important;
+  filter: var(--gd-drop) !important;
+}
+html[data-theme="garden"] .dy-levels button[aria-pressed="true"],
+html[data-theme="garden"] .dy-lb-tabs button[aria-selected="true"] {
+  background: var(--gd-primary) center / 100% 100% no-repeat !important;
+  color: #38210f !important;
+  -webkit-text-fill-color: #38210f !important;
+  text-shadow: 0 1px 0 rgba(255, 244, 210, 0.45) !important;
+}
+
+html[data-theme="garden"] .mode-tabs .mode-tab:hover,
+html[data-theme="garden"] .dy-levels button:hover,
+html[data-theme="garden"] .dy-lb-tabs button:hover {
+  filter: var(--gd-drop) brightness(1.07) !important;
+}
+html[data-theme="garden"] .mode-tabs .mode-tab:active,
+html[data-theme="garden"] .dy-levels button:active,
+html[data-theme="garden"] .dy-lb-tabs button:active {
+  transform: translateY(1px) !important;
+  filter: var(--gd-drop) brightness(0.96) !important;
+}
+
+/* ===================== 08_tile: every button / bar / badge / panel = native AI-generated glazed majolica ceramic cutout ===================== */
+html[data-theme="tile"] {
+  --ti-primary: url("../assets/themes/tile/btn-primary.webp?v=v5.25");
+  --ti-half: url("../assets/themes/tile/btn-half.webp?v=v5.25");
+  --ti-wide: url("../assets/themes/tile/btn-wide.webp?v=v5.25");
+  --ti-badge: url("../assets/themes/tile/btn-badge.webp?v=v5.25");
+  --ti-panel: url("../assets/themes/tile/panel-info.webp?v=v5.25");
+  --ti-drop: drop-shadow(0 2px 3px rgba(70, 52, 34, 0.24));
+}
+/* Half-width vintage glazed peacock-teal ceramic bars: YT 頻道 / 追蹤 IG (+ 風格 toggle, ← 古譜殘局) */
+html[data-theme="tile"] a.yt-cta,
+html[data-theme="tile"] a.main-yt,
+html[data-theme="tile"] a.main-ig,
+html[data-theme="tile"] a.dy-back,
+html[data-theme="tile"] button.theme-toggle {
+  background: var(--ti-half) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #f3ead8 !important;
+  -webkit-text-fill-color: #f3ead8 !important;
+  text-shadow: 0 1px 1.5px rgba(8, 30, 36, 0.55) !important;
+  filter: var(--ti-drop) !important;
+}
+html[data-theme="tile"] button.theme-toggle .theme-ico { fill: #f3ead8 !important; }
+/* Full-width vintage glazed peacock-teal ceramic bars: 回 IG 貼文留言討論 / 全球累計人次 (+ 覆盤／看解說) */
+html[data-theme="tile"] a.ig-post,
+html[data-theme="tile"] button.global-top-btn,
+html[data-theme="tile"] .review-open {
+  background: var(--ti-wide) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #f3ead8 !important;
+  -webkit-text-fill-color: #f3ead8 !important;
+  text-shadow: 0 1px 1.5px rgba(8, 30, 36, 0.55) !important;
+  filter: var(--ti-drop) !important;
+}
+html[data-theme="tile"] a.ig-post .ig-post-ico { color: #f3ead8 !important; stroke: #f3ead8 !important; }
+html[data-theme="tile"] button.global-top-btn .global-top {
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #f3ead8 !important;
+  -webkit-text-fill-color: #f3ead8 !important;
+  padding: 0 !important;
+}
+/* Vintage glazed ochre-gold majolica primary: 分享給朋友 / 複製網址 (replaces flat CSS gradient) */
+html[data-theme="tile"] button.share-friend {
+  background: var(--ti-primary) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #2c1d0f !important;
+  -webkit-text-fill-color: #2c1d0f !important;
+  text-shadow: 0 1px 0 rgba(255, 245, 224, 0.45) !important;
+  filter: var(--ti-drop) !important;
+}
+html[data-theme="tile"] button.share-friend .share-label {
+  color: #2c1d0f !important;
+  -webkit-text-fill-color: #2c1d0f !important;
+}
+html[data-theme="tile"] button.share-friend .share-ico {
+  fill: #2c1d0f !important;
+  filter: none !important;
+}
+/* Small glazed ochre-gold porcelain badge: 點開查看 */
+html[data-theme="tile"] button.global-top-btn .global-top-pill {
+  background: var(--ti-badge) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #2c1d0f !important;
+  -webkit-text-fill-color: #2c1d0f !important;
+  text-shadow: 0 1px 0 rgba(255, 245, 224, 0.45) !important;
+  padding: 6px 14px !important;
+}
+/* Warm vintage cream porcelain & majolica-trimmed info panel: 引擎全盤演算 */
+html[data-theme="tile"] .engine-plaque {
+  background: var(--ti-panel) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #2c1e12 !important;
+  -webkit-text-fill-color: #2c1e12 !important;
+  filter: var(--ti-drop) !important;
+  padding: 12px 30px 12px 22px !important;
+}
+html[data-theme="tile"] .engine-detail {
+  background: rgba(242, 234, 218, 0.96) !important;
+  border: 1px solid rgba(118, 86, 54, 0.36) !important;
+  color: #2c1e12 !important;
+}
+/* Bottom 4 glazed cream porcelain square tiles: individual icon cutouts + vintage espresso labels */
+html[data-theme="tile"] .controls button#undo,
+html[data-theme="tile"] .controls button#dy-undo {
+  background: url("../assets/themes/tile/btn-undo.webp?v=v5.25") center / 100% 100% no-repeat !important;
+}
+html[data-theme="tile"] .controls button#reset,
+html[data-theme="tile"] .controls button#dy-restart {
+  background: url("../assets/themes/tile/btn-restart.webp?v=v5.25") center / 100% 100% no-repeat !important;
+}
+html[data-theme="tile"] .controls button#hint,
+html[data-theme="tile"] .controls button#dy-hint {
+  background: url("../assets/themes/tile/btn-hint.webp?v=v5.25") center / 100% 100% no-repeat !important;
+}
+html[data-theme="tile"] .controls button#sfx,
+html[data-theme="tile"] .controls button#dy-mute {
+  background: url("../assets/themes/tile/btn-sound.webp?v=v5.25") center / 100% 100% no-repeat !important;
+}
+html[data-theme="tile"] .controls button .ico {
+  opacity: 0 !important;
+}
+html[data-theme="tile"] .controls button .btn-label {
+  color: #2a1c10 !important;
+  -webkit-text-fill-color: #2a1c10 !important;
+  text-shadow: 0 1px 0 rgba(255, 248, 234, 0.5) !important;
+}
+html[data-theme="tile"] .controls button,
+html[data-theme="tile"] .rv-bar button,
+html[data-theme="tile"] .review-open {
+  box-shadow: none !important;
+  border: none !important;
+}
+html[data-theme="tile"] .controls button,
+html[data-theme="tile"] .rv-bar button {
+  filter: var(--ti-drop) !important;
+}
+/* Light interaction states */
+html[data-theme="tile"] button.share-friend:hover,
+html[data-theme="tile"] a.yt-cta:hover,
+html[data-theme="tile"] a.main-yt:hover,
+html[data-theme="tile"] a.main-ig:hover,
+html[data-theme="tile"] a.ig-post:hover,
+html[data-theme="tile"] a.dy-back:hover,
+html[data-theme="tile"] button.theme-toggle:hover,
+html[data-theme="tile"] button.global-top-btn:hover,
+html[data-theme="tile"] .controls button:hover,
+html[data-theme="tile"] .rv-bar button:hover,
+html[data-theme="tile"] .review-open:hover,
+html[data-theme="tile"] .engine-plaque:hover {
+  filter: var(--ti-drop) brightness(1.06) !important;
+}
+html[data-theme="tile"] button.share-friend:active,
+html[data-theme="tile"] a.yt-cta:active,
+html[data-theme="tile"] a.main-yt:active,
+html[data-theme="tile"] a.main-ig:active,
+html[data-theme="tile"] a.ig-post:active,
+html[data-theme="tile"] a.dy-back:active,
+html[data-theme="tile"] button.theme-toggle:active,
+html[data-theme="tile"] button.global-top-btn:active,
+html[data-theme="tile"] .controls button:active,
+html[data-theme="tile"] .rv-bar button:active,
+html[data-theme="tile"] .review-open:active,
+html[data-theme="tile"] .engine-plaque:active {
+  transform: translateY(1px) !important;
+  filter: var(--ti-drop) brightness(0.96) !important;
+  box-shadow: none !important;
+}
+html[data-theme="tile"] .controls button:disabled {
+  filter: var(--ti-drop) grayscale(0.55) brightness(0.84) !important;
+}
+html[data-theme="tile"] .controls button#sfx[aria-pressed="true"],
+html[data-theme="tile"] .controls button#dy-mute[aria-pressed="true"] {
+  filter: var(--ti-drop) grayscale(0.5) brightness(0.84) !important;
+}
+/* Mode tabs (古譜殘局 / 江湖全盤): selected = ochre-gold primary, other = peacock teal */
+html[data-theme="tile"] .mode-tabs .mode-tab {
+  background: var(--ti-half) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #f3ead8 !important;
+  -webkit-text-fill-color: #f3ead8 !important;
+  text-shadow: 0 1px 1.5px rgba(8, 30, 36, 0.55) !important;
+  filter: var(--ti-drop) !important;
+}
+html[data-theme="tile"] .mode-tabs .mode-tab[aria-current="page"] {
+  background: var(--ti-primary) center / 100% 100% no-repeat !important;
+  color: #2c1d0f !important;
+  -webkit-text-fill-color: #2c1d0f !important;
+  text-shadow: 0 1px 0 rgba(255, 245, 224, 0.45) !important;
+}
+/* duiyi difficulty & leaderboard tabs: selected = ochre-gold primary, others = peacock teal */
+html[data-theme="tile"] .dy-levels button,
+html[data-theme="tile"] .dy-lb-tabs button {
+  background: var(--ti-half) center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #f3ead8 !important;
+  -webkit-text-fill-color: #f3ead8 !important;
+  text-shadow: 0 1px 1.5px rgba(8, 30, 36, 0.55) !important;
+  filter: var(--ti-drop) !important;
+}
+html[data-theme="tile"] .dy-levels button[aria-pressed="true"],
+html[data-theme="tile"] .dy-lb-tabs button[aria-selected="true"] {
+  background: var(--ti-primary) center / 100% 100% no-repeat !important;
+  color: #2c1d0f !important;
+  -webkit-text-fill-color: #2c1d0f !important;
+  text-shadow: 0 1px 0 rgba(255, 245, 224, 0.45) !important;
+}
+html[data-theme="tile"] .mode-tabs .mode-tab:hover,
+html[data-theme="tile"] .dy-levels button:hover,
+html[data-theme="tile"] .dy-lb-tabs button:hover { filter: var(--ti-drop) brightness(1.06) !important; }
+html[data-theme="tile"] .mode-tabs .mode-tab:active,
+html[data-theme="tile"] .dy-levels button:active,
+html[data-theme="tile"] .dy-lb-tabs button:active { transform: translateY(1px) !important; filter: var(--ti-drop) brightness(0.96) !important; }
+
+/* Contrast fix for light-cream panel-info.webp highlight numbers */
+html[data-theme="macaron"] {
+  --th-engine-num: #a13a3a;
+}
+html[data-theme="macaron"] .engine-plaque .ep-nums b,
+html[data-theme="macaron"] .engine-plaque b {
+  color: #a13a3a !important;
+  -webkit-text-fill-color: #a13a3a !important;
+  text-shadow: none !important;
+}
+html[data-theme="tile"] {
+  --th-engine-num: #9e2d1e;
+}
+html[data-theme="tile"] .engine-plaque .ep-nums b,
+html[data-theme="tile"] .engine-plaque b {
+  color: #9e2d1e !important;
+  -webkit-text-fill-color: #9e2d1e !important;
+  text-shadow: none !important;
+}
+
+
+
+/* === V5.23 UNIFIED SOFT SHADOW & 3D DEPTH POLISH === */
+
+/* --- /workspace/v523-aaa-batch1-verify/soft_shadow_patch.css --- */
+
+/* ===================== T-45 第一批 01_starwars / 02_ink / 03_park 柔和陰影快檢補強 =====================
+   只動 CSS 陰影，不修改任何已通過的圖片素材；06_parchment 完全不涉及。
+   以 <link>/<style> 方式附加在 css/themes.css 之後載入即可生效。 */
+
+/* ---------- 01_starwars：棋子陰影比概念原圖略淡，溫和補上右下柔和擴散層；按鈕陰影已足夠，維持原樣 ---------- */
+html[data-theme="starwars"] #board .piece .disc-img {
+  filter:
+    drop-shadow(1.5px 3px 2.6px rgba(6, 14, 28, 0.52))
+    drop-shadow(3.2px 6px 7px rgba(6, 14, 28, 0.30)) !important;
+}
+html[data-theme="starwars"] #board .pshadow-cast51 { opacity: 0.48 !important; }
+html[data-theme="starwars"] #board .pshadow-contact52 { opacity: 0.58 !important; }
+
+/* ---------- 02_ink：棋子右下柔和投影比概念原圖明顯偏淡，補上多層柔和陰影；按鈕陰影接近概念原圖，僅極輕微加強 ---------- */
+html[data-theme="ink"] #board .piece .disc-img {
+  filter:
+    drop-shadow(1.4px 2.8px 2.4px rgba(28, 18, 8, 0.54))
+    drop-shadow(3.2px 6px 7px rgba(28, 18, 8, 0.32))
+    drop-shadow(5px 9px 12px rgba(28, 18, 8, 0.18)) !important;
+}
+html[data-theme="ink"] #board .pshadow-cast51 { opacity: 0.56 !important; }
+html[data-theme="ink"] #board .pshadow-contact52 { opacity: 0.66 !important; }
+html[data-theme="ink"] {
+  --ink-drop:
+    drop-shadow(1px 3px 4px rgba(6, 14, 11, 0.46))
+    drop-shadow(2px 6px 10px rgba(6, 14, 11, 0.26));
+}
+
+/* ---------- 03_park：淺色石桌上棋子與木質按鈕的柔和陰影都明顯比概念原圖淡，補齊柔和多層投影 ---------- */
+html[data-theme="park"] #board .piece .disc-img {
+  filter:
+    drop-shadow(1.4px 2.8px 2.4px rgba(40, 28, 14, 0.50))
+    drop-shadow(3.2px 6px 7px rgba(40, 28, 14, 0.30))
+    drop-shadow(5.5px 9.5px 13px rgba(40, 28, 14, 0.18)) !important;
+}
+html[data-theme="park"] #board .pshadow-cast51 { opacity: 0.54 !important; }
+html[data-theme="park"] #board .pshadow-contact52 { opacity: 0.64 !important; }
+html[data-theme="park"] {
+  --pk-drop:
+    drop-shadow(1px 2.5px 2.5px rgba(36, 24, 12, 0.36))
+    drop-shadow(2.5px 6px 9px rgba(36, 24, 12, 0.24))
+    drop-shadow(4px 10px 16px rgba(36, 24, 12, 0.14));
+}
+html[data-theme="park"] #board {
+  box-shadow:
+    2px 4px 6px rgba(36, 24, 12, 0.30),
+    4px 10px 22px rgba(36, 24, 12, 0.30),
+    8px 20px 40px rgba(36, 24, 12, 0.20) !important;
+}
+
+/* --- /workspace/v523-aaa-macaron/polish_patch.css --- */
+
+/* =====================================================================
+   T-43 polish — 04_macaron 3D shadow & thickness upgrade (LOCAL PREVIEW ONLY)
+   Load AFTER css/themes.css. Every rule is scoped to html[data-theme="macaron"].
+   Ray's direction: 「不管是棋子還是按鈕，陰影，柔和的陰影，要多一點」
+   → generous, soft, multi-layered, warm directional (bottom-right) shadows:
+     1) tight warm contact shadow  2) mid soft cast  3) wide diffused ambient.
+   Palette: warm cocoa / taupe rgba(112–124, 76–86, 58–64, α) — never pure black.
+   ===================================================================== */
+
+html[data-theme="macaron"] {
+  /* buttons / bars / panels: contact + mid cast + wide soft ambient */
+  --mc-drop:
+    drop-shadow(1px 2px 1.5px rgba(118, 78, 60, 0.40))
+    drop-shadow(2.5px 5.5px 5px rgba(112, 76, 58, 0.36))
+    drop-shadow(4.5px 11px 15px rgba(104, 74, 56, 0.28));
+  /* bottom square tiles are bigger → slightly deeper stack */
+  --mc-drop-tile:
+    drop-shadow(1.5px 3px 2px rgba(120, 76, 62, 0.44))
+    drop-shadow(3.5px 7.5px 7px rgba(114, 74, 60, 0.38))
+    drop-shadow(6px 14px 20px rgba(104, 70, 56, 0.30));
+  /* pieces on the cream board */
+  --mc-piece-drop:
+    drop-shadow(1.4px 2.4px 1.4px rgba(112, 72, 52, 0.52))
+    drop-shadow(3.2px 5.8px 4.5px rgba(116, 76, 56, 0.40))
+    drop-shadow(6px 10px 12px rgba(110, 74, 56, 0.28));
+}
+
+/* ---------- Pieces: grounded contact + soft bottom-right cast ---------- */
+html[data-theme="macaron"] #board { overflow: visible !important; }
+html[data-theme="macaron"] #board .piece,
+html[data-theme="macaron"] #board .piece .lift { overflow: visible !important; }
+html[data-theme="macaron"] #board .piece .disc-img {
+  filter: var(--mc-piece-drop) !important;
+}
+html[data-theme="macaron"] #board .pshadow-cast51 { opacity: 0.52 !important; }
+html[data-theme="macaron"] #board .pshadow-contact52 { opacity: 0.62 !important; }
+html[data-theme="macaron"] #board .pshadow { fill: #7a5240 !important; }
+
+/* ---------- Board outer frame: floating pastel block on mint ---------- */
+html[data-theme="macaron"] #board {
+  box-shadow:
+    2px 4px 4px rgba(112, 78, 58, 0.22),
+    5px 10px 16px rgba(104, 74, 56, 0.24),
+    9px 20px 34px rgba(96, 70, 54, 0.20) !important;
+}
+html[data-theme="macaron"] .board-wrap { overflow: visible !important; }
+
+/* ---------- Top bars / pills / badge / info plaque ---------- */
+html[data-theme="macaron"] a.yt-cta,
+html[data-theme="macaron"] a.main-yt,
+html[data-theme="macaron"] a.main-ig,
+html[data-theme="macaron"] a.dy-back,
+html[data-theme="macaron"] button.theme-toggle,
+html[data-theme="macaron"] a.ig-post,
+html[data-theme="macaron"] button.global-top-btn,
+html[data-theme="macaron"] .review-open,
+html[data-theme="macaron"] button.share-friend,
+html[data-theme="macaron"] .engine-plaque,
+html[data-theme="macaron"] .rv-bar button,
+html[data-theme="macaron"] .mode-tabs .mode-tab,
+html[data-theme="macaron"] .dy-levels button,
+html[data-theme="macaron"] .dy-lb-tabs button {
+  filter: var(--mc-drop) !important;
+  box-shadow: none !important;
+}
+html[data-theme="macaron"] .global-top-pill {
+  filter: var(--mc-drop) !important;
+}
+html[data-theme="macaron"] .engine-detail {
+  box-shadow:
+    1px 2px 3px rgba(112, 78, 58, 0.18),
+    3px 7px 14px rgba(104, 74, 56, 0.20) !important;
+}
+
+/* ---------- Bottom 4 square action buttons (index + duiyi) ---------- */
+html[data-theme="macaron"] .controls button,
+html[data-theme="macaron"] .controls button:nth-child(2),
+html[data-theme="macaron"] .dy-controls button {
+  filter: var(--mc-drop-tile) !important;
+  box-shadow: none !important;
+}
+
+/* ---------- Interaction states keep the generous shadow ---------- */
+html[data-theme="macaron"] button.share-friend:hover,
+html[data-theme="macaron"] a.yt-cta:hover,
+html[data-theme="macaron"] a.main-yt:hover,
+html[data-theme="macaron"] a.main-ig:hover,
+html[data-theme="macaron"] a.ig-post:hover,
+html[data-theme="macaron"] a.dy-back:hover,
+html[data-theme="macaron"] button.theme-toggle:hover,
+html[data-theme="macaron"] button.global-top-btn:hover,
+html[data-theme="macaron"] .rv-bar button:hover,
+html[data-theme="macaron"] .review-open:hover,
+html[data-theme="macaron"] .engine-plaque:hover,
+html[data-theme="macaron"] .mode-tabs .mode-tab:hover,
+html[data-theme="macaron"] .dy-levels button:hover,
+html[data-theme="macaron"] .dy-lb-tabs button:hover {
+  filter: var(--mc-drop) brightness(1.05) !important;
+}
+html[data-theme="macaron"] .controls button:hover,
+html[data-theme="macaron"] .dy-controls button:hover {
+  filter: var(--mc-drop-tile) brightness(1.05) !important;
+}
+html[data-theme="macaron"] button.share-friend:active,
+html[data-theme="macaron"] a.yt-cta:active,
+html[data-theme="macaron"] a.main-yt:active,
+html[data-theme="macaron"] a.main-ig:active,
+html[data-theme="macaron"] a.ig-post:active,
+html[data-theme="macaron"] a.dy-back:active,
+html[data-theme="macaron"] button.theme-toggle:active,
+html[data-theme="macaron"] button.global-top-btn:active,
+html[data-theme="macaron"] .rv-bar button:active,
+html[data-theme="macaron"] .review-open:active,
+html[data-theme="macaron"] .engine-plaque:active,
+html[data-theme="macaron"] .mode-tabs .mode-tab:active,
+html[data-theme="macaron"] .dy-levels button:active,
+html[data-theme="macaron"] .dy-lb-tabs button:active {
+  transform: translateY(1px) !important;
+  filter:
+    drop-shadow(0.5px 1px 1px rgba(118, 78, 60, 0.30))
+    drop-shadow(1.5px 3px 4px rgba(112, 76, 58, 0.24))
+    brightness(0.97) !important;
+}
+html[data-theme="macaron"] .controls button:active,
+html[data-theme="macaron"] .dy-controls button:active {
+  transform: translateY(1px) !important;
+  filter:
+    drop-shadow(0.5px 1.5px 1.5px rgba(120, 76, 62, 0.32))
+    drop-shadow(2px 4px 5px rgba(114, 74, 60, 0.24))
+    brightness(0.97) !important;
+}
+html[data-theme="macaron"] .controls button:disabled {
+  filter: var(--mc-drop-tile) grayscale(0.45) opacity(0.65) !important;
+}
+html[data-theme="macaron"] .controls button#sfx[aria-pressed="true"],
+html[data-theme="macaron"] .controls button#dy-mute[aria-pressed="true"] {
+  filter: var(--mc-drop-tile) grayscale(0.45) brightness(0.88) !important;
+}
+
+/* --- /workspace/v523-aaa-kyoto/polish_patch.css --- */
+
+/* =====================================================================
+   05_kyoto polish — 3D lacquer depth + generous soft directional shadows
+   LOCAL PREVIEW / PATCH ONLY. Load AFTER css/themes.css.
+   Every rule is scoped to html[data-theme="kyoto"].
+   Ray: 「不管是棋子還是按鈕，陰影，柔和的陰影，要多一點」
+   → soft, multi-layered, clearly visible bottom-right shadows:
+     1) tight warm contact  2) mid soft cast  3) wide diffused ambient.
+   Tones: warm dark umber / hinoki-shadow (never harsh pure black).
+   ===================================================================== */
+
+html[data-theme="kyoto"] {
+  /* buttons / bars / badge / info plaque: contact + mid cast + wide ambient */
+  --ky-drop:
+    drop-shadow(1px 2px 1.5px rgba(74, 52, 24, 0.48))
+    drop-shadow(2.5px 5px 5px rgba(70, 48, 22, 0.42))
+    drop-shadow(5px 11px 15px rgba(64, 44, 20, 0.32));
+  /* bottom square hinoki tiles: bigger → slightly deeper stack */
+  --ky-drop-tile:
+    drop-shadow(1.5px 3px 2px rgba(74, 52, 24, 0.50))
+    drop-shadow(3.5px 7px 7px rgba(70, 48, 22, 0.44))
+    drop-shadow(6px 14px 20px rgba(64, 44, 20, 0.34));
+  /* pieces on the matcha board */
+  --ky-piece-drop:
+    drop-shadow(1.4px 2.4px 1.4px rgba(58, 40, 16, 0.60))
+    drop-shadow(3.2px 5.6px 4.5px rgba(62, 42, 18, 0.48))
+    drop-shadow(6px 10px 12px rgba(62, 42, 18, 0.32));
+}
+
+/* ---------- Pieces: grounded contact + soft bottom-right cast ---------- */
+html[data-theme="kyoto"] #board { overflow: visible !important; }
+html[data-theme="kyoto"] #board .piece,
+html[data-theme="kyoto"] #board .piece .lift { overflow: visible !important; }
+html[data-theme="kyoto"] #board .piece .disc-img {
+  filter: var(--ky-piece-drop) !important;
+}
+html[data-theme="kyoto"] #board .pshadow-cast51 { opacity: 0.50 !important; }
+html[data-theme="kyoto"] #board .pshadow-contact52 { opacity: 0.60 !important; }
+html[data-theme="kyoto"] #board .pshadow { fill: #4a3418 !important; }
+
+/* ---------- Board frame: floating hinoki frame on tatami ---------- */
+html[data-theme="kyoto"] #board {
+  box-shadow:
+    2px 4px 4px rgba(70, 48, 22, 0.26),
+    5px 10px 16px rgba(66, 46, 20, 0.28),
+    9px 20px 34px rgba(60, 42, 18, 0.22) !important;
+}
+html[data-theme="kyoto"] .board-wrap,
+html[data-theme="kyoto"] .dy-board-wrap { overflow: visible !important; }
+
+/* ---------- Top bars / pills / wide bars / info plaque ---------- */
+html[data-theme="kyoto"] a.yt-cta,
+html[data-theme="kyoto"] a.main-yt,
+html[data-theme="kyoto"] a.main-ig,
+html[data-theme="kyoto"] a.dy-back,
+html[data-theme="kyoto"] button.theme-toggle,
+html[data-theme="kyoto"] a.ig-post,
+html[data-theme="kyoto"] button.global-top-btn,
+html[data-theme="kyoto"] .review-open,
+html[data-theme="kyoto"] button.share-friend,
+html[data-theme="kyoto"] .engine-plaque,
+html[data-theme="kyoto"] .rv-bar button,
+html[data-theme="kyoto"] .mode-tabs .mode-tab,
+html[data-theme="kyoto"] .dy-levels button,
+html[data-theme="kyoto"] .dy-lb-tabs button {
+  filter: var(--ky-drop) !important;
+}
+/* badge 點開查看 (lives inside the global bar) */
+html[data-theme="kyoto"] .global-top-pill {
+  filter: drop-shadow(0.5px 1.5px 1px rgba(74, 52, 24, 0.40)) drop-shadow(1.5px 3px 3px rgba(70, 48, 22, 0.30)) !important;
+}
+
+/* ---------- Bottom square action tiles: 悔棋 / 重開 / 提示 / 音效 ---------- */
+html[data-theme="kyoto"] .controls button,
+html[data-theme="kyoto"] #dy-controls button {
+  filter: var(--ky-drop-tile) !important;
+}
+
+/* ---------- Interaction states keep the same generous shadow ---------- */
+html[data-theme="kyoto"] button.share-friend:hover,
+html[data-theme="kyoto"] a.yt-cta:hover,
+html[data-theme="kyoto"] a.main-yt:hover,
+html[data-theme="kyoto"] a.main-ig:hover,
+html[data-theme="kyoto"] a.ig-post:hover,
+html[data-theme="kyoto"] a.dy-back:hover,
+html[data-theme="kyoto"] button.theme-toggle:hover,
+html[data-theme="kyoto"] button.global-top-btn:hover,
+html[data-theme="kyoto"] .rv-bar button:hover,
+html[data-theme="kyoto"] .review-open:hover,
+html[data-theme="kyoto"] .engine-plaque:hover,
+html[data-theme="kyoto"] .mode-tabs .mode-tab:hover,
+html[data-theme="kyoto"] .dy-levels button:hover,
+html[data-theme="kyoto"] .dy-lb-tabs button:hover {
+  filter: var(--ky-drop) brightness(1.06) !important;
+}
+html[data-theme="kyoto"] button.share-friend:active,
+html[data-theme="kyoto"] a.yt-cta:active,
+html[data-theme="kyoto"] a.main-yt:active,
+html[data-theme="kyoto"] a.main-ig:active,
+html[data-theme="kyoto"] a.ig-post:active,
+html[data-theme="kyoto"] a.dy-back:active,
+html[data-theme="kyoto"] button.theme-toggle:active,
+html[data-theme="kyoto"] button.global-top-btn:active,
+html[data-theme="kyoto"] .rv-bar button:active,
+html[data-theme="kyoto"] .review-open:active,
+html[data-theme="kyoto"] .engine-plaque:active,
+html[data-theme="kyoto"] .mode-tabs .mode-tab:active,
+html[data-theme="kyoto"] .dy-levels button:active,
+html[data-theme="kyoto"] .dy-lb-tabs button:active {
+  filter: var(--ky-drop) brightness(0.96) !important;
+}
+html[data-theme="kyoto"] .controls button:hover,
+html[data-theme="kyoto"] #dy-controls button:hover {
+  filter: var(--ky-drop-tile) brightness(1.06) !important;
+}
+html[data-theme="kyoto"] .controls button:active,
+html[data-theme="kyoto"] #dy-controls button:active {
+  filter: var(--ky-drop-tile) brightness(0.96) !important;
+}
+html[data-theme="kyoto"] .controls button:disabled {
+  filter: var(--ky-drop-tile) grayscale(0.55) brightness(0.86) !important;
+}
+html[data-theme="kyoto"] .controls button#sfx[aria-pressed="true"],
+html[data-theme="kyoto"] .controls button#dy-mute[aria-pressed="true"] {
+  filter: var(--ky-drop-tile) grayscale(0.5) brightness(0.86) !important;
+}
+
+/* --- /workspace/v523-aaa-garden/polish_patch.css --- */
+
+/* =====================================================================
+   07_garden — 3D polish patch (T-44): generous, soft, warm directional
+   multi-layer shadows on pieces + every wood button / bar / plaque / board.
+   Load AFTER css/themes.css. Only html[data-theme="garden"] selectors.
+   Warm sunlit-garden wood shadows (never harsh pure black).
+   ===================================================================== */
+
+html[data-theme="garden"] {
+  /* buttons / bars / plaques: contact + mid + wide diffused bottom-right cast */
+  --gd-drop:
+    drop-shadow(1px 2px 1.5px rgba(66, 40, 16, 0.50))
+    drop-shadow(2.5px 5px 5px rgba(66, 40, 16, 0.44))
+    drop-shadow(5px 11px 15px rgba(66, 40, 16, 0.34));
+  /* bottom 4 carved wood square tiles: slightly heavier, grounded */
+  --gd-drop-sq:
+    drop-shadow(1.5px 2.5px 2px rgba(66, 40, 16, 0.56))
+    drop-shadow(3px 6.5px 6px rgba(66, 40, 16, 0.48))
+    drop-shadow(6px 13px 17px rgba(66, 40, 16, 0.36));
+}
+
+/* ---------- Pieces on the sunlit wooden board ---------- */
+html[data-theme="garden"] #board .piece .disc-img {
+  filter:
+    drop-shadow(1.4px 2.4px 1.4px rgba(70, 42, 14, 0.62))
+    drop-shadow(3.2px 5.6px 4.5px rgba(70, 42, 14, 0.50))
+    drop-shadow(6px 10.5px 12px rgba(70, 42, 14, 0.34)) !important;
+}
+html[data-theme="garden"] #board .pshadow { fill: #4e3414 !important; }
+html[data-theme="garden"] #board .pshadow-cast51 { opacity: 0.60 !important; }
+html[data-theme="garden"] #board .pshadow-contact52 { opacity: 0.70 !important; }
+
+/* ---------- Top honey-gold / dark walnut bars, half pills, tabs ---------- */
+html[data-theme="garden"] button.share-friend,
+html[data-theme="garden"] a.yt-cta,
+html[data-theme="garden"] a.main-yt,
+html[data-theme="garden"] a.main-ig,
+html[data-theme="garden"] a.dy-back,
+html[data-theme="garden"] button.theme-toggle,
+html[data-theme="garden"] a.ig-post,
+html[data-theme="garden"] button.global-top-btn,
+html[data-theme="garden"] .review-open,
+html[data-theme="garden"] .mode-tabs .mode-tab,
+html[data-theme="garden"] .dy-levels button,
+html[data-theme="garden"] .dy-lb-tabs button {
+  filter: var(--gd-drop) !important;
+}
+
+/* Small honey-gold badge: 點開查看 */
+html[data-theme="garden"] .global-top-pill {
+  filter: drop-shadow(0.5px 1.5px 1.5px rgba(66, 40, 16, 0.42)) drop-shadow(1.5px 3px 4px rgba(66, 40, 16, 0.30)) !important;
+}
+
+/* ---------- Info plaque: 引擎全盤演算 ---------- */
+html[data-theme="garden"] .engine-plaque {
+  filter:
+    drop-shadow(1px 2.5px 2px rgba(66, 40, 16, 0.42))
+    drop-shadow(3px 6px 6px rgba(66, 40, 16, 0.34))
+    drop-shadow(6px 12px 16px rgba(66, 40, 16, 0.26)) !important;
+}
+
+/* ---------- Bottom 4 carved wood square buttons (index + duiyi + review) ---------- */
+html[data-theme="garden"] .controls button,
+html[data-theme="garden"] .rv-bar button {
+  filter: var(--gd-drop-sq) !important;
+}
+
+/* ---------- Board frame grounded shadow ---------- */
+html[data-theme="garden"] #board {
+  box-shadow: none !important;
+  filter:
+    drop-shadow(1.5px 3px 3px rgba(66, 40, 16, 0.34))
+    drop-shadow(4px 9px 10px rgba(66, 40, 16, 0.30))
+    drop-shadow(8px 18px 26px rgba(66, 40, 16, 0.24)) !important;
+}
+
+/* ---------- Interaction states keep the new shadow ---------- */
+html[data-theme="garden"] button.share-friend:hover,
+html[data-theme="garden"] a.yt-cta:hover,
+html[data-theme="garden"] a.main-yt:hover,
+html[data-theme="garden"] a.main-ig:hover,
+html[data-theme="garden"] a.ig-post:hover,
+html[data-theme="garden"] a.dy-back:hover,
+html[data-theme="garden"] button.theme-toggle:hover,
+html[data-theme="garden"] button.global-top-btn:hover,
+html[data-theme="garden"] .review-open:hover,
+html[data-theme="garden"] .engine-plaque:hover,
+html[data-theme="garden"] .mode-tabs .mode-tab:hover,
+html[data-theme="garden"] .dy-levels button:hover,
+html[data-theme="garden"] .dy-lb-tabs button:hover {
+  filter: var(--gd-drop) brightness(1.07) !important;
+}
+html[data-theme="garden"] .controls button:hover,
+html[data-theme="garden"] .rv-bar button:hover {
+  filter: var(--gd-drop-sq) brightness(1.07) !important;
+}
+html[data-theme="garden"] button.share-friend:active,
+html[data-theme="garden"] a.yt-cta:active,
+html[data-theme="garden"] a.main-yt:active,
+html[data-theme="garden"] a.main-ig:active,
+html[data-theme="garden"] a.ig-post:active,
+html[data-theme="garden"] a.dy-back:active,
+html[data-theme="garden"] button.theme-toggle:active,
+html[data-theme="garden"] button.global-top-btn:active,
+html[data-theme="garden"] .review-open:active,
+html[data-theme="garden"] .engine-plaque:active,
+html[data-theme="garden"] .mode-tabs .mode-tab:active,
+html[data-theme="garden"] .dy-levels button:active,
+html[data-theme="garden"] .dy-lb-tabs button:active {
+  filter: var(--gd-drop) brightness(0.96) !important;
+}
+html[data-theme="garden"] .controls button:active,
+html[data-theme="garden"] .rv-bar button:active {
+  filter: var(--gd-drop-sq) brightness(0.96) !important;
+}
+html[data-theme="garden"] .controls button:disabled,
+html[data-theme="garden"] .controls button#sfx[aria-pressed="true"],
+html[data-theme="garden"] .controls button#dy-mute[aria-pressed="true"] {
+  filter: var(--gd-drop-sq) grayscale(0.55) brightness(0.75) !important;
+}
+
+/* --- /workspace/v523-aaa-tile/polish_patch.css --- */
+
+/* ===================== T-45 08_tile 柔和多層立體陰影補強（Ray 統一標準：柔和的陰影，要多一點） =====================
+   僅覆寫 08_tile；以 <link>/<style> 方式附加在 css/themes.css 之後載入即可生效。
+   按鈕 / 橫條 / 資訊卡：接觸陰影 + 右下柔和擴散陰影（沿用各主題圖片本身的輪廓，不會出現黑框）。 */
+
+/* 1) 所有花磚 / 琺瑯按鈕、橫條、資訊卡的共用柔和雙層投影 */
+html[data-theme="tile"] {
+  --ti-drop:
+    drop-shadow(1px 2px 2px rgba(34, 19, 9, 0.40))
+    drop-shadow(2.5px 5px 7px rgba(30, 16, 7, 0.32))
+    drop-shadow(4px 10px 16px rgba(26, 14, 6, 0.22));
+  --ti-drop-sq:
+    drop-shadow(1.5px 3px 2.5px rgba(34, 19, 9, 0.46))
+    drop-shadow(3px 7px 9px rgba(30, 16, 7, 0.36))
+    drop-shadow(5px 13px 20px rgba(26, 14, 6, 0.24));
+}
+
+/* 2) 棋子：貼底接觸陰影 + 右下柔和擴散陰影（暖深褐，落在米白花磚棋盤上） */
+html[data-theme="tile"] #board .piece .disc-img {
+  filter:
+    drop-shadow(1.2px 2.2px 1.6px rgba(58, 36, 18, 0.52))
+    drop-shadow(2.6px 4.8px 4.5px rgba(58, 36, 18, 0.36))
+    drop-shadow(4.5px 8px 10px rgba(58, 36, 18, 0.22)) !important;
+}
+html[data-theme="tile"] #board .pshadow-cast51 { opacity: 0.50 !important; }
+html[data-theme="tile"] #board .pshadow-contact52 { opacity: 0.60 !important; }
+html[data-theme="tile"] #board .pshadow { fill: #3e2a18 !important; }
+
+/* 3) 棋盤外框：落在深桃花心木桌面上的柔和層次投影 */
+html[data-theme="tile"] #board,
+html[data-theme="tile"] .board-wrap #board {
+  box-shadow:
+    2px 4px 6px rgba(10, 5, 2, 0.42),
+    4px 10px 20px rgba(10, 5, 2, 0.40),
+    8px 20px 38px rgba(10, 5, 2, 0.30) !important;
+}
+html[data-theme="tile"] .board-wrap {
+  filter: drop-shadow(3px 8px 14px rgba(10, 5, 2, 0.22));
+}
+
+/* 4) 下方 4 顆奶油色陶瓷方鈕：稍厚一點的柔和投影 */
+html[data-theme="tile"] .controls button,
+html[data-theme="tile"] .controls button#undo,
+html[data-theme="tile"] .controls button#reset,
+html[data-theme="tile"] .controls button#hint,
+html[data-theme="tile"] .controls button#sfx,
+html[data-theme="tile"] .controls button#dy-undo,
+html[data-theme="tile"] .controls button#dy-restart,
+html[data-theme="tile"] .controls button#dy-hint,
+html[data-theme="tile"] .controls button#dy-mute,
+html[data-theme="tile"] .rv-bar button {
+  filter: var(--ti-drop-sq) !important;
+}
+html[data-theme="tile"] .controls button:hover,
+html[data-theme="tile"] .rv-bar button:hover {
+  filter: var(--ti-drop-sq) brightness(1.06) !important;
+}
+html[data-theme="tile"] .controls button:active,
+html[data-theme="tile"] .rv-bar button:active {
+  filter: var(--ti-drop) brightness(0.96) !important;
+}
+html[data-theme="tile"] .controls button:disabled {
+  filter: var(--ti-drop-sq) grayscale(0.55) brightness(0.84) !important;
+}
+html[data-theme="tile"] .controls button#sfx[aria-pressed="true"],
+html[data-theme="tile"] .controls button#dy-mute[aria-pressed="true"] {
+  filter: var(--ti-drop-sq) grayscale(0.5) brightness(0.84) !important;
+}
+
+/* 5) 「點開查看」金色小徽章：補上柔和投影 */
+html[data-theme="tile"] button.global-top-btn .global-top-pill {
+  filter: drop-shadow(0.8px 1.6px 1.6px rgba(34, 19, 9, 0.42)) drop-shadow(1.5px 3.5px 5px rgba(30, 16, 7, 0.30)) !important;
+}

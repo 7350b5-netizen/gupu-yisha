@@ -1,4 +1,5 @@
-import { applyPageI18n, getLang as i18nLang, puzzleText as i18nPuzzleText } from "./i18n.js?v=v5.22";
+import { getPieceHref, hasPieceSet, initThemeUI } from "./themes.js?v=v5.23";
+import { applyPageI18n, getLang as i18nLang, puzzleText as i18nPuzzleText } from "./i18n.js?v=v5.23";
 import { dyn, playerLabel, localizeBanner, engineHighlightText, engineDetailTexts } from "./i18n-dyn.js?v=v5.17";
 import { res, localizeExplain } from "./i18n-result.js?v=v5.17";
 import { chooseMove } from "./fallback-ai.js";
@@ -340,7 +341,9 @@ let liftedSq = null;
 /** One photographic turned-wood disc (blank cutout image) with crisp programmatic engraved glyph. */
 function pieceNode(piece, extra) {
   const red = pieceColor(piece) === "w";
-  const g = el("g", { class: "piece " + (red ? "red" : "black") + (extra ? " " + extra : "") });
+  // V5.23 pieceSet themes: the glyph is engraved in the per-piece artwork, so the SVG text overlay is hidden visually (kept in the DOM).
+  const pieceArt = hasPieceSet() && (getPieceHref(red, piece) || "").includes("/pieces/");
+  const g = el("g", { class: "piece " + (red ? "red" : "black") + (pieceArt ? " piece-art" : "") + (extra ? " " + extra : "") });
   // Top-left key light: wide feathered cast shadow + tight contact shadow, both falling bottom-right.
   // Top-left studio key light: velvety wide cast shadow + soft contact shadow, both falling bottom-right.
   // V5.1: the AI disc carries its own contact shadow; one extra wide, heavily feathered cast shadow
@@ -348,7 +351,15 @@ function pieceNode(piece, extra) {
   g.append(el("ellipse", { cx: 6, cy: BODY_DY + 8.5, rx: RAD, ry: RAD - 2, class: "pshadow pshadow-cast51", filter: "url(#castShadow)" }));
   g.append(el("ellipse", { cx: 2, cy: BODY_DY + 3, rx: RAD - 1.5, ry: RAD - 2, class: "pshadow pshadow-contact52", filter: "url(#contactShadow)" }));
   const lift = el("g", { class: "lift" });
-  lift.append(el("image", {
+  const customHref = getPieceHref(red, piece);
+  lift.append(el("image", customHref ? {
+    href: customHref,
+    x: -24.5,
+    y: -24.5,
+    width: 49.0,
+    height: 49.0,
+    class: "disc-img",
+  } : {
     href: "./assets/v52/piece-matte.svg?v=v5.2", // one shared AI-generated matte boxwood blank; only the glyph colour differs
     x: PIECE_OX,
     y: PIECE_OY,
@@ -459,7 +470,7 @@ function renderBoard() {
   }
 
   const midY = (Y(5) + Y(4)) / 2;
-  for (const [tx, word] of [[X(1.75), "楚河"], [X(6.25), "漢界"]]) {
+  for (const [tx, word] of [[X(2.42), "楚河"], [X(6.58), "漢界"]]) {
     root.append(el("text", { x: tx, y: midY + 0.9, class: "river-hi", "text-anchor": "middle", "dominant-baseline": "central", text: word }));
     root.append(el("text", { x: tx, y: midY, class: "river", "text-anchor": "middle", "dominant-baseline": "central", text: word }));
   }
@@ -2804,3 +2815,9 @@ setTimeout(() => {
     refreshLeaderboard();
   } catch { /* ignore */ }
 }, 0);
+
+// V5.23: 9-theme board switcher & stats modal
+initThemeUI();
+window.addEventListener("gupu:themechange", () => {
+  try { render(); } catch {}
+});
