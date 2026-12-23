@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/xiangqi.test.mjs tests/review.test.mjs",
+    "test": "node --test tests/xiangqi.test.mjs tests/review.test.mjs tests/pvp.test.mjs",
     "test:e2e": "playwright test"
   },
   "devDependencies": {

@@ -25,12 +25,14 @@
   <link rel="stylesheet" href="./css/duiyi.css?v=v5.17.2" />
   <link rel="stylesheet" href="./css/community.css?v=v5.23" />
   <link rel="stylesheet" href="./css/themes.css?v=v5.23.1" />
+  <link rel="stylesheet" href="./css/pvp.css?v=v5.24" />
 </head>
 <body class="duiyi-page">
   <!-- V5.18: top dual-tab switcher -->
   <nav class="mode-tabs" aria-label="遊戲模式" data-testid="mode-tabs">
     <a class="mode-tab" data-mode="puzzles" data-testid="mode-tab-puzzles" href="./">古譜殘局</a>
     <a class="mode-tab" data-mode="full" data-testid="mode-tab-full" aria-current="page">江湖全盤</a>
+    <button type="button" class="mode-tab" data-mode="pvp" data-testid="mode-tab-pvp">開房約戰</button>
     <button type="button" id="theme-toggle" class="theme-toggle" data-testid="theme-toggle" aria-label="風格"><svg class="theme-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 0 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12a1 1 0 0 1 0-2h4a5 5 0 0 0 5-5c0-3.3-3.6-6-9-6zm-4.5 8.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-3.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm4.5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 3a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg><span class="theme-toggle-label">風格</span></button>
   </nav>
   <div id="game" class="shell dy-shell" data-status="playing">
@@ -162,6 +164,7 @@
     <p class="credits-line">監製：閎叡　｜　製作：Koko</p>
     <p class="credits-ver" data-testid="site-version">v5.16</p>
   </footer>
-  <script type="module" src="./js/mode-tabs.js?v=v5.23"></script>
+  <script type="module" src="./js/mode-tabs.js?v=v5.24"></script>
+  <script type="module" src="./js/pvp.js?v=v5.24"></script>
 </body>
 </html>
