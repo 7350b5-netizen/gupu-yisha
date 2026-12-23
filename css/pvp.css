@@ -537,3 +537,381 @@ button.mode-tab[data-mode="pvp"][aria-current="page"] {
   pointer-events: none;
 }
 .pvp-toast[hidden] { display: none !important; }
+
+
+/* ===================== V5.24.1: 約戰房間棋盤 #pvp-board 與主站 #board 100% 同款（主題棋盤底圖 board.webp／外框／格線／14 顆雕字棋子與三層柔和立體陰影）=====================
+   以下規則由上方主站 #board 規則自動鏡像而來，只把 #board 換成 #pvp-board，宣告與順序完全相同，主站樣式不受影響。 */
+
+/* from css/app.css */
+#pvp-board {
+  width: 100%;
+  height: auto;
+  display: block;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: 18px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+#pvp-board {
+  background: #d9b277 url("../assets/board-wood.svg") center / 100% 100% no-repeat;
+  border-radius: 13px;
+  box-shadow:
+    0 2px 0 #120a05,
+    0 14px 28px rgba(0, 0, 0, 0.55),
+    0 30px 60px rgba(0, 0, 0, 0.35);
+}
+#pvp-board {
+  background: #b98a4a url("../assets/board-frame.svg") center / 100% 100% no-repeat;
+  border-radius: 6px;
+  box-shadow:
+    0 3px 0 rgba(10, 5, 2, 0.9),
+    0 16px 30px rgba(0, 0, 0, 0.6),
+    0 34px 70px rgba(0, 0, 0, 0.4);
+}
+#pvp-board { overflow: visible; }
+#pvp-board {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 170, 0.22),
+    0 2px 0 rgba(10, 5, 2, 0.9),
+    6px 12px 18px rgba(0, 0, 0, 0.55),
+    12px 26px 46px rgba(0, 0, 0, 0.45);
+}
+#pvp-board {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 170, 0.22),
+    3px 6px 14px rgba(18, 8, 2, 0.38),
+    8px 18px 34px rgba(18, 8, 2, 0.36),
+    14px 32px 60px rgba(12, 6, 2, 0.28);
+}
+#pvp-board {
+  background: #b07a42 url("../assets/board-frame-v4.svg") center / 100% 100% no-repeat;
+  border-radius: 7px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 170, 0.18),
+    2px 5px 12px rgba(10, 5, 1, 0.42),
+    7px 16px 32px rgba(10, 5, 1, 0.38),
+    12px 30px 60px rgba(8, 4, 1, 0.3);
+}
+#pvp-board {
+  background: transparent url("../assets/v5/board-frame.svg?v=v5.2") center / 100% 100% no-repeat;
+  border-radius: 3px;
+  /* only an ambient resting shadow onto the backdrop; the frame's bevel/recess are in the art */
+  box-shadow: 3px 8px 22px rgba(8, 4, 1, 0.5), 10px 24px 48px rgba(8, 4, 1, 0.28);
+}
+#pvp-board { touch-action: pan-y; }
+
+/* from css/duiyi.css */
+body[data-dy-status="thinking"] #pvp-board .hit { cursor: progress; }
+.duiyi-page #pvp-board .legend { display: none; }
+
+/* from css/themes.css */
+html[data-theme] #pvp-board {
+  background-color: transparent !important;
+  background-image: var(--th-board-img) !important;
+  background-position: center !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  border-radius: 14px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34);
+}
+html[data-theme] #pvp-board .frame {
+  stroke: var(--th-grid) !important;
+  stroke-width: 1.65 !important;
+  fill: none !important;
+  opacity: 0.92;
+}
+html[data-theme] #pvp-board .grid {
+  stroke: var(--th-grid) !important;
+  stroke-width: 1.15 !important;
+  opacity: 0.88;
+}
+html[data-theme] #pvp-board .grid-hi {
+  stroke: var(--th-grid-hi) !important;
+  opacity: 0.55;
+}
+html[data-theme] #pvp-board .star {
+  stroke: var(--th-grid) !important;
+  stroke-width: 1.15 !important;
+  opacity: 0.86;
+}
+html[data-theme] #pvp-board .river {
+  fill: var(--th-river) !important;
+  paint-order: stroke;
+  stroke: var(--th-river-stroke, transparent);
+  stroke-width: var(--th-river-stroke-w, 0);
+  stroke-linejoin: round;
+}
+html[data-theme] #pvp-board .river-hi {
+  display: none;
+}
+html[data-theme] #pvp-board .legend {
+  fill: var(--th-legend) !important;
+  opacity: 0.86;
+  font-weight: 700;
+}
+html[data-theme] #pvp-board .piece.red .glyph {
+  fill: var(--th-red-glyph) !important;
+  font-weight: 800;
+}
+html[data-theme] #pvp-board .piece.black .glyph {
+  fill: var(--th-black-glyph) !important;
+  font-weight: 800;
+}
+html[data-theme] #pvp-board .piece .glyph-sh {
+  fill: var(--th-glyph-sh, rgba(0, 0, 0, 0.45)) !important;
+}
+html[data-theme] #pvp-board .piece .glyph-hi {
+  display: none;
+}
+html[data-theme] #pvp-board .selected-ring {
+  stroke: var(--th-sel-ring) !important;
+  stroke-width: 3 !important;
+}
+html[data-theme] #pvp-board .legal-dot,
+html[data-theme] #pvp-board .dot {
+  fill: var(--th-dot, var(--th-sel-ring)) !important;
+}
+html[data-theme] #pvp-board .pshadow-cast51 {
+  opacity: 0.34 !important;
+}
+html[data-theme] #pvp-board .pshadow-contact52 {
+  opacity: 0.45 !important;
+}
+html[data-theme] #pvp-board {
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42), 0 3px 8px rgba(0, 0, 0, 0.28) !important;
+}
+html[data-theme] #pvp-board .frame {
+  stroke: var(--th-grid) !important;
+  stroke-width: 2.2 !important;
+  opacity: 0.98 !important;
+}
+html[data-theme] #pvp-board .grid {
+  stroke: var(--th-grid) !important;
+  stroke-width: 1.55 !important;
+  opacity: 0.96 !important;
+}
+html[data-theme] #pvp-board .grid-hi {
+  stroke: var(--th-grid-hi) !important;
+  opacity: 0.3 !important;
+}
+html[data-theme] #pvp-board .star {
+  stroke: var(--th-grid) !important;
+  stroke-width: 1.45 !important;
+  opacity: 0.95 !important;
+}
+html[data-theme] #pvp-board .river {
+  fill: var(--th-river) !important;
+  font-size: 27px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.14em !important;
+  opacity: 1 !important;
+  paint-order: stroke;
+  stroke: var(--th-river-stroke, transparent);
+  stroke-width: var(--th-river-stroke-w, 0);
+  stroke-linejoin: round;
+}
+html[data-theme] #pvp-board .legend {
+  opacity: 0.95 !important;
+  font-weight: 800 !important;
+}
+html[data-theme] #pvp-board .pshadow-cast51 {
+  opacity: 0.62 !important;
+}
+html[data-theme] #pvp-board .pshadow-contact52 {
+  opacity: 0.78 !important;
+}
+html[data-theme] #pvp-board .piece .disc-img {
+  filter: drop-shadow(0 2.2px 2.2px rgba(0, 0, 0, 0.44)) drop-shadow(0 5px 5.5px rgba(0, 0, 0, 0.28));
+}
+html[data-theme] #pvp-board .piece .glyph,
+html[data-theme] #pvp-board .piece .glyph-sh {
+  font-size: 23.5px !important;
+  font-weight: 900 !important;
+}
+html[data-theme] #pvp-board .piece .glyph-sh {
+  opacity: 0.82 !important;
+}
+html[data-theme] #pvp-board .pshadow-cast51 {
+  opacity: 0.80 !important;
+}
+html[data-theme] #pvp-board .pshadow-contact52 {
+  opacity: 0.94 !important;
+}
+html[data-theme] #pvp-board .piece .disc-img {
+  filter: drop-shadow(1.8px 3.2px 2.2px rgba(0, 0, 0, 0.62)) drop-shadow(4.5px 7.5px 6.5px rgba(0, 0, 0, 0.44)) !important;
+}
+html[data-theme] #pvp-board .piece .glyph,
+html[data-theme] #pvp-board .piece .glyph-sh,
+html[data-theme] #pvp-board .piece .glyph-hi {
+  font-family: var(--th-piece-font) !important;
+  font-weight: var(--th-piece-weight) !important;
+}
+html[data-theme] #pvp-board .river,
+html[data-theme] #pvp-board .river-hi,
+html[data-theme] #pvp-board .legend {
+  font-family: var(--th-river-font) !important;
+  font-weight: var(--th-river-weight) !important;
+}
+html[data-theme="macaron"] #pvp-board .piece .disc-img {
+  filter: drop-shadow(1px 2px 2.5px rgba(118, 82, 62, 0.30)) drop-shadow(2px 4.5px 6px rgba(118, 82, 62, 0.16)) !important;
+}
+html[data-theme="kyoto"] #pvp-board .piece .disc-img {
+  filter: drop-shadow(1px 2px 2.5px rgba(92, 68, 36, 0.32)) drop-shadow(2px 4.5px 6px rgba(92, 68, 36, 0.16)) !important;
+}
+html[data-theme="garden"] #pvp-board .piece .disc-img {
+  filter: drop-shadow(1px 2px 2.5px rgba(84, 60, 32, 0.34)) drop-shadow(2px 4.5px 6px rgba(84, 60, 32, 0.18)) !important;
+}
+html[data-theme="tile"] #pvp-board .piece .disc-img {
+  filter: drop-shadow(1px 2px 2.5px rgba(70, 56, 40, 0.34)) drop-shadow(2px 4.5px 6px rgba(70, 56, 40, 0.18)) !important;
+}
+html[data-theme="macaron"] #pvp-board .pshadow-cast51,
+html[data-theme="kyoto"] #pvp-board .pshadow-cast51,
+html[data-theme="garden"] #pvp-board .pshadow-cast51,
+html[data-theme="tile"] #pvp-board .pshadow-cast51 { opacity: 0.34 !important; }
+html[data-theme="macaron"] #pvp-board .pshadow-contact52,
+html[data-theme="kyoto"] #pvp-board .pshadow-contact52,
+html[data-theme="garden"] #pvp-board .pshadow-contact52,
+html[data-theme="tile"] #pvp-board .pshadow-contact52 { opacity: 0.42 !important; }
+html[data-theme="macaron"] #pvp-board .pshadow { fill: #7a5644 !important; }
+html[data-theme="kyoto"] #pvp-board .pshadow { fill: #5e4624 !important; }
+html[data-theme="garden"] #pvp-board .pshadow { fill: #54401f !important; }
+html[data-theme="tile"] #pvp-board .pshadow { fill: #4a3a28 !important; }
+html[data-theme="starwars"] #pvp-board .piece .disc-img,
+html[data-theme="ink"] #pvp-board .piece .disc-img,
+html[data-theme="park"] #pvp-board .piece .disc-img,
+html[data-theme="parchment"] #pvp-board .piece .disc-img {
+  filter: drop-shadow(1.2px 2.4px 2.4px rgba(10, 6, 3, 0.46)) drop-shadow(3px 5.5px 6px rgba(10, 6, 3, 0.26)) !important;
+}
+html[data-theme="starwars"] #pvp-board .pshadow-cast51,
+html[data-theme="ink"] #pvp-board .pshadow-cast51,
+html[data-theme="park"] #pvp-board .pshadow-cast51,
+html[data-theme="parchment"] #pvp-board .pshadow-cast51 { opacity: 0.52 !important; }
+html[data-theme="starwars"] #pvp-board .pshadow-contact52,
+html[data-theme="ink"] #pvp-board .pshadow-contact52,
+html[data-theme="park"] #pvp-board .pshadow-contact52,
+html[data-theme="parchment"] #pvp-board .pshadow-contact52 { opacity: 0.62 !important; }
+html[data-theme="starwars"] #pvp-board .pshadow { fill: #0a1422 !important; }
+html[data-theme="parchment"] #pvp-board .piece .glyph {
+  paint-order: stroke;
+  stroke: rgba(22, 11, 4, 0.55);
+  stroke-width: 0.8px;
+  stroke-linejoin: round;
+}
+html[data-theme="parchment"] #pvp-board .piece .disc-img {
+  filter: drop-shadow(1.4px 2.6px 2.6px rgba(28, 15, 5, 0.42)) !important;
+}
+html[data-theme="parchment"] #pvp-board .pshadow-cast51 { opacity: 0.40 !important; }
+html[data-theme="parchment"] #pvp-board .pshadow-contact52 { opacity: 0.50 !important; }
+html[data-theme] #pvp-board .piece.piece-art .face,
+html[data-theme] #pvp-board .piece.piece-art .face text {
+  opacity: 0 !important;
+  fill: transparent !important;
+  stroke: none !important;
+}
+html[data-theme="starwars"] #pvp-board .piece .disc-img {
+  filter: drop-shadow(1.4px 2.8px 3px rgba(6, 14, 28, 0.48)) !important;
+}
+html[data-theme="starwars"] #pvp-board .pshadow-cast51 { opacity: 0.42 !important; }
+html[data-theme="starwars"] #pvp-board .pshadow-contact52 { opacity: 0.52 !important; }
+html[data-theme="macaron"] #pvp-board .piece .disc-img {
+  filter: drop-shadow(1.2px 2.2px 2.4px rgba(108, 76, 62, 0.28)) !important;
+}
+html[data-theme="macaron"] #pvp-board .pshadow-cast51 { opacity: 0.28 !important; }
+html[data-theme="macaron"] #pvp-board .pshadow-contact52 { opacity: 0.36 !important; }
+html[data-theme="garden"] #pvp-board .piece .disc-img {
+  filter: drop-shadow(1.2px 2.2px 2.4px rgba(58, 34, 14, 0.34)) !important;
+}
+html[data-theme="garden"] #pvp-board .pshadow-cast51 { opacity: 0.28 !important; }
+html[data-theme="garden"] #pvp-board .pshadow-contact52 { opacity: 0.36 !important; }
+html[data-theme="starwars"] #pvp-board .piece .disc-img {
+  filter:
+    drop-shadow(1.5px 3px 2.6px rgba(6, 14, 28, 0.52))
+    drop-shadow(3.2px 6px 7px rgba(6, 14, 28, 0.30)) !important;
+}
+html[data-theme="starwars"] #pvp-board .pshadow-cast51 { opacity: 0.48 !important; }
+html[data-theme="starwars"] #pvp-board .pshadow-contact52 { opacity: 0.58 !important; }
+html[data-theme="ink"] #pvp-board .piece .disc-img {
+  filter:
+    drop-shadow(1.4px 2.8px 2.4px rgba(28, 18, 8, 0.54))
+    drop-shadow(3.2px 6px 7px rgba(28, 18, 8, 0.32))
+    drop-shadow(5px 9px 12px rgba(28, 18, 8, 0.18)) !important;
+}
+html[data-theme="ink"] #pvp-board .pshadow-cast51 { opacity: 0.56 !important; }
+html[data-theme="ink"] #pvp-board .pshadow-contact52 { opacity: 0.66 !important; }
+html[data-theme="park"] #pvp-board .piece .disc-img {
+  filter:
+    drop-shadow(1.4px 2.8px 2.4px rgba(40, 28, 14, 0.50))
+    drop-shadow(3.2px 6px 7px rgba(40, 28, 14, 0.30))
+    drop-shadow(5.5px 9.5px 13px rgba(40, 28, 14, 0.18)) !important;
+}
+html[data-theme="park"] #pvp-board .pshadow-cast51 { opacity: 0.54 !important; }
+html[data-theme="park"] #pvp-board .pshadow-contact52 { opacity: 0.64 !important; }
+html[data-theme="park"] #pvp-board {
+  box-shadow:
+    2px 4px 6px rgba(36, 24, 12, 0.30),
+    4px 10px 22px rgba(36, 24, 12, 0.30),
+    8px 20px 40px rgba(36, 24, 12, 0.20) !important;
+}
+html[data-theme="macaron"] #pvp-board { overflow: visible !important; }
+html[data-theme="macaron"] #pvp-board .piece,
+html[data-theme="macaron"] #pvp-board .piece .lift { overflow: visible !important; }
+html[data-theme="macaron"] #pvp-board .piece .disc-img {
+  filter: var(--mc-piece-drop) !important;
+}
+html[data-theme="macaron"] #pvp-board .pshadow-cast51 { opacity: 0.52 !important; }
+html[data-theme="macaron"] #pvp-board .pshadow-contact52 { opacity: 0.62 !important; }
+html[data-theme="macaron"] #pvp-board .pshadow { fill: #7a5240 !important; }
+html[data-theme="macaron"] #pvp-board {
+  box-shadow:
+    2px 4px 4px rgba(112, 78, 58, 0.22),
+    5px 10px 16px rgba(104, 74, 56, 0.24),
+    9px 20px 34px rgba(96, 70, 54, 0.20) !important;
+}
+html[data-theme="kyoto"] #pvp-board { overflow: visible !important; }
+html[data-theme="kyoto"] #pvp-board .piece,
+html[data-theme="kyoto"] #pvp-board .piece .lift { overflow: visible !important; }
+html[data-theme="kyoto"] #pvp-board .piece .disc-img {
+  filter: var(--ky-piece-drop) !important;
+}
+html[data-theme="kyoto"] #pvp-board .pshadow-cast51 { opacity: 0.50 !important; }
+html[data-theme="kyoto"] #pvp-board .pshadow-contact52 { opacity: 0.60 !important; }
+html[data-theme="kyoto"] #pvp-board .pshadow { fill: #4a3418 !important; }
+html[data-theme="kyoto"] #pvp-board {
+  box-shadow:
+    2px 4px 4px rgba(70, 48, 22, 0.26),
+    5px 10px 16px rgba(66, 46, 20, 0.28),
+    9px 20px 34px rgba(60, 42, 18, 0.22) !important;
+}
+html[data-theme="garden"] #pvp-board .piece .disc-img {
+  filter:
+    drop-shadow(1.4px 2.4px 1.4px rgba(70, 42, 14, 0.62))
+    drop-shadow(3.2px 5.6px 4.5px rgba(70, 42, 14, 0.50))
+    drop-shadow(6px 10.5px 12px rgba(70, 42, 14, 0.34)) !important;
+}
+html[data-theme="garden"] #pvp-board .pshadow { fill: #4e3414 !important; }
+html[data-theme="garden"] #pvp-board .pshadow-cast51 { opacity: 0.60 !important; }
+html[data-theme="garden"] #pvp-board .pshadow-contact52 { opacity: 0.70 !important; }
+html[data-theme="garden"] #pvp-board {
+  box-shadow: none !important;
+  filter:
+    drop-shadow(1.5px 3px 3px rgba(66, 40, 16, 0.34))
+    drop-shadow(4px 9px 10px rgba(66, 40, 16, 0.30))
+    drop-shadow(8px 18px 26px rgba(66, 40, 16, 0.24)) !important;
+}
+html[data-theme="tile"] #pvp-board .piece .disc-img {
+  filter:
+    drop-shadow(1.2px 2.2px 1.6px rgba(58, 36, 18, 0.52))
+    drop-shadow(2.6px 4.8px 4.5px rgba(58, 36, 18, 0.36))
+    drop-shadow(4.5px 8px 10px rgba(58, 36, 18, 0.22)) !important;
+}
+html[data-theme="tile"] #pvp-board .pshadow-cast51 { opacity: 0.50 !important; }
+html[data-theme="tile"] #pvp-board .pshadow-contact52 { opacity: 0.60 !important; }
+html[data-theme="tile"] #pvp-board .pshadow { fill: #3e2a18 !important; }
+html[data-theme="tile"] #pvp-board,
+html[data-theme="tile"] .board-wrap #pvp-board {
+  box-shadow:
+    2px 4px 6px rgba(10, 5, 2, 0.42),
+    4px 10px 20px rgba(10, 5, 2, 0.40),
+    8px 20px 38px rgba(10, 5, 2, 0.30) !important;
+}

@@ -1381,14 +1381,25 @@ function renderPvpBoard() {
       if (sx + dx < 0 || sx + dx > 8 || sy + dy < 0 || sy + dy > 9) continue;
       const cx = gx(sx) + dx * 4;
       const cy = gy(sy) - dy * 4;
-      root.append(svgEl("path", { d: `M${cx + dx * 7},${cy} H${cx} V${cy - dy * 7}`, class: "star" }));
+      root.append(svgEl("path", { d: `M${cx + dx * 5},${cy} H${cx} V${cy - dy * 5}`, class: "star" }));
     }
   }
 
   // River labels
-  const riverY = (gy(4) + gy(5)) / 2 + 1;
-  root.append(svgEl("text", { x: gx(2), y: riverY, "text-anchor": "middle", "dominant-baseline": "central", class: "river", text: "楚 河" }));
-  root.append(svgEl("text", { x: gx(6), y: riverY, "text-anchor": "middle", "dominant-baseline": "central", class: "river", text: "漢 界" }));
+  // V5.24.1: river labels + legend identical to index.html / duiyi.html (楚河 left, 漢界 right, unflipped)
+  const midY = (gy(5) + gy(4)) / 2;
+  for (const [tx, word] of [[gx(2.42), "楚河"], [gx(6.58), "漢界"]]) {
+    root.append(svgEl("text", { x: tx, y: midY + 0.9, class: "river-hi", "text-anchor": "middle", "dominant-baseline": "central", text: word }));
+    root.append(svgEl("text", { x: tx, y: midY, class: "river", "text-anchor": "middle", "dominant-baseline": "central", text: word }));
+  }
+  root.append(svgEl("text", {
+    x: W / 2,
+    y: H - FRAME - 9,
+    class: "legend",
+    "text-anchor": "middle",
+    "dominant-baseline": "central",
+    text: "紅 帥仕相傌俥炮兵 · 黑 將士象馬車包卒",
+  }));
 
   // Last move glow
   if (roomState.lastMove && roomState.lastMove.length >= 4) {
@@ -1409,8 +1420,9 @@ function renderPvpBoard() {
     }
   }
 
-  // Pieces
-  for (let y = 0; y < 10; y++) {
+  // Pieces — V5.24.1: paint far (screen-top) rows first like app.js / duiyi.js, so nearer discs overlap correctly (also when flipped).
+  const rowOrder = flip ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] : [9, 8, 7, 6, 5, 4, 3, 2, 1, 0];
+  for (const y of rowOrder) {
     for (let x = 0; x < 9; x++) {
       const piece = pos.pieceAt(x, y);
       if (!piece) continue;
