@@ -1,4 +1,4 @@
-import { getPieceHref, hasPieceSet, initThemeUI } from "./themes.js?v=v5.23";
+import { getPieceHref, hasPieceSet, initThemeUI } from "./themes.js?v=v5.23.1";
 import { applyPageI18n, getLang as i18nLang, puzzleText as i18nPuzzleText } from "./i18n.js?v=v5.23";
 import { dyn, playerLabel, localizeBanner, engineHighlightText, engineDetailTexts } from "./i18n-dyn.js?v=v5.17";
 import { res, localizeExplain } from "./i18n-result.js?v=v5.17";
@@ -2819,5 +2819,5 @@ setTimeout(() => {
 // V5.23: 9-theme board switcher & stats modal
 initThemeUI();
 window.addEventListener("gupu:themechange", () => {
-  try { render(); } catch {}
+  try { renderBoard(); } catch {} // V5.23.1: was render() (undefined) -> index pieces never re-rendered on theme switch
 });
