@@ -1,11 +1,11 @@
-import { getPieceHref, hasPieceSet, initThemeUI } from "./themes.js?v=v5.23.1";
+import { getPieceHref, hasPieceSet, initThemeUI, preloadThemeAssets, getTheme } from "./themes.js?v=v5.25";
 import { applyPageI18n, getLang as i18nLang, puzzleText as i18nPuzzleText } from "./i18n.js?v=v5.23";
 import { dyn, playerLabel, localizeBanner, engineHighlightText, engineDetailTexts } from "./i18n-dyn.js?v=v5.17";
 import { res, localizeExplain } from "./i18n-result.js?v=v5.17";
 import { chooseMove } from "./fallback-ai.js";
 import { ENGINE_STATE, engineMove, lowDataConnection, preloadEngine } from "./engine.js?v=v5.11";
 import { repetitionKind } from "./repeat.js?v=v5.9.3";
-import { CHANNEL, DEFAULT_SLUG, PUZZLES, puzzleUrl, slugFromSearch, videoLinkOf, walkthroughOf, igPostOf } from "./puzzles.js?v=v5.21";
+import { CHANNEL, DEFAULT_SLUG, PUZZLES, puzzleUrl, slugFromSearch, videoLinkOf, walkthroughOf, igPostOf } from "./puzzles.js?v=v5.25";
 import { DIANGU } from "./diangu.js?v=v5.21";
 import {
   DEFAULT_REGION,
@@ -597,6 +597,7 @@ function renderBoard() {
   }
 
   board.replaceChildren(defs, root);
+  board.removeAttribute("data-boot");
   syncOwnDragPads();
 }
 
@@ -1261,7 +1262,7 @@ function fxRedMoved() {
 }
 
 async function playerMove(uci) {
-  if (S.busy || S.status !== "playing" || !S.pos || S.pos.side !== "w") return;
+  if (S.busy || S.status !== "playing" || !S.pos || !S.nodes || S.pos.side !== "w") return;
   window.__gupuMoved = true;
   if (!S.redUcis.length) maybeMuteHint();
   S.busy = true;
@@ -1291,7 +1292,7 @@ function explainIllegal(from, to) {
 }
 
 function handleTap(sq) {
-  if (R.active || S.busy || S.status !== "playing" || S.pos.side !== "w") return;
+  if (R.active || S.busy || !S.nodes || !S.pos || S.status !== "playing" || S.pos.side !== "w") return;
   const piece = S.pos.pieceAtSq(sq);
   const mine = piece && pieceColor(piece) === "w";
   if (S.selected) {
@@ -1378,7 +1379,7 @@ function showGhost(sq, clientX, clientY) {
 }
 
 function onHint() {
-  if (S.busy || S.status !== "playing") return;
+  if (S.busy || !S.nodes || !S.pos || S.status !== "playing") return;
   unlockAudio();
   S.assisted = true;
   const node = S.nodes[S.pos.key()];
@@ -1405,7 +1406,7 @@ function onHint() {
 }
 
 function onUndo() {
-  if (S.busy) return;
+  if (S.busy || !S.nodes || !S.pos) return;
   if (!S.history.length) {
     toast("沒有可悔的棋。");
     return;
@@ -1425,7 +1426,7 @@ function onUndo() {
 }
 
 function onReset() {
-  if (S.busy) return;
+  if (S.busy || !S.nodes || !S.puzzle) return;
   closeReview();
   resetPosition();
   paint();
@@ -1685,7 +1686,7 @@ function wire() {
     return false;
   };
   wrap.addEventListener("pointerdown", (event) => {
-    if (R.active || S.busy || S.status !== "playing") return;
+    if (R.active || S.busy || !S.nodes || !S.pos || S.status !== "playing") return;
     const hit = event.target.closest ? event.target.closest("[data-sq]") : null;
     if (!hit) return;
     if (event.pointerType === "mouse" && event.button !== 0) return;
@@ -1953,13 +1954,30 @@ function syncLibrary() {
 }
 
 let switching = false;
+
+/** V5.25: show the opening pieces immediately from the embedded startFen, without waiting for the tree JSON. */
+function paintOpening(meta) {
+  if (!meta || !meta.startFen) return;
+  const samePuzzle = S.slug === meta.slug && S.puzzle && S.puzzle.startFen;
+  S.slug = meta.slug;
+  S.meta = meta;
+  if (!samePuzzle) S.puzzle = { startFen: meta.startFen, goal: "", blocked: [] };
+  S.pos = new Position(meta.startFen);
+  S.startKey = S.pos.key();
+  S.selected = null;
+  S.legal = [];
+  S.last = null;
+  S.hint = null;
+  renderBoard();
+}
+
 async function selectPuzzle(slug, { initial = false } = {}) {
   const meta = PUZZLES[slug];
   if (!meta || switching) return false;
   if (initial) syncVideoLinks(meta); // V5.9.3: right link/label before the tree fetch finishes
   if (initial) syncIgPost(meta);
   if (R.active && !(slug === S.slug && S.puzzle)) closeReview();
-  if (!initial && slug === S.slug && S.puzzle) {
+  if (!initial && slug === S.slug && S.puzzle && S.nodes) {
     syncUrl(slug);
     return true;
   }
@@ -1967,12 +1985,24 @@ async function selectPuzzle(slug, { initial = false } = {}) {
     toast("黑方還在想，等這手走完再換棋局。");
     return false;
   }
+  const prev = !initial && S.nodes ? { slug: S.slug, meta: S.meta, puzzle: S.puzzle, nodes: S.nodes, pos: S.pos } : null;
   switching = true;
+  S.nodes = null; // block moves while the opening preview is showing and the tree is still loading
+  // Paint the new opening at once so a puzzle switch never leaves an empty or stale board.
+  if (meta.startFen) paintOpening(meta);
   let tree;
   try {
     tree = await loadTree(meta);
   } catch {
     switching = false;
+    if (prev) {
+      S.slug = prev.slug;
+      S.meta = prev.meta;
+      S.puzzle = prev.puzzle;
+      S.nodes = prev.nodes;
+      S.pos = prev.pos;
+      paint();
+    }
     if (initial) document.getElementById("boot-error").hidden = false;
     else toast("《" + meta.title + "》棋譜載入失敗，請檢查網路再試一次。");
     return false;
@@ -2366,6 +2396,10 @@ function wireReview() {
 }
 
 async function main() {
+  const bootMeta = PUZZLES[slugFromSearch(location.search)] || PUZZLES[DEFAULT_SLUG];
+  paintOpening(bootMeta);
+  loadTree(bootMeta).catch(() => {});
+  try { preloadThemeAssets(getTheme()).catch(() => {}); } catch { /* theme assets are a paint hint */ }
   wire();
   wireReview();
   wireScrollHint();

@@ -1,5 +1,5 @@
 import { dict as i18nDict, onLangChange as onI18nChange } from "./i18n.js?v=v5.23";
-import { getPieceHref, hasPieceSet, initThemeUI } from "./themes.js?v=v5.23.1";
+import { getPieceHref, hasPieceSet, initThemeUI, preloadThemeAssets, getTheme } from "./themes.js?v=v5.25";
 import { dyd } from "./i18n-dyn.js?v=v5.23";
 /**
  * V5.13：終局匿名紀錄＋江湖戰績榜＋我的戰績（js/duiyi-stats.js）。
@@ -325,6 +325,7 @@ function renderBoard() {
   }
 
   board.replaceChildren(defs, root);
+  board.removeAttribute("data-boot");
 }
 
 function drawReviewArrows() {}
@@ -876,6 +877,7 @@ function boot() {
   initPanels({ levels: LEVELS, getLevel: () => G.level, getFinal: () => G.final }); // V5.13
   onI18nChange(() => { if (G.hintCn && S.hint) G.hintText = dyd().hintPrefix + G.hintCn; syncButtons(); syncStatus(); if (G.status === "over" && G.result) refreshResultTexts(); });
   newGame();
+  try { preloadThemeAssets(getTheme()).catch(() => {}); } catch { /* ignore */ }
   if (!lowDataConnection()) {
     const warm = () => preloadEngine().catch(() => {});
     if ("requestIdleCallback" in window) requestIdleCallback(warm, { timeout: 2500 });
