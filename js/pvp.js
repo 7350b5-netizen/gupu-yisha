@@ -1,7 +1,7 @@
 /**
  * V5.24: 雙人即時開房約戰（大盤＋13局古譜殘局・房主風格同步・免登入匿名重連・旁觀觀戰・公開擂台與隨機配對）
  */
-import { getTheme, setTheme, preloadThemeAssets, getPieceHref, hasPieceSet, THEMES } from "./themes.js?v=v5.23.1";
+import { getTheme, setTheme, preloadThemeAssets, getPieceHref, hasPieceSet, THEMES } from "./themes.js?v=v5.25";
 import { getLang, onLangChange } from "./i18n.js?v=v5.23";
 import { GLYPH, Position, parseSq, pieceColor, sqName } from "./xiangqi.js";
 import { playCapture, playCheck, playClick, playLoss, playWin } from "./sfx.js?v=v5.4";

@@ -5,10 +5,45 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#1a120c" />
   <script>
-    /* V5.23: apply saved board theme before first paint (zero FOUC; classic loads zero extra assets). */
+    /* V5.23: apply saved board theme before first paint (zero FOUC; classic loads zero extra assets).
+       V5.25: resolve 🎲 random before paint and preload the active theme board/pieces. */
     try {
-      var _t = new URLSearchParams(location.search || "").get("theme") || localStorage.getItem("gupu_board_theme") || "";
-      if (/^(starwars|ink|park|macaron|kyoto|parchment|garden|tile)$/.test(_t)) document.documentElement.dataset.theme = _t;
+      var _q = new URLSearchParams(location.search || "");
+      var _qt = (_q.get("theme") || "").trim().toLowerCase();
+      var _stored = "";
+      try { _stored = (localStorage.getItem("gupu_board_theme") || "").trim().toLowerCase(); } catch (e0) {}
+      var _custom = /^(starwars|ink|park|macaron|kyoto|parchment|garden|tile)$/;
+      var _theme = (_custom.test(_qt) || _qt === "classic") ? _qt : "";
+      if (!_theme) {
+        if (!_qt && _stored === "random") {
+          var _pool = ["classic", "starwars", "ink", "park", "macaron", "kyoto", "parchment", "garden", "tile"];
+          _theme = _pool[Math.floor(Math.random() * _pool.length)] || "classic";
+        } else if (_custom.test(_stored) || _stored === "classic") {
+          _theme = _stored;
+        } else {
+          _theme = "classic";
+        }
+      }
+      document.documentElement.setAttribute("data-theme-draw", _theme);
+      if (_custom.test(_theme)) document.documentElement.dataset.theme = _theme;
+      var _preload = function (href, as, type) {
+        var l = document.createElement("link");
+        l.rel = "preload";
+        l.href = href;
+        l.as = as;
+        if (type) l.type = type;
+        document.head.appendChild(l);
+      };
+      if (_custom.test(_theme)) {
+        _preload("./assets/themes/" + _theme + "/board.webp?v=v5.23", "image", "image/webp");
+        var _kinds = "KABRNCP";
+        for (var _s = 0; _s < 2; _s++) {
+          var _side = _s ? "b" : "r";
+          for (var _k = 0; _k < _kinds.length; _k++) {
+            _preload("./assets/themes/" + _theme + "/pieces/" + _side + "-" + _kinds.charAt(_k) + ".webp?v=v5.23", "image", "image/webp");
+          }
+        }
+      }
     } catch (e) {}
   </script>
   <title>江湖對弈・古譜一殺</title>
@@ -26,6 +61,9 @@
   <link rel="stylesheet" href="./css/community.css?v=v5.23" />
   <link rel="stylesheet" href="./css/themes.css?v=v5.23.1" />
   <link rel="stylesheet" href="./css/pvp.css?v=v5.24.1" />
+  <link rel="modulepreload" href="./js/duiyi.js?v=v5.25" />
+  <link rel="modulepreload" href="./js/themes.js?v=v5.25" />
+  <link rel="modulepreload" href="./js/xiangqi.js" />
 </head>
 <body class="duiyi-page">
   <!-- V5.18: top dual-tab switcher -->
@@ -76,6 +114,7 @@
 
       <div class="board-wrap dy-board-wrap">
         <svg id="board" data-testid="board" viewBox="0 0 424 492" aria-label="江湖對弈棋盤"></svg>
+        <script src="./js/boot-board.js?v=v5.25"></script>
         <div id="dy-toast" class="dy-toast" role="status" hidden></div>
         <!-- V5.15: 共用印章組件（吃！／將軍！／閃將！） -->
         <div id="callout" class="callout" data-testid="callout" hidden></div>
@@ -150,7 +189,7 @@
   </div>
 
   <noscript><p class="boot-error">請開啟 JavaScript，才能下棋。</p></noscript>
-  <script type="module" src="./js/duiyi.js?v=v5.23.1"></script>
+  <script type="module" src="./js/duiyi.js?v=v5.25"></script>
   <script type="module" src="./js/share-duiyi.js?v=v5.17.2"></script>
   <script type="module" src="./js/scroll-hint-duiyi.js?v=v5.17.1"></script>
   <script type="module" src="./js/community.js?v=v5.23"></script>

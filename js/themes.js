@@ -146,7 +146,14 @@ function drawRandomTheme(exclude) {
 
 const queryThemeValue = queryTheme();
 let randomMode = !queryThemeValue && isStoredRandom();
-let currentTheme = queryThemeValue || (randomMode ? drawRandomTheme(null) : null) || readStoredTheme() || DEFAULT_THEME;
+function earlyDrawnTheme() {
+  try {
+    return normalizeTheme(document.documentElement.getAttribute("data-theme-draw"));
+  } catch {
+    return null;
+  }
+}
+let currentTheme = queryThemeValue || earlyDrawnTheme() || (randomMode ? drawRandomTheme(null) : null) || readStoredTheme() || DEFAULT_THEME;
 
 export function getTheme() {
   return currentTheme;
@@ -666,6 +673,8 @@ function syncTriggerLabel() {
 
 export function initThemeUI() {
   applyThemeToDom(currentTheme);
+  // V5.25: keep the active theme's piece bitmaps warm so a later switch back does not blank the discs.
+  if (currentTheme !== DEFAULT_THEME) preloadThemeAssets(currentTheme);
   const btn = document.getElementById("theme-toggle");
   if (btn && !btn.dataset.themeWired) {
     btn.dataset.themeWired = "1";
