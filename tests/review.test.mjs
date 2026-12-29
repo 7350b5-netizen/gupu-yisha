@@ -148,3 +148,13 @@ test("V5.32 Batch 2 reviews (jingzhong/qianhou/qunshu/sanxian/sanqing): legal ma
     { slug: "sanqing", ids: ["main", "book", "alt_king6", "trap_king", "trap_mate1"], lens: [17, 17, 13, 8, 2], branches: 3 },
   ]);
 });
+
+test("V5.33 Batch 3 reviews (sanqi/pingma/qunhu/jingxing/jinmen): legal mate, all notes, 4 languages, no brand names", () => {
+  assertReviewBatch([
+    { slug: "sanqi", ids: ["main", "alt_ele1", "alt_king3", "trap_king", "trap_mate1"], lens: [9, 3, 7, 6, 2], branches: 3 },
+    { slug: "pingma", ids: ["main", "alt_king3", "trap_horse", "trap_mate1"], lens: [9, 7, 10, 2], branches: 2 },
+    { slug: "qunhu", ids: ["main", "alt_rook1", "trap_cannon", "trap_mate1"], lens: [9, 3, 4, 2], branches: 2 },
+    { slug: "jingxing", ids: ["main", "alt_king3", "trap_h8b", "trap_mate1"], lens: [15, 7, 14, 2], branches: 2 },
+    { slug: "jinmen", ids: ["main", "book", "trap_c8", "trap_r9", "trap_mate1"], lens: [11, 11, 16, 4, 2], branches: 2 },
+  ]);
+});
