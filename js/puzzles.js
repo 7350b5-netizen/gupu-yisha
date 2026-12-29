@@ -2,7 +2,7 @@
  * 古譜書庫：每盤棋一筆設定。網址 ?puzzle=<slug>（或完整 id）直接開那一盤；不帶參數開《七星聚會》。
  * 排行榜 / 全球累計用 id（qixing-juhui、qiuyin-xianglong、qianli-duxing…）分開計算，互不影響。
  */
-import { CODEX_ENTRIES, QIUYIN_CODEX_ENTRIES, QIANLI_CODEX_ENTRIES, YEMA_CODEX_ENTRIES, codexUnlockedBy, qiuyinCodexUnlockedBy, qianliCodexUnlockedBy, yemaCodexUnlockedBy, KAICHUANG_CODEX_ENTRIES, kaichuangCodexUnlockedBy, CEMA_CODEX_ENTRIES, cemaCodexUnlockedBy, BEISHUI_CODEX_ENTRIES, beishuiCodexUnlockedBy, LUOHUA_CODEX_ENTRIES, luohuaCodexUnlockedBy, PAODA_CODEX_ENTRIES, paodaCodexUnlockedBy, XIAOZHENGDONG_CODEX_ENTRIES, xiaozhengdongCodexUnlockedBy, DAZHENGXI_CODEX_ENTRIES, dazhengxiCodexUnlockedBy, HONGMEN_CODEX_ENTRIES, hongmenCodexUnlockedBy, HUOSHAO_CODEX_ENTRIES, huoshaoCodexUnlockedBy } from "./codex.js?v=v5.21";
+import { CODEX_ENTRIES, QIUYIN_CODEX_ENTRIES, QIANLI_CODEX_ENTRIES, YEMA_CODEX_ENTRIES, codexUnlockedBy, qiuyinCodexUnlockedBy, qianliCodexUnlockedBy, yemaCodexUnlockedBy, KAICHUANG_CODEX_ENTRIES, kaichuangCodexUnlockedBy, CEMA_CODEX_ENTRIES, cemaCodexUnlockedBy, BEISHUI_CODEX_ENTRIES, beishuiCodexUnlockedBy, LUOHUA_CODEX_ENTRIES, luohuaCodexUnlockedBy, MINGXIU_CODEX_ENTRIES, mingxiuCodexUnlockedBy, JIANGGONG_CODEX_ENTRIES, jianggongCodexUnlockedBy, LIQING_CODEX_ENTRIES, liqingCodexUnlockedBy, XILIU_CODEX_ENTRIES, xiliuCodexUnlockedBy, ZHANRU_CODEX_ENTRIES, zhanruCodexUnlockedBy, PAODA_CODEX_ENTRIES, paodaCodexUnlockedBy, XIAOZHENGDONG_CODEX_ENTRIES, xiaozhengdongCodexUnlockedBy, DAZHENGXI_CODEX_ENTRIES, dazhengxiCodexUnlockedBy, HONGMEN_CODEX_ENTRIES, hongmenCodexUnlockedBy, HUOSHAO_CODEX_ENTRIES, huoshaoCodexUnlockedBy } from "./codex.js?v=v5.26";
 
 export const PUZZLES = {
   qixing: {
@@ -121,6 +121,71 @@ export const PUZZLES = {
     review: "./data/luohua_review.json",
     codex: LUOHUA_CODEX_ENTRIES,
     unlock: luohuaCodexUnlockedBy,
+  },
+  mingxiu: {
+    slug: "mingxiu",
+    id: "mingxiu-zhandao",
+    title: "明修棧道",
+    tree: "./data/mingxiu_tree.json",
+    startFen: "3r1k3/C5P2/b4a3/CR2R4/9/9/9/2n6/5pr2/4K4 w - - 0 1",
+    keyMoveCn: "兵三平四",
+    goal: "win",
+    youtubeUrl: "",
+    review: "",
+    codex: MINGXIU_CODEX_ENTRIES,
+    unlock: mingxiuCodexUnlockedBy,
+  },
+  jianggong: {
+    slug: "jianggong",
+    id: "jianggong-diaowei",
+    title: "姜公釣渭",
+    tree: "./data/jianggong_tree.json",
+    startFen: "4ka3/4aN3/9/RC7/2b2Pb2/9/9/4pp3/3nr3r/5K3 w - - 0 1",
+    keyMoveCn: "車九進三",
+    goal: "win",
+    youtubeUrl: "",
+    review: "",
+    codex: JIANGGONG_CODEX_ENTRIES,
+    unlock: jianggongCodexUnlockedBy,
+  },
+  liqing: {
+    slug: "liqing",
+    id: "liqing-diguo",
+    title: "立傾敵國",
+    tree: "./data/liqing_tree.json",
+    startFen: "4ka3/2R1aR3/3cb4/9/3N5/9/9/C3C4/3p1pnr1/4K4 w - - 0 1",
+    keyMoveCn: "車七進一",
+    goal: "win",
+    youtubeUrl: "",
+    review: "",
+    codex: LIQING_CODEX_ENTRIES,
+    unlock: liqingCodexUnlockedBy,
+  },
+  xiliu: {
+    slug: "xiliu",
+    id: "xiliu-tunbing",
+    title: "細柳屯兵",
+    tree: "./data/xiliu_tree.json",
+    startFen: "2Pak4/CR2a1P2/4b2R1/9/9/1C7/4c4/9/2nr1p3/1r1cK1B2 w - - 0 1",
+    keyMoveCn: "車二進二",
+    goal: "win",
+    youtubeUrl: "",
+    review: "",
+    codex: XILIU_CODEX_ENTRIES,
+    unlock: xiliuCodexUnlockedBy,
+  },
+  zhanru: {
+    slug: "zhanru",
+    id: "zhanru-liehuo",
+    title: "戰如烈火",
+    tree: "./data/zhanru_tree.json",
+    startFen: "2b1ka3/4a3c/4b4/6n2/7RN/9/9/3CCR3/2rp1p3/4KAr1c w - - 0 1",
+    keyMoveCn: "車四進七",
+    goal: "win",
+    youtubeUrl: "",
+    review: "",
+    codex: ZHANRU_CODEX_ENTRIES,
+    unlock: zhanruCodexUnlockedBy,
   },
   paoda: {
     slug: "paoda",

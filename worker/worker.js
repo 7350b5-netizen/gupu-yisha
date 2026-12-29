@@ -249,7 +249,7 @@ const FB_LANGS = new Set(["zh-TW", "zh-CN", "en", "vi"]);
 const FB_PUZZLES = new Set([
   "general", "duiyi",
   "qixing", "qiuyin", "qianli", "yema",
-  "kaichuang", "cema", "beishui", "luohua", "paoda", "xiaozhengdong", "dazhengxi",
+  "kaichuang", "cema", "beishui", "luohua", "mingxiu", "jianggong", "liqing", "xiliu", "zhanru", "paoda", "xiaozhengdong", "dazhengxi",
   "hongmen", "huoshao",
 ]);
 const FB_RATE_WINDOW_MIN = 10;
@@ -398,28 +398,3 @@ export default {
         return json(req, await insights(env, p));
       }
       // V5.13 江湖對弈
-      if (path === "/api/duiyi/stats" && req.method === "GET") {
-        const raw = url.searchParams.get("difficulty");
-        const d = raw ? dyDiff(raw) : null;
-        if (raw && !d) return err(req, 400, "invalid_difficulty");
-        const s = await dyStats(env, d);
-        return json(req, { ok: true, difficulty: d, stats: s.stats, leaderboards: s.leaderboards, leaderboard: d ? s.leaderboards[d] : undefined });
-      }
-      if (path === "/api/duiyi/game" && req.method === "POST") return await dyGame(req, env);
-      if (path === "/api/duiyi/leaderboard" && req.method === "POST") return await dyClaim(req, env);
-      // V5.17 棋友回饋與回覆區
-      if (path === "/api/feedback" && req.method === "GET") return await fbList(req, env, url);
-      if (path === "/api/feedback" && req.method === "POST") return await fbCreate(req, env);
-      if (path === "/api/feedback/reply" && req.method === "POST") return await fbReply(req, env);
-      if ((path === "/api/results" || path === "/api/result") && req.method === "POST") return await submit(req, env);
-      const m = path.match(/^\/api\/results\/([A-Za-z0-9_-]{4,64})$/);
-      if (m && req.method === "DELETE") {
-        await env.DB.prepare("DELETE FROM results WHERE client_id = ?1").bind(m[1]).run();
-        return json(req, { ok: true });
-      }
-      return err(req, 404, "not_found");
-    } catch (e) {
-      return err(req, 500, "internal_error");
-    }
-  },
-};

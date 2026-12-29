@@ -304,7 +304,7 @@ test("V5.18 leaderboard: fewer moves first, faster time tiebreak, missing time l
 });
 
 
-test("V5.19 背水戰勝: FEN, 49-choose-1 tree, 11-move win line, slug, puzzle count = 13, codex", async () => {
+test("V5.19 背水戰勝: FEN, 49-choose-1 tree, 11-move win line, slug, puzzle count = 18, codex", async () => {
   const { PUZZLES, slugFromSearch } = await import("../js/puzzles.js");
   const { beishuiCodexUnlockedBy } = await import("../js/codex.js");
   const bs = JSON.parse(readFileSync(new URL("../data/beishui_tree.json", import.meta.url), "utf8"));
@@ -312,8 +312,8 @@ test("V5.19 背水戰勝: FEN, 49-choose-1 tree, 11-move win line, slug, puzzle 
   assert.equal(bs.puzzle.goalType, "win");
   assert.equal(slugFromSearch("?puzzle=beishui"), "beishui");
   assert.equal(slugFromSearch("?puzzle=beishui-zhansheng"), "beishui");
-  assert.equal(Object.keys(PUZZLES).length, 13);
-  assert.equal(Object.values(PUZZLES).filter((p) => p.goal !== "survive").length, 11);
+  assert.equal(Object.keys(PUZZLES).length, 18);
+  assert.equal(Object.values(PUZZLES).filter((p) => p.goal !== "survive").length, 16);
 
   // Verify every node in beishui_tree.json matches Position legalMoves & notation
   for (const [k, node] of Object.entries(bs.nodes)) {
@@ -366,7 +366,7 @@ test("V5.19 背水戰勝: FEN, 49-choose-1 tree, 11-move win line, slug, puzzle 
   assert.deepEqual(beishuiCodexUnlockedBy({ end: "red_win", redUcis: ["d9e9", "e9e8", "i9e9"] }), ["sacrifice", "win"]);
 });
 
-test("V5.21 落花流水: FEN, 59-choose-1 tree, 7-move win line, slug, clearable count = 11, codex", async () => {
+test("V5.21 落花流水: FEN, 59-choose-1 tree, 7-move win line, slug, clearable count = 16, codex", async () => {
   const { PUZZLES, slugFromSearch } = await import("../js/puzzles.js");
   const { luohuaCodexUnlockedBy } = await import("../js/codex.js");
   const lh = JSON.parse(readFileSync(new URL("../data/luohua_tree.json", import.meta.url), "utf8"));
@@ -374,8 +374,8 @@ test("V5.21 落花流水: FEN, 59-choose-1 tree, 7-move win line, slug, clearabl
   assert.equal(lh.puzzle.goalType, "win");
   assert.equal(slugFromSearch("?puzzle=luohua"), "luohua");
   assert.equal(slugFromSearch("?puzzle=luohua-liushui"), "luohua");
-  assert.equal(Object.keys(PUZZLES).length, 13);
-  assert.equal(Object.values(PUZZLES).filter((p) => p.goal !== "survive").length, 11);
+  assert.equal(Object.keys(PUZZLES).length, 18);
+  assert.equal(Object.values(PUZZLES).filter((p) => p.goal !== "survive").length, 16);
 
   for (const [k, node] of Object.entries(lh.nodes)) {
     const pos = new Position(k + " - - 0 1");
@@ -420,4 +420,34 @@ test("V5.21 落花流水: FEN, 59-choose-1 tree, 7-move win line, slug, clearabl
   assert.deepEqual(luohuaCodexUnlockedBy({ end: "black_win", redUcis: ["i6i0", "e4a4"] }), ["trap"]);
   assert.deepEqual(luohuaCodexUnlockedBy({ end: "red_win", redUcis: ["d6d9", "a8f8", "g7f7", "g4e5"] }), ["sacrifice", "win"]);
   assert.equal(JSON.stringify(lh).toLowerCase().includes("pikafish"), false);
+});
+
+test("V5.26 Batch 1 (mingxiu/jianggong/liqing/xiliu/zhanru): FEN, unique win, mate line, codex", async () => {
+  const { PUZZLES } = await import("../js/puzzles.js");
+  const specs = [
+    { slug: "mingxiu", legal: 40, mate1: 37, keyCn: "兵三平四", hlLen: 6 },
+    { slug: "jianggong", legal: 32, mate1: 30, keyCn: "車九進三", hlLen: 7 },
+    { slug: "liqing", legal: 58, mate1: 54, keyCn: "車七進一", hlLen: 6 },
+    { slug: "xiliu", legal: 50, mate1: 48, keyCn: "車二進二", hlLen: 7 },
+    { slug: "zhanru", legal: 45, mate1: 44, keyCn: "車四進七", hlLen: 6 },
+  ];
+  for (const s of specs) {
+    const meta = PUZZLES[s.slug];
+    assert.ok(meta, "missing PUZZLES." + s.slug);
+    assert.equal(meta.goal, "win");
+    assert.equal(meta.keyMoveCn, s.keyCn);
+    const tree = JSON.parse(readFileSync(new URL("../data/" + s.slug + "_tree.json", import.meta.url), "utf8"));
+    assert.equal(tree.puzzle.startFen, meta.startFen);
+    const k0 = tree.puzzle.startFen.split(" ")[0] + " w";
+    const moves = tree.nodes[k0].moves;
+    assert.equal(moves.length, s.legal, s.slug + " legal count");
+    const wins = moves.filter((m) => /^mate [1-9]/.test(m.score));
+    assert.equal(wins.length, 1, s.slug + " unique win");
+    assert.equal(wins[0].cn, s.keyCn, s.slug + " keyMoveCn");
+    const m1 = moves.filter((m) => m.score === "mate -1");
+    assert.equal(m1.length, s.mate1, s.slug + " mate1 count");
+    assert.equal(tree.puzzle.holdingLine.length, s.hlLen, s.slug + " hlLen");
+    assert.equal(tree.puzzle.holdingLine.at(-1).score, "mate 1", s.slug + " ends in mate 1");
+    assert.ok(meta.unlock({ redUcis: [wins[0].uci], end: "red_win" }).includes("win"), s.slug + " codex win");
+  }
 });

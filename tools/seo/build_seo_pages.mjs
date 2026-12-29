@@ -15,14 +15,14 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../..");
 const outDir = join(root, "puzzles");
 const SITE = "https://rayimagestudio.com/gupu-yisha/";
-const DATE = "2026-12-22";
+const DATE = "2026-12-29";
 
 const GROUPS = [
   { key: "draw", label: "紅先和", note: "紅方先行，目標是守住和棋。", slugs: ["qixing", "qiuyin", "yema", "qianli", "paoda", "xiaozhengdong", "dazhengxi"] },
-  { key: "win", label: "紅先勝", note: "紅方先行，只有將死黑方才算破局。", slugs: ["kaichuang", "cema", "beishui", "luohua"] },
+  { key: "win", label: "紅先勝", note: "紅方先行，只有將死黑方才算破局。", slugs: ["kaichuang", "cema", "beishui", "luohua", "mingxiu", "jianggong", "liqing", "xiliu", "zhanru"] },
   { key: "survive", label: "紅先黑勝", note: "古譜與引擎都判紅方必輸，挑戰紅方能撐幾回合。", slugs: ["hongmen", "huoshao"] },
 ];
-const SIMP = { qixing: "七星聚会", qiuyin: "蚯蚓降龙", yema: "野马操田", qianli: "千里独行", paoda: "炮打两狼关", xiaozhengdong: "小征东", dazhengxi: "大征西", kaichuang: "开窗邀月", cema: "策马入城", beishui: "背水战胜", luohua: "落花流水", hongmen: "鸿门宴", huoshao: "火烧连营" };
+const SIMP = { qixing: "七星聚会", qiuyin: "蚯蚓降龙", yema: "野马操田", qianli: "千里独行", paoda: "炮打两狼关", xiaozhengdong: "小征东", dazhengxi: "大征西", kaichuang: "开窗邀月", cema: "策马入城", beishui: "背水战胜", luohua: "落花流水", mingxiu: "明修栈道", jianggong: "姜公钓渭", liqing: "立倾敌国", xiliu: "细柳屯兵", zhanru: "战如烈火", hongmen: "鸿门宴", huoshao: "火烧连营" };
 
 const rd = async (p) => JSON.parse(await readFile(join(root, p), "utf8"));
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

@@ -213,6 +213,81 @@ export function luohuaCodexUnlockedBy(run) {
   return ids;
 }
 
+export const MINGXIU_CODEX_ENTRIES = [
+  { id: "instant", title: "一步秒殺", detail: "起手 40 種走法裡有 37 種，下一手就被黑方絕殺" },
+  { id: "trap", title: "誤中誘殺", detail: "起手「兵三進一」或「車五進三」不會一步被殺，卻會被黑方 3 步或 2 步反殺" },
+  { id: "sacrifice", title: "連棄一兵雙車", detail: "連棄紅兵與雙車，把黑將硬拉出來讓出四路線" },
+  { id: "win", title: "明修棧道", detail: "以兵與雙車連環棄子，後炮平四，6 步之內將死黑方破局" },
+];
+export function mingxiuCodexUnlockedBy(run) {
+  const u = run.redUcis || []; const end = run.end; const ids = [];
+  if (end === "black_win" && u.length === 1) ids.push("instant");
+  if (end === "black_win" && (u[0] === "g8g9" || u[0] === "e6e9")) ids.push("trap");
+  if (u[0] === "g8f8" && u[2] === "b8f8") ids.push("sacrifice");
+  if (end === "red_win" && u[0] === "g8f8") ids.push("win");
+  return ids;
+}
+
+export const JIANGGONG_CODEX_ENTRIES = [
+  { id: "instant", title: "一步秒殺", detail: "起手 32 種走法裡有 30 種，下一手就被黑方絕殺" },
+  { id: "trap", title: "中炮誘殺", detail: "起手「炮八平五」不會一步被殺，卻會被黑方 12 步反殺" },
+  { id: "knight", title: "歸心繞馬", detail: "紅車不破士、沉炮封底，再退馬繞位連將逼黑將出位" },
+  { id: "win", title: "姜公釣渭", detail: "車炮控局、臥槽歸心繞馬連將，7 步之內將死黑方破局" },
+];
+export function jianggongCodexUnlockedBy(run) {
+  const u = run.redUcis || []; const end = run.end; const ids = [];
+  if (end === "black_win" && u.length === 1) ids.push("instant");
+  if (end === "black_win" && u[0] === "b6e6") ids.push("trap");
+  if (u[0] === "a6a9" && u[1] === "b6b9" && u[3] === "f8g6") ids.push("knight");
+  if (end === "red_win" && u[0] === "a6a9") ids.push("win");
+  return ids;
+}
+
+export const LIQING_CODEX_ENTRIES = [
+  { id: "instant", title: "一步秒殺", detail: "起手 58 種走法裡有 54 種，下一手就被黑方絕殺" },
+  { id: "trap", title: "貪吃中士", detail: "起手「車七平五」「車四平五」或「車四進一」看似兇狠，卻會被黑方 4 到 9 步反殺" },
+  { id: "sacrifice", title: "連棄雙車", detail: "先後棄掉兩隻大車，把黑將與黑士引離守位" },
+  { id: "win", title: "立傾敵國", detail: "連棄雙車騰挪炮位，馬六進七，6 步之內將死黑方破局" },
+];
+export function liqingCodexUnlockedBy(run) {
+  const u = run.redUcis || []; const end = run.end; const ids = [];
+  if (end === "black_win" && u.length === 1) ids.push("instant");
+  if (end === "black_win" && (u[0] === "c8e8" || u[0] === "f8e8" || u[0] === "f8f9")) ids.push("trap");
+  if (u[0] === "c8c9" && u[1] === "c9d9") ids.push("sacrifice");
+  if (end === "red_win" && u[0] === "c8c9") ids.push("win");
+  return ids;
+}
+
+export const XILIU_CODEX_ENTRIES = [
+  { id: "instant", title: "一步秒殺", detail: "起手 50 種走法裡有 48 種，下一手就被黑方絕殺" },
+  { id: "trap", title: "誤搶中路", detail: "起手「車八平五」不會一步被殺，卻會被黑方 2 步反殺" },
+  { id: "sacrifice", title: "連棄雙車", detail: "先棄右車破象士、再棄左車中路開門，讓雙炮在中線會師" },
+  { id: "win", title: "細柳屯兵", detail: "連棄雙車清理中路，重炮成殺，7 步之內將死黑方破局" },
+];
+export function xiliuCodexUnlockedBy(run) {
+  const u = run.redUcis || []; const end = run.end; const ids = [];
+  if (end === "black_win" && u.length === 1) ids.push("instant");
+  if (end === "black_win" && u[0] === "b8e8") ids.push("trap");
+  if (u[0] === "h7h9" && u[2] === "g9f9") ids.push("sacrifice");
+  if (end === "red_win" && u[0] === "h7h9") ids.push("win");
+  return ids;
+}
+
+export const ZHANRU_CODEX_ENTRIES = [
+  { id: "instant", title: "一步秒殺", detail: "起手 45 種走法裡有 44 種，下一手就被黑方絕殺" },
+  { id: "sacrifice", title: "棄車沉底", detail: "起手棄車將軍把黑將拉到六路線，再沉第二隻車破象鎖宮" },
+  { id: "cannons", title: "雙炮壓陣", detail: "兩門紅炮相繼挺進八路線，逼黑將一步步上浮" },
+  { id: "win", title: "戰如烈火", detail: "棄車開道、雙炮壓頂、退車成殺，6 步之內將死黑方破局" },
+];
+export function zhanruCodexUnlockedBy(run) {
+  const u = run.redUcis || []; const end = run.end; const ids = [];
+  if (end === "black_win" && u.length === 1) ids.push("instant");
+  if (u[0] === "f2f9" && u[1] === "h5h9") ids.push("sacrifice");
+  if (u[0] === "f2f9" && u[3] === "d2d8") ids.push("cannons");
+  if (end === "red_win" && u[0] === "f2f9") ids.push("win");
+  return ids;
+}
+
 export const PAODA_CODEX_ENTRIES = [
   { id: "instant", title: "一步秒殺", detail: "起手 15 種走法裡有 13 種，下一手就被黑方絕殺" },
   { id: "bottom", title: "炮打底車", detail: "起手「炮四退八」打底下的車，黑方將四進一，10 步被殺" },

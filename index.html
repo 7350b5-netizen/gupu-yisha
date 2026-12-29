@@ -80,9 +80,9 @@
   <link rel="stylesheet" href="./css/community.css?v=v5.23" />
   <link rel="stylesheet" href="./css/themes.css?v=v5.23.1" />
   <link rel="stylesheet" href="./css/pvp.css?v=v5.24.1" />
-  <link rel="modulepreload" href="./js/app.js?v=v5.25" />
+  <link rel="modulepreload" href="./js/app.js?v=v5.26" />
   <link rel="modulepreload" href="./js/themes.js?v=v5.25" />
-  <link rel="modulepreload" href="./js/puzzles.js?v=v5.25" />
+  <link rel="modulepreload" href="./js/puzzles.js?v=v5.26" />
   <link rel="modulepreload" href="./js/xiangqi.js" />
   <!-- SEO: 關於古譜一殺（頁底說明＋常見問題） -->
   <style>
@@ -179,7 +179,7 @@
             "name": "古譜一殺收錄哪些棋局？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "目前收錄 13 局：江湖四大名局《七星聚會》《蚯蚓降龍》《野馬操田》《千里獨行》，江湖八大排局《炮打兩狼關》《小征東》《大征西》，明代《適情雅趣》的《開窗邀月》《策馬入城》《背水戰勝》《落花流水》，以及《鴻門宴》《火燒連營》。每局都附出典與典故。"
+              "text": "目前收錄 18 局：江湖四大名局《七星聚會》《蚯蚓降龍》《野馬操田》《千里獨行》，江湖八大排局《炮打兩狼關》《小征東》《大征西》，明代《適情雅趣》的《開窗邀月》《策馬入城》《背水戰勝》《落花流水》《明修棧道》《姜公釣渭》《立傾敵國》《細柳屯兵》《戰如烈火》，以及《鴻門宴》《火燒連營》。每局都附出典與典故。"
             }
           },
           {
@@ -288,7 +288,7 @@
 
       <div class="board-wrap">
         <svg id="board" data-testid="board" viewBox="0 0 424 492" aria-label="七星聚會棋盤"></svg>
-        <script src="./js/boot-board.js?v=v5.25"></script>
+        <script src="./js/boot-board.js?v=v5.26"></script>
         <div id="callout" class="callout" data-testid="callout" hidden></div>
       </div>
 
@@ -454,7 +454,52 @@
             </button>
             <a class="card-video" data-testid="card-video-luohua" data-video-link="library" data-video-puzzle="luohua" data-exact="0" href="https://www.youtube.com/channel/UCfENJAS69bzh0CyrsihL-1g" target="_blank" rel="noopener noreferrer">看古譜一殺頻道</a>
           </div>
-          <div class="card-row" data-row="hongmen">
+          <div class="card-row" data-row="mingxiu">
+        <button type="button" class="card open" data-puzzle="mingxiu" data-testid="card-mingxiu" aria-pressed="false">
+          <h3>明修棧道</h3>
+          <p>適情雅趣・紅先勝</p>
+          <p class="card-source" data-testid="card-source-mingxiu">出處：明・隆慶四年（1570）《適情雅趣》卷三第 242 局</p>
+          <span>點我挑戰</span>
+        </button>
+        <a class="card-video" data-testid="card-video-mingxiu" data-video-link="library" data-video-puzzle="mingxiu" data-exact="0" href="https://www.youtube.com/@GuPuYiSha" target="_blank" rel="noopener noreferrer" aria-label="看《明修棧道》頻道解說">頻道解說</a>
+      </div>
+      <div class="card-row" data-row="jianggong">
+        <button type="button" class="card open" data-puzzle="jianggong" data-testid="card-jianggong" aria-pressed="false">
+          <h3>姜公釣渭</h3>
+          <p>適情雅趣・紅先勝</p>
+          <p class="card-source" data-testid="card-source-jianggong">出處：明・隆慶四年（1570）《適情雅趣》卷二第 98 局</p>
+          <span>點我挑戰</span>
+        </button>
+        <a class="card-video" data-testid="card-video-jianggong" data-video-link="library" data-video-puzzle="jianggong" data-exact="0" href="https://www.youtube.com/@GuPuYiSha" target="_blank" rel="noopener noreferrer" aria-label="看《姜公釣渭》頻道解說">頻道解說</a>
+      </div>
+      <div class="card-row" data-row="liqing">
+        <button type="button" class="card open" data-puzzle="liqing" data-testid="card-liqing" aria-pressed="false">
+          <h3>立傾敵國</h3>
+          <p>適情雅趣・紅先勝</p>
+          <p class="card-source" data-testid="card-source-liqing">出處：明・隆慶四年（1570）《適情雅趣》卷二第 166 局</p>
+          <span>點我挑戰</span>
+        </button>
+        <a class="card-video" data-testid="card-video-liqing" data-video-link="library" data-video-puzzle="liqing" data-exact="0" href="https://www.youtube.com/@GuPuYiSha" target="_blank" rel="noopener noreferrer" aria-label="看《立傾敵國》頻道解說">頻道解說</a>
+      </div>
+      <div class="card-row" data-row="xiliu">
+        <button type="button" class="card open" data-puzzle="xiliu" data-testid="card-xiliu" aria-pressed="false">
+          <h3>細柳屯兵</h3>
+          <p>適情雅趣・紅先勝</p>
+          <p class="card-source" data-testid="card-source-xiliu">出處：明・隆慶四年（1570）《適情雅趣》卷二第 141 局</p>
+          <span>點我挑戰</span>
+        </button>
+        <a class="card-video" data-testid="card-video-xiliu" data-video-link="library" data-video-puzzle="xiliu" data-exact="0" href="https://www.youtube.com/@GuPuYiSha" target="_blank" rel="noopener noreferrer" aria-label="看《細柳屯兵》頻道解說">頻道解說</a>
+      </div>
+      <div class="card-row" data-row="zhanru">
+        <button type="button" class="card open" data-puzzle="zhanru" data-testid="card-zhanru" aria-pressed="false">
+          <h3>戰如烈火</h3>
+          <p>適情雅趣・紅先勝</p>
+          <p class="card-source" data-testid="card-source-zhanru">出處：明・隆慶四年（1570）《適情雅趣》卷二第 105 局</p>
+          <span>點我挑戰</span>
+        </button>
+        <a class="card-video" data-testid="card-video-zhanru" data-video-link="library" data-video-puzzle="zhanru" data-exact="0" href="https://www.youtube.com/@GuPuYiSha" target="_blank" rel="noopener noreferrer" aria-label="看《戰如烈火》頻道解說">頻道解說</a>
+      </div>
+      <div class="card-row" data-row="hongmen">
             <button type="button" class="card open" data-puzzle="hongmen" data-testid="card-hongmen" aria-pressed="false">
             <h3>鴻門宴</h3>
             <p>百局象棋譜・紅先黑勝</p>
@@ -586,26 +631,26 @@
   </div>
 
   <noscript><p class="boot-error">請開啟 JavaScript，才能擺上古譜殘局。</p></noscript>
-  <script type="module" src="./js/app.js?v=v5.25"></script>
+  <script type="module" src="./js/app.js?v=v5.26"></script>
   <script type="module" src="./js/mode-tabs.js?v=v5.24"></script>
   <script type="module" src="./js/pvp.js?v=v5.25"></script>
   <script type="module" src="./js/share-index.js?v=v5.21"></script>
-  <script type="module" src="./js/community.js?v=v5.23"></script>
+  <script type="module" src="./js/community.js?v=v5.26"></script>
 
 
   <!-- SEO: 關於古譜一殺（可見說明，放在遊戲區塊之後、落款之前，不影響棋盤與按鈕） -->
   <section class="about-site" id="about" data-testid="about-site" aria-labelledby="about-title">
     <div class="about-card">
       <h2 id="about-title">關於古譜一殺</h2>
-      <p>《古譜一殺》是免費、免安裝的線上象棋古譜殘局遊戲，用手機或電腦的瀏覽器打開就能直接挑戰。目前收錄 13 局名局，包括江湖四大名局《七星聚會》《蚯蚓降龍》《野馬操田》《千里獨行》，每局都附出典與典故；各局著法經引擎逐手驗證。你執紅先行，在看似處處是陷阱的古譜局面裡，找出那一步活路。</p>
-      <p>想從開局下一整盤，可以到 <a href="./duiyi.html">江湖對弈</a>。想先了解各局的出典與典故，可以看 <a href="./puzzles/">古譜圖鑑：13 局出典與解析</a>。</p>
+      <p>《古譜一殺》是免費、免安裝的線上象棋古譜殘局遊戲，用手機或電腦的瀏覽器打開就能直接挑戰。目前收錄 18 局名局，包括江湖四大名局《七星聚會》《蚯蚓降龍》《野馬操田》《千里獨行》，每局都附出典與典故；各局著法經引擎逐手驗證。你執紅先行，在看似處處是陷阱的古譜局面裡，找出那一步活路。</p>
+      <p>想從開局下一整盤，可以到 <a href="./duiyi.html">江湖對弈</a>。想先了解各局的出典與典故，可以看 <a href="./puzzles/">古譜圖鑑：18 局出典與解析</a>。</p>
       <p>「古譜一殺」的簡體寫法是「古谱一杀」，同樣免費、免安裝，用手機瀏覽器就能直接挑戰。</p>
       <h3>常見問題</h3>
       <dl>
         <dt>古譜一殺需要付費或下載安裝嗎？</dt>
         <dd>不用。古譜一殺免費，也不必安裝，用手機或電腦的瀏覽器打開就能直接玩。</dd>
         <dt>古譜一殺收錄哪些棋局？</dt>
-        <dd>目前收錄 13 局：江湖四大名局《七星聚會》《蚯蚓降龍》《野馬操田》《千里獨行》，江湖八大排局《炮打兩狼關》《小征東》《大征西》，明代《適情雅趣》的《開窗邀月》《策馬入城》《背水戰勝》《落花流水》，以及《鴻門宴》《火燒連營》。每局都附出典與典故。</dd>
+        <dd>目前收錄 18 局：江湖四大名局《七星聚會》《蚯蚓降龍》《野馬操田》《千里獨行》，江湖八大排局《炮打兩狼關》《小征東》《大征西》，明代《適情雅趣》的《開窗邀月》《策馬入城》《背水戰勝》《落花流水》《明修棧道》《姜公釣渭》《立傾敵國》《細柳屯兵》《戰如烈火》，以及《鴻門宴》《火燒連營》。每局都附出典與典故。</dd>
         <dt>每一局的目標都一樣嗎？</dt>
         <dd>不一樣。紅先和的局要守住和棋，紅先勝的局要將死黑方，紅先黑勝的局則挑戰能撐幾回合。每局的目標會顯示在棋盤下方。</dd>
         <dt>棋局的著法有經過驗證嗎？</dt>
@@ -617,7 +662,7 @@
   </section>
 
   <!-- V5.20: 古譜圖鑑入口（頁底落款上方） -->
-  <p class="codex-entry" data-testid="codex-entry"><a href="./puzzles/">古譜圖鑑：13 局出典與解析</a></p>
+  <p class="codex-entry" data-testid="codex-entry"><a href="./puzzles/">古譜圖鑑：18 局出典與解析</a></p>
 
   <!-- V5.15: 頁底落款＋版本號 -->
   <footer class="site-credits" data-testid="site-credits">
