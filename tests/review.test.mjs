@@ -101,3 +101,40 @@ test("V5.21 落花流水 review: 7 lines replay legally to checkmate, 4 branches
   const raw = JSON.stringify(lhRev).toLowerCase();
   assert.equal(raw.includes("pikafish") || raw.includes("皮卡"), false);
 });
+
+const assertReviewBatch = (specs) => {
+  for (const spec of specs) {
+    const tree = load(`../data/${spec.slug}_tree.json`);
+    const rev = load(`../data/${spec.slug}_review.json`);
+    const lines = buildLines(rev, tree);
+    shareNotes(lines);
+    assert.deepEqual(lines.map((l) => l.id), spec.ids, spec.slug + " line ids");
+    assert.deepEqual(lines.map((l) => l.plies.length), spec.lens, spec.slug + " line lengths");
+    for (const L of lines) {
+      assert.ok(L.plies.at(-1).mate, spec.slug + " " + L.id + " must end in mate");
+      assert.ok(L.i18n && L.i18n["zh-CN"] && L.i18n.en && L.i18n.vi, spec.slug + " " + L.id + " has 4-lang i18n");
+      const rawLine = rev.lines.find((rl) => rl.id === L.id);
+      L.plies.forEach((p, idx) => {
+        assert.ok((p.note || "").length > 0, spec.slug + " " + L.id + "[" + idx + "] note");
+        const rp = rawLine.plies[idx];
+        assert.ok(rp && rp.i18n && rp.i18n["zh-CN"] && rp.i18n.en && rp.i18n.vi, spec.slug + " " + L.id + "[" + idx + "] 4-lang i18n");
+      });
+    }
+    const branches = buildBranches(rev, lines);
+    assert.equal(branches.size, spec.branches, spec.slug + " branch count");
+    for (const b of branches.values()) assert.ok(b.options.length >= 2, spec.slug + " " + b.title);
+    const raw = JSON.stringify(rev).toLowerCase();
+    assert.equal(raw.includes("pikafish") || raw.includes("皮卡"), false, spec.slug + " no brand names");
+    assert.equal(raw.includes("權威") || raw.includes("权威") || raw.includes("最完整"), false, spec.slug + " no boastful claims");
+  }
+};
+
+test("V5.31 Batch 1 reviews (mingxiu/jianggong/liqing/xiliu/zhanru): legal mate, all notes, 4 languages, no brand names", () => {
+  assertReviewBatch([
+    { slug: "mingxiu", ids: ["main", "alt_rook", "alt_adv", "trap_pawn", "trap_rook", "trap_mate1"], lens: [11, 7, 5, 6, 4, 2], branches: 2 },
+    { slug: "jianggong", ids: ["main", "book", "alt_king6", "trap_cannon", "trap_mate1"], lens: [13, 9, 9, 20, 2], branches: 3 },
+    { slug: "liqing", ids: ["main", "alt_adv", "trap_r4", "trap_r7", "trap_mate1"], lens: [11, 7, 8, 18, 2], branches: 2 },
+    { slug: "xiliu", ids: ["main", "alt_adv1", "trap_rook", "trap_mate1"], lens: [13, 9, 4, 2], branches: 2 },
+    { slug: "zhanru", ids: ["main", "book", "alt_adv", "trap_r2", "trap_mate1"], lens: [11, 11, 9, 8, 2], branches: 4 },
+  ]);
+});
