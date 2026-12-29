@@ -1432,7 +1432,7 @@ export const UI_STRINGS = {
       },
       {
         q: "Which classic Xiangqi puzzles are included?",
-        a: "28 classic Ming-Qing and Jianghu endgames: the Four Great Endgames (Seven Stars Gathering, Earthworm Tames the Dragon, Wild Horse Ploughs the Field, Solitary Journey), Three of the Eight Great Puzzles (Twin Wolf Pass, Lesser Eastern Campaign, Grand Western Campaign), four Ming mates from Shiqing Yaqu (Open Window, Spur the Horse, Victory with Back to the Water, Falling Flowers and Flowing Water), plus Feast at Hong Gate and Burning the Connected Camps—each with historical lore.",
+        a: "28 classic Ming-Qing and Jianghu endgames: the Four Great Endgames (Seven Stars Gathering, Earthworm Tames the Dragon, Wild Horse Ploughs the Field, Solitary Journey), Three of the Eight Great Puzzles (Twin Wolf Pass, Lesser Eastern Campaign, Grand Western Campaign), 19 Ming mates from Shiqing Yaqu (Open Window Inviting the Moon, Spur the Horse Into the Citadel, Victory with Back to the Water, Falling Flowers and Flowing Water, Repairing the Gallery Road, Jiang Ziya Fishing at Wei River, Toppling the Enemy Realm, Garrison at Xiliu Camp, Fierce as Raging Fire, Utmost Loyalty to the Country, Peerless Front and Rear, Mice Vying for the Burrow, Bian He's Three Offerings, Three Visits to Zhuge Liang, Three Provocations of Zhou Yu, Crossing the River on Horseback, Tigers Vying for Prey, Acting on One's Own Course, Waiting at the Golden Gate), plus Feast at Hong Gate and Burning the Connected Camps—each with historical lore.",
       },
       {
         q: "Are the move lines verified?",
@@ -1530,7 +1530,7 @@ export const UI_STRINGS = {
     rematch: "Chơi lại",
     resultCodex: "Xem Bẫy sát cục",
     aboutTitle: "Giới thiệu Cổ Phổ Nhất Sát",
-    aboutP1: "Cổ Phổ Nhất Sát là trò chơi cờ tướng & cờ thế cổ phổ trực tuyến miễn phí, không cần tải hay cài đặt. Quy tụ 27 thế cờ kinh điển đời Minh–Thanh và giang hồ như Thất Tinh Tụ Hội, Khâu Dẫn Hàng Long, Dã Mã Thao Điền, Thiên Lý Độc Hành, kèm điển tích lịch sử và biến hóa được kiểm chứng từng nước bằng công cụ tính cờ.",
+    aboutP1: "Cổ Phổ Nhất Sát là trò chơi cờ tướng & cờ thế cổ phổ trực tuyến miễn phí, không cần tải hay cài đặt. Quy tụ 28 thế cờ kinh điển đời Minh–Thanh và giang hồ như Thất Tinh Tụ Hội, Khâu Dẫn Hàng Long, Dã Mã Thao Điền, Thiên Lý Độc Hành, kèm điển tích lịch sử và biến hóa được kiểm chứng từng nước bằng công cụ tính cờ.",
     aboutP2Prefix: "Muốn chơi trọn một ván từ khai cuộc? Hãy thử chế độ ",
     aboutP2Link: "Đấu tự do",
     aboutP2Suffix: ".",
@@ -1592,7 +1592,7 @@ export const UI_STRINGS = {
       },
       {
         q: "Trang hiện có những thế cờ cổ phổ nào?",
-        a: "Hiện có 27 thế cờ kinh điển đời Minh–Thanh và giang hồ: Tứ đại cờ thế (Thất Tinh Tụ Hội, Khâu Dẫn Hàng Long, Dã Mã Thao Điền, Thiên Lý Độc Hành), 3 thế trong Bát đại bài cục (Pháo Đả Lưỡng Lang Quan, Tiểu Chinh Đông, Đại Chinh Tây), 4 thế sát cục Thích Tình Nhã Thú (Khai Song Yêu Nguyệt, Sách Mã Nhập Thành, Bối Thủy Chiến Thắng, Lạc Hoa Lưu Thủy), cùng Hồng Môn Yến và Hỏa Thiêu Liên Doanh—mỗi thế đều có điển tích rõ ràng.",
+        a: "Hiện có 28 thế cờ kinh điển đời Minh–Thanh và giang hồ: Tứ đại cờ thế (Thất Tinh Tụ Hội, Khâu Dẫn Hàng Long, Dã Mã Thao Điền, Thiên Lý Độc Hành), 3 thế trong Bát đại bài cục (Pháo Đả Lưỡng Lang Quan, Tiểu Chinh Đông, Đại Chinh Tây), 19 thế sát cục Thích Tình Nhã Thú (Khai Song Yêu Nguyệt, Sách Mã Nhập Thành, Bối Thủy Chiến Thắng, Lạc Hoa Lưu Thủy, Minh Tu Sạn Đạo, Khương Công Điếu Vị, Lập Khuynh Địch Quốc, Tế Liễu Đồn Binh, Chiến Như Liệt Hỏa, Tinh Trung Báo Quốc, Tiền Hậu Tuyệt Luân, Quần Thử Tranh Huyệt, Tam Hiến Nguyệt Túc, Tam Thỉnh Gia Cát, Tam Khí Chu Du, Bằng Mã Độ Giang, Quần Hổ Tranh Xan, Kính Hành Tự Toại, Kim Môn Đãi Lậu), cùng Hồng Môn Yến và Hỏa Thiêu Liên Doanh—mỗi thế đều có điển tích rõ ràng.",
       },
       {
         q: "Các nước đi trong cờ thế có được kiểm chứng không?",

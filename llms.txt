@@ -1,0 +1,54 @@
+# 古譜一殺
+
+> 古譜一殺（简体：古谱一杀）是免費、免安裝的線上象棋古譜殘局遊戲。目前收錄 28 局明清與江湖名局，每局附出典典故，著法經引擎逐手驗證；手機與電腦打開瀏覽器就能玩。
+
+玩家執紅先行。棋局分為紅先和（7 局）、紅先勝（19 局）、紅先黑勝（2 局）三類。解析頁介紹出典、典故與常見陷阱，不公開正解著法。網站提供繁體中文、簡體中文、英文與越南文介面。
+
+## 網站入口
+
+- [古譜一殺首頁](https://rayimagestudio.com/gupu-yisha/): 線上象棋古譜殘局挑戰。
+- [古譜圖鑑](https://rayimagestudio.com/gupu-yisha/puzzles/): 28 局的出典與解析總覽。
+- [江湖對弈](https://rayimagestudio.com/gupu-yisha/duiyi.html): 從開局下一整盤，玩家執紅先走，有三種難度。
+
+## 紅先和（7 局）
+
+紅方先行，目標是守住和棋。
+
+- [《七星聚會》](https://rayimagestudio.com/gupu-yisha/puzzles/qixing.html): 清・《百局象棋譜》（1801）。31 種走法，27 種一步就被殺，只有 1 手能活。[線上挑戰](https://rayimagestudio.com/gupu-yisha/?puzzle=qixing)
+- [《蚯蚓降龍》](https://rayimagestudio.com/gupu-yisha/puzzles/qiuyin.html): 清・《百局象棋譜》（1801）；《竹香齋象戲譜》作「尺蚓降龍」。21 種走法，12 種一步就被殺，只有 1 手能活。[線上挑戰](https://rayimagestudio.com/gupu-yisha/?puzzle=qiuyin)
+- [《野馬操田》](https://rayimagestudio.com/gupu-yisha/puzzles/yema.html): 清・《竹香齋象戲譜》三集第27局（1817）。28 種走法，25 種一步就被殺，只有 2 手能活。[線上挑戰](https://rayimagestudio.com/gupu-yisha/?puzzle=yema)
+- [《千里獨行》](https://rayimagestudio.com/gupu-yisha/puzzles/qianli.html): 清・《百局象棋譜》。17 種走法，只有 1 手能活。[線上挑戰](https://rayimagestudio.com/gupu-yisha/?puzzle=qianli)
+- [《炮打兩狼關》](https://rayimagestudio.com/gupu-yisha/puzzles/paoda.html): 清・《蕉竹齋象棋譜》（手抄本）。15 種走法，13 種一步就被殺，只有 1 手能活。[線上挑戰](https://rayimagestudio.com/gupu-yisha/?puzzle=paoda)
+- [《小征東》](https://rayimagestudio.com/gupu-yisha/puzzles/xiaozhengdong.html): 清・手抄本《蕉竹齋象棋譜》；原名「跨海征東」，見1879《蕉窗逸品》。47 種走法，42 種一步就被殺，只有 1 手能活。[線上挑戰](https://rayimagestudio.com/gupu-yisha/?puzzle=xiaozhengdong)
+- [《大征西》](https://rayimagestudio.com/gupu-yisha/puzzles/dazhengxi.html): 江湖排局「征西」（1953 年前後流行於上海棋攤）。47 種走法，42 種一步就被殺，只有 1 手能活。[線上挑戰](https://rayimagestudio.com/gupu-yisha/?puzzle=dazhengxi)
+
+## 紅先勝（19 局）
+
+紅方先行，只有將死黑方才算破局。
+
+- [《開窗邀月》](https://rayimagestudio.com/gupu-yisha/puzzles/kaichuang.html): 明・《適情雅趣》卷一第 53 局（1570）。58 種走法，52 種一步就被殺，只有 1 手能贏。[線上挑戰](https://rayimagestudio.com/gupu-yisha/?puzzle=kaichuang)
+- [《策馬入城》](https://rayimagestudio.com/gupu-yisha/puzzles/cema.html): 明・《適情雅趣》卷四第 333 局（1570）。24 種走法，只有 1 手能贏。[線上挑戰](https://rayimagestudio.com/gupu-yisha/?puzzle=cema)
+- [《背水戰勝》](https://rayimagestudio.com/gupu-yisha/puzzles/beishui.html): 明・隆慶四年（1570）《適情雅趣》卷一第 55 局。49 種走法，47 種一步就被殺，只有 1 手能贏。[線上挑戰](https://rayimagestudio.com/gupu-yisha/?puzzle=beishui)
+- [《落花流水》](https://rayimagestudio.com/gupu-yisha/puzzles/luohua.html): 明・隆慶四年（1570）《適情雅趣》卷三第 200 局。59 種走法，56 種一步就被殺，只有 1 手能贏。[線上挑戰](https://rayimagestudio.com/gupu-yisha/?puzzle=luohua)
+- [《明修棧道》](https://rayimagestudio.com/gupu-yisha/puzzles/mingxiu.html): 明・隆慶四年（1570）《適情雅趣》卷三第 242 局。40 種走法，37 種一步就被殺，只有 1 手能贏。[線上挑戰](https://rayimagestudio.com/gupu-yisha/?puzzle=mingxiu)
+- [《姜公釣渭》](https://rayimagestudio.com/gupu-yisha/puzzles/jianggong.html): 明・隆慶四年（1570）《適情雅趣》卷二第 98 局。32 種走法，30 種一步就被殺，只有 1 手能贏。[線上挑戰](https://rayimagestudio.com/gupu-yisha/?puzzle=jianggong)
+- [《立傾敵國》](https://rayimagestudio.com/gupu-yisha/puzzles/liqing.html): 明・隆慶四年（1570）《適情雅趣》卷二第 166 局。58 種走法，54 種一步就被殺，只有 1 手能贏。[線上挑戰](https://rayimagestudio.com/gupu-yisha/?puzzle=liqing)
+- [《細柳屯兵》](https://rayimagestudio.com/gupu-yisha/puzzles/xiliu.html): 明・隆慶四年（1570）《適情雅趣》卷二第 141 局。50 種走法，48 種一步就被殺，只有 1 手能贏。[線上挑戰](https://rayimagestudio.com/gupu-yisha/?puzzle=xiliu)
+- [《戰如烈火》](https://rayimagestudio.com/gupu-yisha/puzzles/zhanru.html): 明・隆慶四年（1570）《適情雅趣》卷二第 105 局。45 種走法，44 種一步就被殺，只有 1 手能贏。[線上挑戰](https://rayimagestudio.com/gupu-yisha/?puzzle=zhanru)
+- [《精忠報國》](https://rayimagestudio.com/gupu-yisha/puzzles/jingzhong.html): 明・隆慶四年（1570）《適情雅趣》卷一第 43 局。40 種走法，37 種一步就被殺，只有 1 手能贏。[線上挑戰](https://rayimagestudio.com/gupu-yisha/?puzzle=jingzhong)
+- [《前後絕倫》](https://rayimagestudio.com/gupu-yisha/puzzles/qianhou.html): 明・隆慶四年（1570）《適情雅趣》卷二第 159 局。36 種走法，35 種一步就被殺，只有 1 手能贏。[線上挑戰](https://rayimagestudio.com/gupu-yisha/?puzzle=qianhou)
+- [《群鼠爭穴》](https://rayimagestudio.com/gupu-yisha/puzzles/qunshu.html): 明・隆慶四年（1570）《適情雅趣》卷一第 11 局。51 種走法，46 種一步就被殺，只有 1 手能贏。[線上挑戰](https://rayimagestudio.com/gupu-yisha/?puzzle=qunshu)
+- [《三獻刖足》](https://rayimagestudio.com/gupu-yisha/puzzles/sanxian.html): 明・隆慶四年（1570）《適情雅趣》卷二第 156 局。39 種走法，35 種一步就被殺，只有 1 手能贏。[線上挑戰](https://rayimagestudio.com/gupu-yisha/?puzzle=sanxian)
+- [《三請諸葛》](https://rayimagestudio.com/gupu-yisha/puzzles/sanqing.html): 明・隆慶四年（1570）《適情雅趣》卷三第 201 局。39 種走法，37 種一步就被殺，只有 1 手能贏。[線上挑戰](https://rayimagestudio.com/gupu-yisha/?puzzle=sanqing)
+- [《三氣周瑜》](https://rayimagestudio.com/gupu-yisha/puzzles/sanqi.html): 明・隆慶四年（1570）《適情雅趣》卷二第 174 局。49 種走法，37 種一步就被殺，只有 1 手能贏。[線上挑戰](https://rayimagestudio.com/gupu-yisha/?puzzle=sanqi)
+- [《憑馬渡江》](https://rayimagestudio.com/gupu-yisha/puzzles/pingma.html): 明・隆慶四年（1570）《適情雅趣》卷三第 240 局。46 種走法，44 種一步就被殺，只有 1 手能贏。[線上挑戰](https://rayimagestudio.com/gupu-yisha/?puzzle=pingma)
+- [《群虎爭餐》](https://rayimagestudio.com/gupu-yisha/puzzles/qunhu.html): 明・隆慶四年（1570）《適情雅趣》卷一第 61 局。39 種走法，37 種一步就被殺，只有 1 手能贏。[線上挑戰](https://rayimagestudio.com/gupu-yisha/?puzzle=qunhu)
+- [《徑行自遂》](https://rayimagestudio.com/gupu-yisha/puzzles/jingxing.html): 明・隆慶四年（1570）《適情雅趣》卷二第 104 局。47 種走法，44 種一步就被殺，只有 1 手能贏。[線上挑戰](https://rayimagestudio.com/gupu-yisha/?puzzle=jingxing)
+- [《金門待漏》](https://rayimagestudio.com/gupu-yisha/puzzles/jinmen.html): 明・隆慶四年（1570）《適情雅趣》卷二第 102 局。38 種走法，35 種一步就被殺，只有 1 手能贏。[線上挑戰](https://rayimagestudio.com/gupu-yisha/?puzzle=jinmen)
+
+## 紅先黑勝（2 局）
+
+古譜與引擎都判紅方必輸，挑戰紅方能撐幾回合。
+
+- [《鴻門宴》](https://rayimagestudio.com/gupu-yisha/puzzles/hongmen.html): 清・《百局象棋譜》第 100 局「鴻門夜宴」（1801）。45 種走法，41 種一步就被殺，全部注定輸。[線上挑戰](https://rayimagestudio.com/gupu-yisha/?puzzle=hongmen)
+- [《火燒連營》](https://rayimagestudio.com/gupu-yisha/puzzles/huoshao.html): 1959・《民間象棋排局選》第 13 局（瞿問秋、楊明忠合編）。36 種走法，全部注定輸。[線上挑戰](https://rayimagestudio.com/gupu-yisha/?puzzle=huoshao)

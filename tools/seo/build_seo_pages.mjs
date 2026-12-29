@@ -1,6 +1,6 @@
 
 /**
- * V5.20 SEO：由 repo 內既有資料產生 14 個靜態內容頁與 puzzles/seo.css。
+ * V5.20 SEO：由 repo 內既有資料產生各局靜態內容頁、puzzles/seo.css、sitemap.xml 與 llms.txt。
  * 用法：node tools/seo/build_seo_pages.mjs
  * 來源：js/puzzles.js、js/diangu.js、data/engine_stats.json、data/<slug>_tree.json、data/*_review.json
  * 原則：出典典故原文照錄；常見陷阱取自起手局面逐手短評；核心思路只寫思路，不公開完整主變。
@@ -15,7 +15,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../..");
 const outDir = join(root, "puzzles");
 const SITE = "https://rayimagestudio.com/gupu-yisha/";
-const DATE = "2026-12-29";
+const DATE = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+const TOTAL = Object.keys(PUZZLES).length;
 
 const GROUPS = [
   { key: "draw", label: "紅先和", note: "紅方先行，目標是守住和棋。", slugs: ["qixing", "qiuyin", "yema", "qianli", "paoda", "xiaozhengdong", "dazhengxi"] },
@@ -203,7 +204,7 @@ function puzzlePage(slug) {
     '      <p>以上數字來自引擎對起手局面搜索 ' + d.st.root.depth + ' 層的逐手驗證。</p>\n    </section>\n' +
     '    <section class="card" aria-labelledby="trap-h"><h2 id="trap-h">常見陷阱</h2>\n      <ul>\n' + traps.map((x) => "        <li>" + esc(x) + "</li>").join("\n") + '\n      </ul>\n    </section>\n' +
     '    <section class="card" aria-labelledby="core-h"><h2 id="core-h">核心思路</h2>\n' + core.map((x) => "      <p>" + esc(x) + "</p>").join("\n") + '\n    </section>\n' + cta +
-    '    <section class="card" aria-labelledby="more-h"><h2 id="more-h">更多古譜殘局</h2>\n      <ul class="links">\n        <li><a href="./">古譜圖鑑：13 局出典與解析</a></li>\n' +
+    '    <section class="card" aria-labelledby="more-h"><h2 id="more-h">更多古譜殘局</h2>\n      <ul class="links">\n        <li><a href="./">古譜圖鑑：' + TOTAL + ' 局出典與解析</a></li>\n' +
     peers.map((s) => '        <li><a href="./' + s + '.html">《' + esc(data[s].title) + '》（' + d.group.label + '）</a></li>').join("\n") + '\n        <li><a href="../duiyi.html">江湖對弈：從開局下一整盤</a></li>\n' +
     (yt ? '        <li><a href="' + esc(yt) + '" rel="noopener" target="_blank">《' + esc(t) + '》解說影片（YouTube）</a></li>\n' : "") + '      </ul>\n    </section>\n    </main>\n';
   const simp = '    <p class="simp-note" lang="zh-Hans">《' + esc(t) + '》简体作「' + esc(SIMP[slug]) + '」；本站「古譜一殺」简体写作「古谱一杀」，免费、免安装，手机浏览器即可挑战。</p>\n';
@@ -212,15 +213,15 @@ function puzzlePage(slug) {
 
 function indexPage() {
   const url = SITE + "puzzles/";
-  const title = "古譜圖鑑｜古譜一殺 13 局象棋古譜殘局";
-  const desc = "古譜圖鑑整理古譜一殺 13 局象棋古譜殘局：紅先和 7 局、紅先勝 4 局、紅先黑勝 2 局。每局列出出典、起手統計與解析頁，免費免安裝即可線上挑戰。";
+  const title = "古譜圖鑑｜古譜一殺 " + TOTAL + " 局象棋古譜殘局";
+  const desc = "古譜圖鑑整理古譜一殺 " + TOTAL + " 局象棋古譜殘局：" + GROUPS.map((g) => g.label + " " + g.slugs.length + " 局").join("、") + "。每局列出出典、起手統計與解析頁，免費免安裝即可線上挑戰。";
   const all = GROUPS.flatMap((g) => g.slugs);
   const jsonld = { "@context": "https://schema.org", "@graph": [
     { "@type": "CollectionPage", "@id": url + "#collection", url, name: title, description: desc, inLanguage: "zh-Hant", dateModified: DATE, isPartOf: { "@type": ["VideoGame", "WebApplication"], "@id": SITE + "#game", name: "古譜一殺", url: SITE },
       mainEntity: { "@type": "ItemList", numberOfItems: all.length, itemListElement: all.map((s, i) => ({ "@type": "ListItem", position: i + 1, name: "《" + data[s].title + "》", url: SITE + "puzzles/" + s + ".html" })) } },
     { "@type": "BreadcrumbList", itemListElement: [ { "@type": "ListItem", position: 1, name: "古譜一殺", item: SITE }, { "@type": "ListItem", position: 2, name: "古譜圖鑑", item: url } ] } ] };
   let h = head({ title, desc, canonical: url, ogImage: SITE + "assets/og-cover.jpg", ogType: "website", jsonld });
-  h += '    <nav class="crumbs" aria-label="麵包屑"><a href="../">古譜一殺</a> › <span>古譜圖鑑</span></nav>\n    <main>\n    <h1>古譜圖鑑｜古譜一殺 13 局象棋古譜殘局</h1>\n    <p class="lead">古譜一殺目前收錄 13 局象棋古譜殘局，依目標分成紅先和、紅先勝、紅先黑勝三組。每局都附出典與典故，著法經引擎逐手驗證；點「看這局解析」閱讀出典與常見陷阱，或直接線上挑戰。</p>\n';
+  h += '    <nav class="crumbs" aria-label="麵包屑"><a href="../">古譜一殺</a> › <span>古譜圖鑑</span></nav>\n    <main>\n    <h1>古譜圖鑑｜古譜一殺 ' + TOTAL + ' 局象棋古譜殘局</h1>\n    <p class="lead">古譜一殺目前收錄 ' + TOTAL + ' 局象棋古譜殘局，依目標分成紅先和、紅先勝、紅先黑勝三組。每局都附出典與典故，著法經引擎逐手驗證；點「看這局解析」閱讀出典與常見陷阱，或直接線上挑戰。</p>\n';
   for (const g of GROUPS) {
     h += '    <h2 class="group-title">' + g.label + '（' + g.slugs.length + ' 局）</h2>\n    <p class="lead">' + g.note + '</p>\n    <div class="grid">\n';
     for (const s of g.slugs) {
@@ -235,9 +236,61 @@ function indexPage() {
 
 await mkdir(outDir, { recursive: true });
 await writeFile(join(outDir, "seo.css"), "/* V5.20 SEO 靜態內容頁：沿用首頁木紋金邊配色 */\n" + CSS);
-await writeFile(join(outDir, "index.html"), indexPage());
+
+const exists = async (p) => { try { return await readFile(p, "utf8"); } catch (e) { if (e.code === "ENOENT") return null; throw e; } };
+const dateRe = /"dateModified":\s*"([^"]+)"/;
+const pageDates = {};
+// 只有內容真的改變才更新該頁的修改日期，重複產生不會改動 lastmod。
+async function writePage(name, html) {
+  const p = join(outDir, name);
+  const old = await exists(p);
+  let out = html;
+  const oldDate = old && (old.match(dateRe) || [])[1];
+  if (oldDate) {
+    const strip = (s) => s.replace(/"dateModified":\s*"[^"]+"/, '"dateModified": ""');
+    if (strip(old) === strip(html)) out = html.replace(/"dateModified":\s*"[^"]+"/, '"dateModified": "' + oldDate + '"');
+  }
+  await writeFile(p, out);
+  pageDates[name] = (out.match(dateRe) || [])[1] || DATE;
+}
+await writePage("index.html", indexPage());
 for (const slug of Object.keys(PUZZLES)) {
-  await writeFile(join(outDir, slug + ".html"), puzzlePage(slug));
+  await writePage(slug + ".html", puzzlePage(slug));
   console.log(slug, "traps:", trapsOf(data[slug]).length);
 }
+
+const oldSitemap = (await exists(join(root, "sitemap.xml"))) || "";
+const oldDates = Object.fromEntries([...oldSitemap.matchAll(/<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)].map((m) => [m[1], m[2]]));
+const entries = [
+  [SITE, oldDates[SITE] || DATE],
+  [SITE + "duiyi.html", oldDates[SITE + "duiyi.html"] || DATE],
+  [SITE + "puzzles/", pageDates["index.html"]],
+  ...GROUPS.flatMap((g) => g.slugs).map((s) => [SITE + "puzzles/" + s + ".html", pageDates[s + ".html"]]),
+];
+await writeFile(join(root, "sitemap.xml"), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  entries.map(([u, d]) => "  <url>\n    <loc>" + esc(u) + "</loc>\n    <lastmod>" + d + "</lastmod>\n  </url>").join("\n") + "</urlset>\n");
+
+const llms = [
+  "# 古譜一殺",
+  "",
+  "> 古譜一殺（简体：古谱一杀）是免費、免安裝的線上象棋古譜殘局遊戲。目前收錄 " + TOTAL + " 局明清與江湖名局，每局附出典典故，著法經引擎逐手驗證；手機與電腦打開瀏覽器就能玩。",
+  "",
+  "玩家執紅先行。棋局分為" + GROUPS.map((g) => g.label + "（" + g.slugs.length + " 局）").join("、") + "三類。解析頁介紹出典、典故與常見陷阱，不公開正解著法。網站提供繁體中文、簡體中文、英文與越南文介面。",
+  "",
+  "## 網站入口",
+  "",
+  "- [古譜一殺首頁](" + SITE + "): 線上象棋古譜殘局挑戰。",
+  "- [古譜圖鑑](" + SITE + "puzzles/): " + TOTAL + " 局的出典與解析總覽。",
+  "- [江湖對弈](" + SITE + "duiyi.html): 從開局下一整盤，玩家執紅先走，有三種難度。",
+  "",
+];
+for (const g of GROUPS) {
+  llms.push("## " + g.label + "（" + g.slugs.length + " 局）", "", g.note, "");
+  for (const s of g.slugs) {
+    const d = data[s];
+    llms.push("- [《" + d.title + "》](" + SITE + "puzzles/" + s + ".html): " + d.dg.source.replace(/^出處：/, "") + "。" + highlightOf(s) + "。[線上挑戰](" + SITE + "?puzzle=" + s + ")");
+  }
+  llms.push("");
+}
+await writeFile(join(root, "llms.txt"), llms.join("\n"));
 console.log("built", Object.keys(PUZZLES).length + 1, "pages");
