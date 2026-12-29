@@ -462,6 +462,190 @@
     "loop": 8
    }
   },
+  "jingzhong": {
+   "positions": 22,
+   "redMoves": 676,
+   "errors": 0,
+   "highlight": "40 種走法，37 種一步就被殺，只有 1 手能贏",
+   "goalType": "win",
+   "detail": [
+    "起手 40 種走法：1 種能贏（最快 5 步殺），39 種注定輸。",
+    "輸的走法最快 1 步被殺，最慢 7 步。",
+    "引擎對起手局面搜索 28 層；樹裡每個局面的全部合法走法都算過，每一手都配好黑方的最佳應手。",
+    "逐一驗證：走法合法、中文記譜、將軍／吃子標記、黑方應手合法、結局判定、全部局面都走得到，錯誤 0 處。",
+    "其中 5 條走法走到樹的盡頭，之後交給本地 AI 接手。"
+   ],
+   "root": {
+    "legal": 40,
+    "holding": 1,
+    "holdingCn": [
+     "車三進三"
+    ],
+    "winning": 1,
+    "mateIn": 5,
+    "drawing": 0,
+    "mate1": 37,
+    "minMate": 1,
+    "maxMate": 7,
+    "depth": 28
+   },
+   "endings": {
+    "moves": 676,
+    "replies": 675,
+    "linked": 21,
+    "mate": 649,
+    "ongoing": 5,
+    "red_win_end": 1
+   }
+  },
+  "qianhou": {
+   "positions": 183,
+   "redMoves": 2735,
+   "errors": 0,
+   "highlight": "36 種走法，35 種一步就被殺，只有 1 手能贏",
+   "goalType": "win",
+   "detail": [
+    "起手 36 種走法：1 種能贏（最快 6 步殺），35 種注定輸。",
+    "輸的走法最快 1 步被殺，最慢 1 步。",
+    "引擎對起手局面搜索 28 層；樹裡每個局面的全部合法走法都算過，每一手都配好黑方的最佳應手。",
+    "逐一驗證：走法合法、中文記譜、將軍／吃子標記、黑方應手合法、結局判定、全部局面都走得到，錯誤 0 處。",
+    "其中 1,452 條走法走到樹的盡頭，之後交給本地 AI 接手。"
+   ],
+   "root": {
+    "legal": 36,
+    "holding": 1,
+    "holdingCn": [
+     "車四進七"
+    ],
+    "winning": 1,
+    "mateIn": 6,
+    "drawing": 0,
+    "mate1": 35,
+    "minMate": 1,
+    "maxMate": 1,
+    "depth": 28
+   },
+   "endings": {
+    "moves": 2735,
+    "replies": 2734,
+    "linked": 225,
+    "mate": 1055,
+    "loop": 2,
+    "red_win_end": 1,
+    "ongoing": 1452
+   }
+  },
+  "qunshu": {
+   "positions": 87,
+   "redMoves": 2544,
+   "errors": 0,
+   "highlight": "51 種走法，46 種一步就被殺，只有 1 手能贏",
+   "goalType": "win",
+   "detail": [
+    "起手 51 種走法：1 種能贏（最快 7 步殺），50 種注定輸。",
+    "輸的走法最快 1 步被殺，最慢 8 步。",
+    "引擎對起手局面搜索 28 層；樹裡每個局面的全部合法走法都算過，每一手都配好黑方的最佳應手。",
+    "逐一驗證：走法合法、中文記譜、將軍／吃子標記、黑方應手合法、結局判定、全部局面都走得到，錯誤 0 處。",
+    "其中 91 條走法走到樹的盡頭，之後交給本地 AI 接手。"
+   ],
+   "root": {
+    "legal": 51,
+    "holding": 1,
+    "holdingCn": [
+     "車七進二"
+    ],
+    "winning": 1,
+    "mateIn": 7,
+    "drawing": 0,
+    "mate1": 46,
+    "minMate": 1,
+    "maxMate": 8,
+    "depth": 28
+   },
+   "endings": {
+    "moves": 2544,
+    "replies": 2540,
+    "linked": 92,
+    "mate": 2349,
+    "ongoing": 91,
+    "loop": 8,
+    "red_win_end": 4
+   }
+  },
+  "sanxian": {
+   "positions": 68,
+   "redMoves": 1535,
+   "errors": 0,
+   "highlight": "39 種走法，35 種一步就被殺，只有 1 手能贏",
+   "goalType": "win",
+   "detail": [
+    "起手 39 種走法：1 種能贏（最快 7 步殺），38 種注定輸。",
+    "輸的走法最快 1 步被殺，最慢 11 步。",
+    "引擎對起手局面搜索 28 層；樹裡每個局面的全部合法走法都算過，每一手都配好黑方的最佳應手。",
+    "逐一驗證：走法合法、中文記譜、將軍／吃子標記、黑方應手合法、結局判定、全部局面都走得到，錯誤 0 處。",
+    "其中 336 條走法走到樹的盡頭，之後交給本地 AI 接手。"
+   ],
+   "root": {
+    "legal": 39,
+    "holding": 1,
+    "holdingCn": [
+     "車二進九"
+    ],
+    "winning": 1,
+    "mateIn": 7,
+    "drawing": 0,
+    "mate1": 35,
+    "minMate": 1,
+    "maxMate": 11,
+    "depth": 28
+   },
+   "endings": {
+    "moves": 1535,
+    "replies": 1534,
+    "linked": 75,
+    "mate": 1121,
+    "ongoing": 336,
+    "loop": 2,
+    "red_win_end": 1
+   }
+  },
+  "sanqing": {
+   "positions": 47,
+   "redMoves": 1192,
+   "errors": 0,
+   "highlight": "39 種走法，37 種一步就被殺，只有 1 手能贏",
+   "goalType": "win",
+   "detail": [
+    "起手 39 種走法：1 種能贏（最快 9 步殺），38 種注定輸。",
+    "輸的走法最快 1 步被殺，最慢 4 步。",
+    "引擎對起手局面搜索 28 層；樹裡每個局面的全部合法走法都算過，每一手都配好黑方的最佳應手。",
+    "逐一驗證：走法合法、中文記譜、將軍／吃子標記、黑方應手合法、結局判定、全部局面都走得到，錯誤 0 處。",
+    "其中 56 條走法走到樹的盡頭，之後交給本地 AI 接手。"
+   ],
+   "root": {
+    "legal": 39,
+    "holding": 1,
+    "holdingCn": [
+     "兵三平四"
+    ],
+    "winning": 1,
+    "mateIn": 9,
+    "drawing": 0,
+    "mate1": 37,
+    "minMate": 1,
+    "maxMate": 4,
+    "depth": 28
+   },
+   "endings": {
+    "moves": 1192,
+    "replies": 1189,
+    "linked": 56,
+    "mate": 1070,
+    "loop": 7,
+    "ongoing": 56,
+    "red_win_end": 3
+   }
+  },
   "paoda": {
    "positions": 80,
    "redMoves": 1492,

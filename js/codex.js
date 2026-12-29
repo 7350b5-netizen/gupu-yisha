@@ -288,6 +288,81 @@ export function zhanruCodexUnlockedBy(run) {
   return ids;
 }
 
+export const JINGZHONG_CODEX_ENTRIES = [
+  { id: "instant", title: "一步秒殺", detail: "起手 40 種走法裡有 37 種，下一手就被黑方絕殺" },
+  { id: "trap", title: "誤中誘殺", detail: "起手「兵六進一」或「馬二退三」不會一步被殺，卻會被黑方 7 步或 5 步反殺" },
+  { id: "sacrifice", title: "棄車騰挪", detail: "棄車破象再進兵躍馬、棄車抽開黑車，讓中路紅炮一擊致勝" },
+  { id: "win", title: "精忠報國", detail: "連環棄子騰出炮路，炮五平四，5 步之內將死黑方破局" },
+];
+export function jingzhongCodexUnlockedBy(run) {
+  const u = run.redUcis || []; const end = run.end; const ids = [];
+  if (end === "black_win" && u.length === 1) ids.push("instant");
+  if (end === "black_win" && (u[0] === "d8d9" || u[0] === "h9g7")) ids.push("trap");
+  if (u[0] === "g6g9" && u[3] === "a8e8") ids.push("sacrifice");
+  if (end === "red_win" && u[0] === "g6g9") ids.push("win");
+  return ids;
+}
+
+export const QIANHOU_CODEX_ENTRIES = [
+  { id: "instant", title: "一步秒殺", detail: "起手 36 種走法裡有 35 種，下一手就被黑方絕殺" },
+  { id: "knight", title: "棄車臥槽", detail: "起手棄車引將，隨即進馬退馬鎖住中路與肋道" },
+  { id: "cannons", title: "雙炮會師", detail: "兩門紅炮相繼平到四路線，前後呼應" },
+  { id: "win", title: "前後絕倫", detail: "棄車引將、雙炮會師四路線，6 步之內將死黑方破局" },
+];
+export function qianhouCodexUnlockedBy(run) {
+  const u = run.redUcis || []; const end = run.end; const ids = [];
+  if (end === "black_win" && u.length === 1) ids.push("instant");
+  if (u[0] === "f2f9" && u[1] === "g6h8") ids.push("knight");
+  if (u[0] === "f2f9" && u[3] === "i2f2") ids.push("cannons");
+  if (end === "red_win" && u[0] === "f2f9") ids.push("win");
+  return ids;
+}
+
+export const QUNSHU_CODEX_ENTRIES = [
+  { id: "instant", title: "一步秒殺", detail: "起手 51 種走法裡有 46 種，下一手就被黑方絕殺" },
+  { id: "trap", title: "誤中誘殺", detail: "起手「兵五平六」「兵五進一」「車七平六」或「炮八退一」不會一步被殺，卻會被黑方 2 到 8 步反殺" },
+  { id: "sacrifice", title: "連棄雙車", detail: "連續棄掉雙車牽制黑象與黑炮，再出動雙炮與紅馬連環合圍" },
+  { id: "win", title: "群鼠爭穴", detail: "連棄雙車佈下炮網，紅馬連跳成殺，7 步之內將死黑方破局" },
+];
+export function qunshuCodexUnlockedBy(run) {
+  const u = run.redUcis || []; const end = run.end; const ids = [];
+  if (end === "black_win" && u.length === 1) ids.push("instant");
+  if (end === "black_win" && (u[0] === "e8d8" || u[0] === "e8e9" || u[0] === "c7d7" || u[0] === "b2b1")) ids.push("trap");
+  if (u[0] === "c7c9" && u[1] === "h7d7") ids.push("sacrifice");
+  if (end === "red_win" && u[0] === "c7c9") ids.push("win");
+  return ids;
+}
+
+export const SANXIAN_CODEX_ENTRIES = [
+  { id: "instant", title: "一步秒殺", detail: "起手 39 種走法裡有 35 種，下一手就被黑方絕殺" },
+  { id: "trap", title: "誤中誘殺", detail: "起手「車七進一」「車七平六」或「炮三平六」不會一步被殺，卻會被黑方 8 到 11 步反殺" },
+  { id: "sacrifice", title: "棄車棄炮", detail: "連棄雙車與紅炮清開九宮，讓紅馬高兵直逼黑將" },
+  { id: "win", title: "三獻刖足", detail: "棄車棄炮開道，馬兵配合兵八平七，7 步之內將死黑方破局" },
+];
+export function sanxianCodexUnlockedBy(run) {
+  const u = run.redUcis || []; const end = run.end; const ids = [];
+  if (end === "black_win" && u.length === 1) ids.push("instant");
+  if (end === "black_win" && (u[0] === "c8c9" || u[0] === "c8d8" || u[0] === "g6d6")) ids.push("trap");
+  if (u[0] === "h0h9" && u[3] === "g6d6") ids.push("sacrifice");
+  if (end === "red_win" && u[0] === "h0h9") ids.push("win");
+  return ids;
+}
+
+export const SANQING_CODEX_ENTRIES = [
+  { id: "instant", title: "一步秒殺", detail: "起手 39 種走法裡有 37 種，下一手就被黑方絕殺" },
+  { id: "trap", title: "躲帥反被殺", detail: "起手「帥五平四」不會一步被殺，卻會被黑方 4 步反殺" },
+  { id: "rooks", title: "雙車上下夾擊", detail: "棄兵引將後，雙車沿三路線進退騰挪，連棄雙車打通四路線" },
+  { id: "win", title: "三請諸葛", detail: "雙車連番調度後重炮會師四路線，9 步之內將死黑方破局" },
+];
+export function sanqingCodexUnlockedBy(run) {
+  const u = run.redUcis || []; const end = run.end; const ids = [];
+  if (end === "black_win" && u.length === 1) ids.push("instant");
+  if (end === "black_win" && u[0] === "e0f0") ids.push("trap");
+  if (u[0] === "g9f9" && u[1] === "g4g9" && u[2] === "g0g8") ids.push("rooks");
+  if (end === "red_win" && u[0] === "g9f9") ids.push("win");
+  return ids;
+}
+
 export const PAODA_CODEX_ENTRIES = [
   { id: "instant", title: "一步秒殺", detail: "起手 15 種走法裡有 13 種，下一手就被黑方絕殺" },
   { id: "bottom", title: "炮打底車", detail: "起手「炮四退八」打底下的車，黑方將四進一，10 步被殺" },

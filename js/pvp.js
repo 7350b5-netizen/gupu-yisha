@@ -2,7 +2,7 @@
  * V5.24: 雙人即時開房約戰（大盤＋13局古譜殘局・房主風格同步・免登入匿名重連・旁觀觀戰・公開擂台與隨機配對）
  */
 import { getTheme, setTheme, preloadThemeAssets, getPieceHref, hasPieceSet, THEMES } from "./themes.js?v=v5.25";
-import { getLang, onLangChange } from "./i18n.js?v=v5.26";
+import { getLang, onLangChange } from "./i18n.js?v=v5.27";
 import { GLYPH, Position, parseSq, pieceColor, sqName } from "./xiangqi.js";
 import { playCapture, playCheck, playClick, playLoss, playWin } from "./sfx.js?v=v5.4";
 
@@ -24,6 +24,11 @@ const PUZZLE_CATALOG = [
   { slug: "liqing",        "zh-TW": "立傾敵國",   "zh-CN": "立倾敌国",   en: "Toppling Enemy Realm",   vi: "Lập Khuynh Địch Quốc" },
   { slug: "xiliu",         "zh-TW": "細柳屯兵",   "zh-CN": "细柳屯兵",   en: "Xiliu Camp Garrison",    vi: "Tế Liễu Đồn Binh" },
   { slug: "zhanru",        "zh-TW": "戰如烈火",   "zh-CN": "战如烈火",   en: "Fierce as Raging Fire",  vi: "Chiến Như Liệt Hỏa" },
+  { slug: "jingzhong",     "zh-TW": "精忠報國",   "zh-CN": "精忠报国",   en: "Utmost Loyalty",         vi: "Tinh Trung Báo Quốc" },
+  { slug: "qianhou",       "zh-TW": "前後絕倫",   "zh-CN": "前后绝伦",   en: "Peerless Front & Rear",  vi: "Tiền Hậu Tuyệt Luân" },
+  { slug: "qunshu",        "zh-TW": "群鼠爭穴",   "zh-CN": "群鼠争穴",   en: "Mice Vying for Burrow",  vi: "Quần Thử Tranh Huyệt" },
+  { slug: "sanxian",       "zh-TW": "三獻刖足",   "zh-CN": "三献刖足",   en: "Bian He's 3 Offerings",  vi: "Tam Hiến Nguyệt Túc" },
+  { slug: "sanqing",       "zh-TW": "三請諸葛",   "zh-CN": "三请诸葛",   en: "Three Visits to Zhuge",  vi: "Tam Thỉnh Gia Cát" },
   { slug: "paoda",         "zh-TW": "炮打兩狼關", "zh-CN": "炮打两狼关", en: "Cannon at Twin-Wolf Pass", vi: "Pháo Đả Lưỡng Lang Quan" },
   { slug: "xiaozhengdong", "zh-TW": "小征東",     "zh-CN": "小征东",     en: "Little Eastern Campaign", vi: "Tiểu Chinh Đông" },
   { slug: "dazhengxi",     "zh-TW": "大征西",     "zh-CN": "大征西",     en: "Great Western Campaign", vi: "Đại Chinh Tây" },
@@ -42,7 +47,7 @@ const I18N = {
     createTitle: "開設新房間",
     modeLabel: "對戰模式",
     modeFull: "江湖全盤（大盤）",
-    modePuzzle: "古譜殘局（18 局）",
+    modePuzzle: "古譜殘局（23 局）",
     puzzleLabel: "選擇古譜殘局",
     timeLabel: "每步限時",
     sec: "秒",
@@ -121,7 +126,7 @@ const I18N = {
     createTitle: "开设新房间",
     modeLabel: "对战模式",
     modeFull: "江湖全盘（大盘）",
-    modePuzzle: "古谱残局（18 局）",
+    modePuzzle: "古谱残局（23 局）",
     puzzleLabel: "选择古谱残局",
     timeLabel: "每步限时",
     sec: "秒",
@@ -200,7 +205,7 @@ const I18N = {
     createTitle: "Create a Room",
     modeLabel: "Battle Mode",
     modeFull: "Full Board",
-    modePuzzle: "Classic Endgame (18)",
+    modePuzzle: "Classic Endgame (23)",
     puzzleLabel: "Choose Endgame",
     timeLabel: "Time per Move",
     sec: "s",
@@ -279,7 +284,7 @@ const I18N = {
     createTitle: "Tạo phòng mới",
     modeLabel: "Chế độ đấu",
     modeFull: "Toàn bàn",
-    modePuzzle: "Cờ thế cổ (18 ván)",
+    modePuzzle: "Cờ thế cổ (23 ván)",
     puzzleLabel: "Chọn cờ thế",
     timeLabel: "Giới hạn mỗi nước",
     sec: "giây",

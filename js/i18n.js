@@ -513,6 +513,156 @@ mingxiu: {
       story: "Trích từ Thích Tình Nhã Thú (1570), Quyển 2 Cục 105 (tóm tắt cổ phổ: thí Xe Đỏ, song Pháo thắng). Trong 45 nước đi đầu có tới 44 nước bị chiếu bí ngay lập tức; chỉ 1 nước duy nhất thắng bằng cách thí Xe mở đường rồi song Pháo áp sát, thoái Xe sát cục trong 6 nước.",
     },
   },
+jingzhong: {
+    "zh-TW": {
+      title: "精忠報國",
+      sub: "適情雅趣・紅先勝",
+      goal: "紅先 40 種走法，37 種下一手就被殺。只有 1 手能贏：5 步之內將死黑方！",
+      source: "出處：明・隆慶四年（1570）《適情雅趣》卷一第 43 局",
+      story: "「精忠報國」收錄於明代隆慶四年（1570）金陵徐芝編、會稽陳學禮校正的《適情雅趣》卷一第 43 局，古譜著法提要為「紅棄雙車，炮勝」。局名典出南宋名將岳飛。本局為紅先勝殺局：紅方起手 40 種走法裡有 37 種會一步被殺，只有 1 手能勝；連環棄子騰出炮路，短短 5 步即可將死黑方。",
+    },
+    "zh-CN": {
+      title: "精忠报国",
+      sub: "适情雅趣・红先胜",
+      goal: "红先 40 种走法，37 种下一手就被杀。只有 1 手能赢：5 步之内将死黑方！",
+      source: "出处：明・隆庆四年（1570）《适情雅趣》卷一第 43 局",
+      story: "“精忠报国”收录于明代隆庆四年（1570）金陵徐芝编、会稽陈学礼校正的《适情雅趣》卷一第 43 局，古谱著法提要为“红弃双车，炮胜”。局名典出南宋名将岳飞。本局为红先胜杀局：红方起手 40 种走法里有 37 种会一步被杀，只有 1 手能胜；连环弃子腾出炮路，短短 5 步即可将死黑方。",
+    },
+    en: {
+      title: "Utmost Loyalty to the Country (精忠報國)",
+      sub: "Shiqing Yaqu (1570) · Red to Win",
+      goal: "40 legal first moves—37 lose on the next move. Only 1 move wins: force checkmate within 5 moves!",
+      source: "Source: Shiqing Yaqu, Vol. 1 No. 43 (1570, Ming Dynasty)",
+      story: "From Shiqing Yaqu (1570), Vol. 1 No. 43 (original summary: Red sacrifices both Chariots; Cannon wins), honoring Song general Yue Fei. Out of 40 opening moves, 37 lose immediately; only 1 move wins with a crisp 5-move sacrificial sequence leading to a Cannon mate.",
+    },
+    vi: {
+      title: "Tinh Trung Báo Quốc (精忠報國)",
+      sub: "Thích Tình Nhã Thú · Đỏ đi trước thắng",
+      goal: "40 nước đi đầu—37 nước thua ngay ở nước kế tiếp. Chỉ 1 nước thắng: chiếu bí Đen trong 5 nước!",
+      source: "Điển tích: Thích Tình Nhã Thú, Quyển 1 Cục 43 (1570, đời Minh)",
+      story: "Trích từ Thích Tình Nhã Thú (1570), Quyển 1 Cục 43 (tóm tắt cổ phổ: Đỏ thí song Xe, Pháo thắng), nhắc đến danh tướng Nhạc Phi. Trong 40 nước đi đầu có 37 nước bị chiếu bí ngay; chỉ 1 nước thắng bằng chuỗi thí quân mở lộ Pháo sát cục trong 5 nước.",
+    },
+  },
+  qianhou: {
+    "zh-TW": {
+      title: "前後絕倫",
+      sub: "適情雅趣・紅先勝",
+      goal: "紅先 36 種走法，35 種下一手就被殺。只有 1 手能贏：6 步之內將死黑方！",
+      source: "出處：明・隆慶四年（1570）《適情雅趣》卷二第 159 局",
+      story: "「前後絕倫」收錄於明代隆慶四年（1570）金陵徐芝編、會稽陳學禮校正的《適情雅趣》卷二第 159 局，古譜著法提要為「棄車，馬炮勝」。本局為紅先勝殺局：紅方起手 36 種走法裡有 35 種會一步被殺，幾乎毫無退路，只有 1 手能勝；棄車引將後馬炮前後呼應，6 步成殺。",
+    },
+    "zh-CN": {
+      title: "前后绝伦",
+      sub: "适情雅趣・红先胜",
+      goal: "红先 36 种走法，35 种下一手就被杀。只有 1 手能赢：6 步之内将死黑方！",
+      source: "出处：明・隆庆四年（1570）《适情雅趣》卷二第 159 局",
+      story: "“前后绝伦”收录于明代隆庆四年（1570）金陵徐芝编、会稽陈学礼校正的《适情雅趣》卷二第 159 局，古谱著法提要为“弃车，马炮胜”。本局为红先胜杀局：红方起手 36 种走法里有 35 种会一步被杀，几乎毫无退路，只有 1 手能胜；弃车引将后马炮前后呼应，6 步成杀。",
+    },
+    en: {
+      title: "Peerless Front and Rear (前後絕倫)",
+      sub: "Shiqing Yaqu (1570) · Red to Win",
+      goal: "36 legal first moves—35 lose on the next move. Only 1 move wins: force checkmate within 6 moves!",
+      source: "Source: Shiqing Yaqu, Vol. 2 No. 159 (1570, Ming Dynasty)",
+      story: "From Shiqing Yaqu (1570), Vol. 2 No. 159 (original summary: sacrifice Chariot; Horse and Cannon win). Out of 36 opening moves, 35 lose immediately on the next move; only 1 move wins, sacrificing a Chariot to lure the General before Horse and twin Cannons coordinate a 6-move checkmate.",
+    },
+    vi: {
+      title: "Tiền Hậu Tuyệt Luân (前後絕倫)",
+      sub: "Thích Tình Nhã Thú · Đỏ đi trước thắng",
+      goal: "36 nước đi đầu—35 nước thua ngay ở nước kế tiếp. Chỉ 1 nước thắng: chiếu bí Đen trong 6 nước!",
+      source: "Điển tích: Thích Tình Nhã Thú, Quyển 2 Cục 159 (1570, đời Minh)",
+      story: "Trích từ Thích Tình Nhã Thú (1570), Quyển 2 Cục 159 (tóm tắt cổ phổ: thí Xe, Mã Pháo thắng). Trong 36 nước đi đầu có 35 nước bị chiếu bí ngay; chỉ 1 nước duy nhất thắng bằng cách thí Xe dụ Tướng rồi Mã và song Pháo phối hợp sát cục trong 6 nước.",
+    },
+  },
+  qunshu: {
+    "zh-TW": {
+      title: "群鼠爭穴",
+      sub: "適情雅趣・紅先勝",
+      goal: "紅先 51 種走法，46 種下一手就被殺。只有 1 手能贏：7 步之內將死黑方！",
+      source: "出處：明・隆慶四年（1570）《適情雅趣》卷一第 11 局",
+      story: "「群鼠爭穴」（古譜原題「羣鼠爭穴」）收錄於明代隆慶四年（1570）金陵徐芝編、會稽陳學禮校正的《適情雅趣》卷一第 11 局，古譜著法提要為「紅棄雙車，雙炮勝」。本局為紅先勝殺局：紅方起手 51 種走法裡有 46 種會一步被殺，只有 1 手能勝；連棄雙車牽制黑方防線後，雙炮鎖路、紅馬連跳 7 步成殺。",
+    },
+    "zh-CN": {
+      title: "群鼠争穴",
+      sub: "适情雅趣・红先胜",
+      goal: "红先 51 种走法，46 种下一手就被杀。只有 1 手能赢：7 步之内将死黑方！",
+      source: "出处：明・隆庆四年（1570）《适情雅趣》卷一第 11 局",
+      story: "“群鼠争穴”（古谱原题“羣鼠争穴”）收录于明代隆庆四年（1570）金陵徐芝编、会稽陈学礼校正的《适情雅趣》卷一第 11 局，古谱著法提要为“红弃双车，双炮胜”。本局为红先胜杀局：红方起手 51 种走法里有 46 种会一步被杀，只有 1 手能胜；连弃双车牵制黑方防线后，双炮锁路、红马连跳 7 步成杀。",
+    },
+    en: {
+      title: "Mice Vying for the Burrow (群鼠爭穴)",
+      sub: "Shiqing Yaqu (1570) · Red to Win",
+      goal: "51 legal first moves—46 lose on the next move. Only 1 move wins: force checkmate within 7 moves!",
+      source: "Source: Shiqing Yaqu, Vol. 1 No. 11 (1570, Ming Dynasty)",
+      story: "From Shiqing Yaqu (1570), Vol. 1 No. 11 (original summary: Red sacrifices both Chariots; double Cannons win). Out of 51 opening moves, 46 lose immediately on the next move; only 1 move wins by sacrificing both Chariots to tie down Black's pieces before twin Cannons and a leaping Horse checkmate in 7 moves.",
+    },
+    vi: {
+      title: "Quần Thử Tranh Huyệt (群鼠爭穴)",
+      sub: "Thích Tình Nhã Thú · Đỏ đi trước thắng",
+      goal: "51 nước đi đầu—46 nước thua ngay ở nước kế tiếp. Chỉ 1 nước thắng: chiếu bí Đen trong 7 nước!",
+      source: "Điển tích: Thích Tình Nhã Thú, Quyển 1 Cục 11 (1570, đời Minh)",
+      story: "Trích từ Thích Tình Nhã Thú (1570), Quyển 1 Cục 11 (tóm tắt cổ phổ: Đỏ thí song Xe, song Pháo thắng). Trong 51 nước đi đầu có 46 nước bị chiếu bí ngay; chỉ 1 nước thắng bằng cách thí song Xe kiềm chế phòng tuyến Đen rồi song Pháo khóa đường, Mã nhảy liên tiếp sát cục trong 7 nước.",
+    },
+  },
+  sanxian: {
+    "zh-TW": {
+      title: "三獻刖足",
+      sub: "適情雅趣・紅先勝",
+      goal: "紅先 39 種走法，35 種下一手就被殺。只有 1 手能贏：7 步之內將死黑方！",
+      source: "出處：明・隆慶四年（1570）《適情雅趣》卷二第 156 局",
+      story: "「三獻刖足」收錄於明代隆慶四年（1570）金陵徐芝編、會稽陳學禮校正的《適情雅趣》卷二第 156 局，古譜著法提要為「紅棄車炮，馬兵勝」。局名典出春秋卞和獻玉的典故（「刖」讀 yuè）。本局為紅先勝殺局：紅方起手 39 種走法裡有 35 種會一步被殺，只有 1 手能勝；接連棄掉車炮開道，最後由馬兵配合 7 步絕殺。",
+    },
+    "zh-CN": {
+      title: "三献刖足",
+      sub: "适情雅趣・红先胜",
+      goal: "红先 39 种走法，35 种下一手就被杀。只有 1 手能赢：7 步之内将死黑方！",
+      source: "出处：明・隆庆四年（1570）《适情雅趣》卷二第 156 局",
+      story: "“三献刖足”收录于明代隆庆四年（1570）金陵徐芝编、会稽陈学礼校正的《适情雅趣》卷二第 156 局，古谱著法提要为“红弃车炮，马兵胜”。局名典出春秋卞和献玉的典故（“刖”读 yuè）。本局为红先胜杀局：红方起手 39 种走法里有 35 种会一步被杀，只有 1 手能胜；接连弃掉车炮开道，最后由马兵配合 7 步绝杀。",
+    },
+    en: {
+      title: "Bian He's Three Offerings (三獻刖足)",
+      sub: "Shiqing Yaqu (1570) · Red to Win",
+      goal: "39 legal first moves—35 lose on the next move. Only 1 move wins: force checkmate within 7 moves!",
+      source: "Source: Shiqing Yaqu, Vol. 2 No. 156 (1570, Ming Dynasty)",
+      story: "From Shiqing Yaqu (1570), Vol. 2 No. 156 (original summary: Red sacrifices Chariot and Cannon; Horse and Pawn win), alluding to Bian He's jade offering. Out of 39 opening moves, 35 lose immediately; only 1 move wins by sacrificing Chariots and Cannon so Horse and Pawn deliver a 7-move mate.",
+    },
+    vi: {
+      title: "Tam Hiến Nguyệt Túc (三獻刖足)",
+      sub: "Thích Tình Nhã Thú · Đỏ đi trước thắng",
+      goal: "39 nước đi đầu—35 nước thua ngay ở nước kế tiếp. Chỉ 1 nước thắng: chiếu bí Đen trong 7 nước!",
+      source: "Điển tích: Thích Tình Nhã Thú, Quyển 2 Cục 156 (1570, đời Minh)",
+      story: "Trích từ Thích Tình Nhã Thú (1570), Quyển 2 Cục 156 (tóm tắt cổ phổ: Đỏ thí Xe Pháo, Mã Tốt thắng), mượn điển tích Biện Hòa dâng ngọc. Trong 39 nước đi đầu có 35 nước bị chiếu bí ngay; chỉ 1 nước thắng bằng chuỗi thí Xe Pháo mở đường cho Mã Tốt sát cục trong 7 nước.",
+    },
+  },
+  sanqing: {
+    "zh-TW": {
+      title: "三請諸葛",
+      sub: "適情雅趣・紅先勝",
+      goal: "紅先 39 種走法，37 種下一手就被殺。只有 1 手能贏：9 步之內將死黑方！",
+      source: "出處：明・隆慶四年（1570）《適情雅趣》卷三第 201 局",
+      story: "「三請諸葛」收錄於明代隆慶四年（1570）金陵徐芝編、會稽陳學禮校正的《適情雅趣》卷三第 201 局，古譜著法提要為「棄車，重炮勝」。局名典出三國劉備三顧茅廬請諸葛亮出山。本局為紅先勝殺局：紅方起手 39 種走法裡有 37 種會一步被殺，只有 1 手能勝；棄兵引將、雙車反覆調度後再棄車騰挪，9 步重炮成殺。",
+    },
+    "zh-CN": {
+      title: "三请诸葛",
+      sub: "适情雅趣・红先胜",
+      goal: "红先 39 种走法，37 种下一手就被杀。只有 1 手能赢：9 步之内将死黑方！",
+      source: "出处：明・隆庆四年（1570）《适情雅趣》卷三第 201 局",
+      story: "“三请诸葛”收录于明代隆庆四年（1570）金陵徐芝编、会稽陈学礼校正的《适情雅趣》卷三第 201 局，古谱著法提要为“弃车，重炮胜”。局名典出三国刘备三顾茅庐请诸葛亮出山。本局为红先胜杀局：红方起手 39 种走法里有 37 种会一步被杀，只有 1 手能胜；弃兵引将、双车反复调度后再弃车腾挪，9 步重炮成杀。",
+    },
+    en: {
+      title: "Three Visits to Zhuge Liang (三請諸葛)",
+      sub: "Shiqing Yaqu (1570) · Red to Win",
+      goal: "39 legal first moves—37 lose on the next move. Only 1 move wins: force checkmate within 9 moves!",
+      source: "Source: Shiqing Yaqu, Vol. 3 No. 201 (1570, Ming Dynasty)",
+      story: "From Shiqing Yaqu (1570), Vol. 3 No. 201 (original summary: sacrifice Chariot; double Cannons win), named after Liu Bei's Three Visits to the Thatched Cottage. Out of 39 opening moves, 37 lose immediately; only 1 move wins with a 9-move double-Chariot maneuver culminating in a double-Cannon checkmate.",
+    },
+    vi: {
+      title: "Tam Thỉnh Gia Cát (三請諸葛)",
+      sub: "Thích Tình Nhã Thú · Đỏ đi trước thắng",
+      goal: "39 nước đi đầu—37 nước thua ngay ở nước kế tiếp. Chỉ 1 nước thắng: chiếu bí Đen trong 9 nước!",
+      source: "Điển tích: Thích Tình Nhã Thú, Quyển 3 Cục 201 (1570, đời Minh)",
+      story: "Trích từ Thích Tình Nhã Thú (1570), Quyển 3 Cục 201 (tóm tắt cổ phổ: thí Xe, trùng Pháo thắng), mượn điển tích Lưu Bị tam cố thảo lư. Trong 39 nước đi đầu có 37 nước bị chiếu bí ngay; chỉ 1 nước thắng bằng chuỗi điều động song Xe rồi thí Xe mở đường cho trùng Pháo sát cục trong 9 nước.",
+    },
+  },
   paoda: {
     "zh-TW": {
       title: "炮打兩狼關",
@@ -748,7 +898,7 @@ export const UI_STRINGS = {
     resultCodex: "查看陷阱圖鑑",
     // About SEO section
     aboutTitle: "關於古譜一殺",
-    aboutP1: "《古譜一殺》是免費、免安裝的線上象棋古譜殘局遊戲，用手機或電腦的瀏覽器打開就能直接挑戰。目前收錄 18 局名局，包括江湖四大名局《七星聚會》《蚯蚓降龍》《野馬操田》《千里獨行》，每局都附出典與典故；各局著法經引擎逐手驗證。你執紅先行，在看似處處是陷阱的古譜局面裡，找出那一步活路。",
+    aboutP1: "《古譜一殺》是免費、免安裝的線上象棋古譜殘局遊戲，用手機或電腦的瀏覽器打開就能直接挑戰。目前收錄 23 局名局，包括江湖四大名局《七星聚會》《蚯蚓降龍》《野馬操田》《千里獨行》，每局都附出典與典故；各局著法經引擎逐手驗證。你執紅先行，在看似處處是陷阱的古譜局面裡，找出那一步活路。",
     aboutP2Prefix: "想從開局下一整盤，可以到 ",
     aboutP2Link: "江湖對弈",
     aboutP2Suffix: "。",
@@ -812,7 +962,7 @@ export const UI_STRINGS = {
       },
       {
         q: "目前收錄哪些經典古譜棋局？",
-        a: "目前收錄 18 局明清與江湖名局：江湖四大名局《七星聚會》《蚯蚓降龍》《野馬操田》《千里獨行》、江湖八大排局《炮打兩狼關》《小征東》《大征西》、明代《適情雅趣》的《開窗邀月》《策馬入城》《背水戰勝》《落花流水》《明修棧道》《姜公釣渭》《立傾敵國》《細柳屯兵》《戰如烈火》，以及《鴻門宴》《火燒連營》，每局皆附出典與典故。",
+        a: "目前收錄 23 局明清與江湖名局：江湖四大名局《七星聚會》《蚯蚓降龍》《野馬操田》《千里獨行》、江湖八大排局《炮打兩狼關》《小征東》《大征西》、明代《適情雅趣》的《開窗邀月》《策馬入城》《背水戰勝》《落花流水》《明修棧道》《姜公釣渭》《立傾敵國》《細柳屯兵》《戰如烈火》《精忠報國》《前後絕倫》《群鼠爭穴》《三獻刖足》《三請諸葛》，以及《鴻門宴》《火燒連營》，每局皆附出典與典故。",
       },
       {
         q: "棋局的著法有經過驗證嗎？",
@@ -910,7 +1060,7 @@ export const UI_STRINGS = {
     rematch: "不服，再战一次",
     resultCodex: "查看陷阱图鉴",
     aboutTitle: "关于古谱一杀",
-    aboutP1: "《古谱一杀》是免费、免安装的在线象棋古谱残局游戏，用手机或电脑的浏览器打开就能直接挑战。目前收录 18 局名局，包括江湖四大名局《七星聚会》《蚯蚓降龙》《野马操田》《千里独行》，每局都附出典与典故；各局着法经引擎逐手验证。你执红先行，在看似处处是陷阱的古谱局面里，找出那一步活路。",
+    aboutP1: "《古谱一杀》是免费、免安装的在线象棋古谱残局游戏，用手机或电脑的浏览器打开就能直接挑战。目前收录 23 局名局，包括江湖四大名局《七星聚会》《蚯蚓降龙》《野马操田》《千里独行》，每局都附出典与典故；各局着法经引擎逐手验证。你执红先行，在看似处处是陷阱的古谱局面里，找出那一步活路。",
     aboutP2Prefix: "想从开局下一整盘，可以到 ",
     aboutP2Link: "江湖对弈",
     aboutP2Suffix: "。",
@@ -972,7 +1122,7 @@ export const UI_STRINGS = {
       },
       {
         q: "目前收录哪些经典古谱棋局？",
-        a: "目前收录 18 局明清与江湖名局：江湖四大名局《七星聚会》《蚯蚓降龙》《野马操田》《千里独行》、江湖八大排局《炮打两狼关》《小征东》《大征西》、明代《适情雅趣》的《开窗邀月》《策马入城》《背水战胜》《落花流水》《明修栈道》《姜公钓渭》《立倾敌国》《细柳屯兵》《战如烈火》，以及《鸿门宴》《火烧连营》，每局皆附出典与典故。",
+        a: "目前收录 23 局明清与江湖名局：江湖四大名局《七星聚会》《蚯蚓降龙》《野马操田》《千里独行》、江湖八大排局《炮打两狼关》《小征东》《大征西》、明代《适情雅趣》的《开窗邀月》《策马入城》《背水战胜》《落花流水》《明修栈道》《姜公钓渭》《立倾敌国》《细柳屯兵》《战如烈火》《精忠报国》《前后绝伦》《群鼠争穴》《三献刖足》《三请诸葛》，以及《鸿门宴》《火烧连营》，每局皆附出典与典故。",
       },
       {
         q: "棋局的着法有经过验证吗？",
@@ -1070,7 +1220,7 @@ export const UI_STRINGS = {
     rematch: "Play Again",
     resultCodex: "View Trap Codex",
     aboutTitle: "About Gupu Yisha",
-    aboutP1: "Gupu Yisha is a free, no-install browser game for classic Chinese chess (Xiangqi) endgames. It features 18 Ming-Qing and Jianghu puzzles—including Seven Stars Gathering, Earthworm Tames the Dragon, Wild Horse Ploughs the Field, and Solitary Journey—each with historical lore and engine-verified move trees.",
+    aboutP1: "Gupu Yisha is a free, no-install browser game for classic Chinese chess (Xiangqi) endgames. It features 23 Ming-Qing and Jianghu puzzles—including Seven Stars Gathering, Earthworm Tames the Dragon, Wild Horse Ploughs the Field, and Solitary Journey—each with historical lore and engine-verified move trees.",
     aboutP2Prefix: "Want to play a full game from the opening? Try ",
     aboutP2Link: "Free-Play Match",
     aboutP2Suffix: ".",
@@ -1132,7 +1282,7 @@ export const UI_STRINGS = {
       },
       {
         q: "Which classic Xiangqi puzzles are included?",
-        a: "18 classic Ming-Qing and Jianghu endgames: the Four Great Endgames (Seven Stars Gathering, Earthworm Tames the Dragon, Wild Horse Ploughs the Field, Solitary Journey), Three of the Eight Great Puzzles (Twin Wolf Pass, Lesser Eastern Campaign, Grand Western Campaign), four Ming mates from Shiqing Yaqu (Open Window, Spur the Horse, Victory with Back to the Water, Falling Flowers and Flowing Water), plus Feast at Hong Gate and Burning the Connected Camps—each with historical lore.",
+        a: "23 classic Ming-Qing and Jianghu endgames: the Four Great Endgames (Seven Stars Gathering, Earthworm Tames the Dragon, Wild Horse Ploughs the Field, Solitary Journey), Three of the Eight Great Puzzles (Twin Wolf Pass, Lesser Eastern Campaign, Grand Western Campaign), four Ming mates from Shiqing Yaqu (Open Window, Spur the Horse, Victory with Back to the Water, Falling Flowers and Flowing Water), plus Feast at Hong Gate and Burning the Connected Camps—each with historical lore.",
       },
       {
         q: "Are the move lines verified?",
@@ -1230,7 +1380,7 @@ export const UI_STRINGS = {
     rematch: "Chơi lại",
     resultCodex: "Xem Bẫy sát cục",
     aboutTitle: "Giới thiệu Cổ Phổ Nhất Sát",
-    aboutP1: "Cổ Phổ Nhất Sát là trò chơi cờ tướng & cờ thế cổ phổ trực tuyến miễn phí, không cần tải hay cài đặt. Quy tụ 18 thế cờ kinh điển đời Minh–Thanh và giang hồ như Thất Tinh Tụ Hội, Khâu Dẫn Hàng Long, Dã Mã Thao Điền, Thiên Lý Độc Hành, kèm điển tích lịch sử và biến hóa được kiểm chứng từng nước bằng công cụ tính cờ.",
+    aboutP1: "Cổ Phổ Nhất Sát là trò chơi cờ tướng & cờ thế cổ phổ trực tuyến miễn phí, không cần tải hay cài đặt. Quy tụ 23 thế cờ kinh điển đời Minh–Thanh và giang hồ như Thất Tinh Tụ Hội, Khâu Dẫn Hàng Long, Dã Mã Thao Điền, Thiên Lý Độc Hành, kèm điển tích lịch sử và biến hóa được kiểm chứng từng nước bằng công cụ tính cờ.",
     aboutP2Prefix: "Muốn chơi trọn một ván từ khai cuộc? Hãy thử chế độ ",
     aboutP2Link: "Đấu tự do",
     aboutP2Suffix: ".",
@@ -1292,7 +1442,7 @@ export const UI_STRINGS = {
       },
       {
         q: "Trang hiện có những thế cờ cổ phổ nào?",
-        a: "Hiện có 18 thế cờ kinh điển đời Minh–Thanh và giang hồ: Tứ đại cờ thế (Thất Tinh Tụ Hội, Khâu Dẫn Hàng Long, Dã Mã Thao Điền, Thiên Lý Độc Hành), 3 thế trong Bát đại bài cục (Pháo Đả Lưỡng Lang Quan, Tiểu Chinh Đông, Đại Chinh Tây), 4 thế sát cục Thích Tình Nhã Thú (Khai Song Yêu Nguyệt, Sách Mã Nhập Thành, Bối Thủy Chiến Thắng, Lạc Hoa Lưu Thủy), cùng Hồng Môn Yến và Hỏa Thiêu Liên Doanh—mỗi thế đều có điển tích rõ ràng.",
+        a: "Hiện có 23 thế cờ kinh điển đời Minh–Thanh và giang hồ: Tứ đại cờ thế (Thất Tinh Tụ Hội, Khâu Dẫn Hàng Long, Dã Mã Thao Điền, Thiên Lý Độc Hành), 3 thế trong Bát đại bài cục (Pháo Đả Lưỡng Lang Quan, Tiểu Chinh Đông, Đại Chinh Tây), 4 thế sát cục Thích Tình Nhã Thú (Khai Song Yêu Nguyệt, Sách Mã Nhập Thành, Bối Thủy Chiến Thắng, Lạc Hoa Lưu Thủy), cùng Hồng Môn Yến và Hỏa Thiêu Liên Doanh—mỗi thế đều có điển tích rõ ràng.",
       },
       {
         q: "Các nước đi trong cờ thế có được kiểm chứng không?",
