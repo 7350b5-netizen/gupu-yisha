@@ -1,0 +1,917 @@
+{
+ "puzzle": "sanqing-zhuge",
+ "version": "v5.32",
+ "engine": "引擎深度 30–32 逐手驗證（每局面獨立計算）",
+ "lines": [
+  {
+   "id": "main",
+   "title": "引擎主變（9 步殺）",
+   "short": "引擎主變（9 步殺）",
+   "kind": "main",
+   "intro": "明・隆慶四年（1570）《適情雅趣》卷三第 201 局《三請諸葛》（古譜提要：棄車，重炮勝）。紅先 39 種合法著法中，37 種一步被殺，只有「兵三平四」唯一能勝；雙車在三路上下往復三次逼黑將折返（呼應「三請」），最後棄車重炮 9 步絕殺。",
+   "end": "紅方第 9 手炮五平四重炮絕殺！（本局第 3、5、6、7、9 手皆有不只一種勝著，主線與古譜均為 9 步殺。）",
+   "i18n": {
+    "zh-CN": {
+     "title": "引擎主变（9 步杀）",
+     "short": "引擎主变（9 步杀）",
+     "intro": "明・隆庆四年（1570）《适情雅趣》卷三第 201 局《三请诸葛》（古谱提要：弃车，重炮胜）。红先 39 种合法著法中，37 种一步被杀，只有「兵三平四」唯一能胜；双车在三路上下往复三次逼黑将折返（呼应「三请」），最后弃车重炮 9 步绝杀。",
+     "end": "红方第 9 手炮五平四重炮绝杀！（本局第 3、5、6、7、9 手皆有不只一种胜著，主线与古谱均为 9 步杀。）"
+    },
+    "en": {
+     "title": "Engine Main Line (Mate in 9)",
+     "short": "Engine Line (Mate in 9)",
+     "intro": "Ming dynasty Shiqing Yaqu (1570), Vol. 3 No. 201, \"Three Visits to Zhuge Liang\" (classical summary: sacrifice a Chariot, double Cannons win). Of 39 legal first moves, 37 lose in 1; only Pawn 3 to 4 wins, launching a rhythmic twin-Chariot shuttle and a 9-move double-Cannon mate.",
+     "end": "Cannon 5 to 4 delivers a double-Cannon mate on move 9!"
+    },
+    "vi": {
+     "title": "Chính biến máy (9 nước chiếu bí)",
+     "short": "Nước máy (9 nước)",
+     "intro": "Thích Tình Nhã Thú (1570) đời Minh, Quyển 3 Cục 201, Tam Thỉnh Gia Cát (tóm tắt cổ phổ: thí Xe, Trùng Pháo thắng). Trong 39 nước đầu hợp lệ, 37 nước bị bí ngay; chỉ Tốt 3 bình 4 thắng, mở màn chuỗi song Xe lên xuống nhịp nhàng để Trùng Pháo chiếu bí trong 9 nước.",
+     "end": "Nước 9, Pháo 5 bình 4 tạo thế Trùng Pháo chiếu bí!"
+    }
+   },
+   "moves": [
+    "g9f9",
+    "e9f9",
+    "g4g9",
+    "f9f8",
+    "g0g8",
+    "f8f7",
+    "g8g7",
+    "f7f8",
+    "g9g8",
+    "f8f9",
+    "g7f7",
+    "e8f7",
+    "i5f5",
+    "f7e8",
+    "g8g9",
+    "f9f8",
+    "e4f4"
+   ],
+   "plies": [
+    {
+     "s": "mate 9",
+     "d": 32,
+     "nl": 1,
+     "n": 39,
+     "tag": "only",
+     "note": "起手 39 選 1！紅方底線危機四伏，37 種走法一步被殺。兵三平四棄兵把黑將引到六路，是唯一勝著。",
+     "i18n": {
+      "zh-CN": "起手 39 选 1！红方底线危机四伏，37 种走法一步被杀。兵三平四弃兵把黑将引到六路，是唯一胜著。",
+      "en": "1 out of 39! 37 moves allow mate in 1. Pawn 3 to 4 lures the General to file 6 — the only win.",
+      "vi": "1 chọn 39! 37 nước thua trong 1 nước. Tốt 3 bình 4 dụ Tướng sang lộ 6 là nước thắng duy nhất."
+     }
+    },
+    {
+     "s": "mate 8",
+     "d": 32,
+     "nl": 1,
+     "n": 1,
+     "tag": "reply",
+     "note": "將五平六吃兵，唯一合法應著。",
+     "i18n": {
+      "zh-CN": "将五平六吃兵，唯一合法应著。",
+      "en": "General 5 to 6 takes the Pawn — forced.",
+      "vi": "Tướng 5 bình 6 ăn Tốt — bắt buộc."
+     }
+    },
+    {
+     "s": "mate 8",
+     "d": 32,
+     "nl": 1,
+     "n": 38,
+     "tag": "only",
+     "note": "前車進五衝底叫將（38 選 1），展開雙車三路拉鋸。",
+     "i18n": {
+      "zh-CN": "前车进五冲底叫将（38 选 1），展开双车三路拉锯。",
+      "en": "Front Chariot advances 5 to the back rank with check (1 of 38).",
+      "vi": "Xe trước tiến 5 xuống đáy chiếu (1 chọn 38)."
+     }
+    },
+    {
+     "s": "mate 7",
+     "d": 32,
+     "nl": 1,
+     "n": 1,
+     "tag": "reply",
+     "note": "將六進一，唯一合法應著。",
+     "i18n": {
+      "zh-CN": "将六进一，唯一合法应著。",
+      "en": "General 6 advances 1 — forced.",
+      "vi": "Tướng 6 tiến 1 — bắt buộc."
+     }
+    },
+    {
+     "s": "mate 7",
+     "d": 32,
+     "nl": 2,
+     "n": 47,
+     "tag": "win",
+     "note": "後車進八搶二線叫將！本手共有 2 種勝著（後車進八 7 步殺，前車退一亦勝）。",
+     "i18n": {
+      "zh-CN": "后车进八抢二线叫将！本手共有 2 种胜著（后车进八 7 步杀，前车退一亦胜）。",
+      "en": "Rear Chariot advances 8 with check! (Fastest of 2 winning moves here.)",
+      "vi": "Xe sau tiến 8 chiếu! (Nhanh nhất trong 2 nước thắng tại đây.)"
+     }
+    },
+    {
+     "s": "mate 6",
+     "d": 32,
+     "nl": 1,
+     "n": 1,
+     "tag": "reply",
+     "note": "將六進一上三樓，唯一合法應著。",
+     "i18n": {
+      "zh-CN": "将六进一上三楼，唯一合法应著。",
+      "en": "General 6 advances 1 — forced.",
+      "vi": "Tướng 6 tiến 1 — bắt buộc."
+     }
+    },
+    {
+     "s": "mate 6",
+     "d": 32,
+     "nl": 1,
+     "n": 40,
+     "tag": "only",
+     "note": "後車退一跟上三樓叫將（40 選 1），把黑將再往下趕。",
+     "i18n": {
+      "zh-CN": "后车退一跟上三楼叫将（40 选 1），把黑将再往下赶。",
+      "en": "Rear Chariot retreats 1 with check (1 of 40), driving the General back down.",
+      "vi": "Xe sau thoái 1 chiếu (1 chọn 40), ép Tướng lùi lại."
+     }
+    },
+    {
+     "s": "mate 5",
+     "d": 32,
+     "nl": 1,
+     "n": 1,
+     "tag": "reply",
+     "note": "將六退一，唯一合法應著。",
+     "i18n": {
+      "zh-CN": "将六退一，唯一合法应著。",
+      "en": "General 6 retreats 1 — forced.",
+      "vi": "Tướng 6 thoái 1 — bắt buộc."
+     }
+    },
+    {
+     "s": "mate 5",
+     "d": 32,
+     "nl": 2,
+     "n": 45,
+     "tag": "win",
+     "note": "前車退一再逼黑將回底線！本手共有 2 種勝著（前車退一與後車進一皆勝）。",
+     "i18n": {
+      "zh-CN": "前车退一再逼黑将回底线！本手共有 2 种胜著（前车退一与后车进一皆胜）。",
+      "en": "Front Chariot retreats 1 with check! (2 winning moves here.)",
+      "vi": "Xe trước thoái 1 chiếu! (Có 2 nước thắng tại đây.)"
+     }
+    },
+    {
+     "s": "mate 4",
+     "d": 32,
+     "nl": 1,
+     "n": 1,
+     "tag": "reply",
+     "note": "將六退一回底線，唯一合法應著。",
+     "i18n": {
+      "zh-CN": "将六退一回底线，唯一合法应著。",
+      "en": "General 6 retreats 1 — forced.",
+      "vi": "Tướng 6 thoái 1 — bắt buộc."
+     }
+    },
+    {
+     "s": "mate 4",
+     "d": 32,
+     "nl": 2,
+     "n": 44,
+     "tag": "win",
+     "note": "後車平四棄車叫將！把黑方中士調到六路（本手前車進一亦勝）。",
+     "i18n": {
+      "zh-CN": "后车平四弃车叫将！把黑方中士调到六路（本手前车进一亦胜）。",
+      "en": "Rear Chariot to 4 sacrifices itself to pull Black's Advisor to file 6! (2 winning moves here.)",
+      "vi": "Xe sau bình 4 thí Xe kéo Sĩ Đen sang lộ 6! (Có 2 nước thắng tại đây.)"
+     }
+    },
+    {
+     "s": "mate 3",
+     "d": 32,
+     "nl": 1,
+     "n": 2,
+     "tag": "reply",
+     "note": "士五進六吃車撐最久（黑方若改走將六平五，紅方車三進一立刻絕殺）。",
+     "i18n": {
+      "zh-CN": "士五进六吃车撑最久（黑方若改走将六平五，红方车三进一立刻绝杀）。",
+      "en": "Advisor 5 advances to 6 resists longest; General 6 to 5 loses immediately to Chariot 3 advances 1.",
+      "vi": "Sĩ 5 tiến 6 ăn Xe đỡ lâu nhất; đi Tướng 6 bình 5 sẽ bị Xe 3 tiến 1 sát ngay."
+     }
+    },
+    {
+     "s": "mate 3",
+     "d": 32,
+     "nl": 3,
+     "n": 40,
+     "tag": "win",
+     "note": "炮一平四借黑士作架叫將！本手有 3 種勝著（炮一平四、車三進一，以及古譜的車三平四皆 3 步殺）。",
+     "i18n": {
+      "zh-CN": "炮一平四借黑士作架叫将！本手有 3 种胜著（炮一平四、车三进一，以及古谱的车三平四皆 3 步杀）。",
+      "en": "Cannon 1 to 4 checks across Black's own Advisor! (3 moves mate in 3 here, including the classical Chariot 3 to 4.)",
+      "vi": "Pháo 1 bình 4 mượn chính Sĩ Đen làm ngòi chiếu! (Có 3 nước cùng sát trong 3 nước tại đây.)"
+     }
+    },
+    {
+     "s": "mate 2",
+     "d": 32,
+     "nl": 1,
+     "n": 1,
+     "tag": "reply",
+     "note": "士六退五落士解將，唯一合法應著。",
+     "i18n": {
+      "zh-CN": "士六退五落士解将，唯一合法应著。",
+      "en": "Advisor 6 retreats to 5 — forced.",
+      "vi": "Sĩ 6 thoái 5 — bắt buộc."
+     }
+    },
+    {
+     "s": "mate 2",
+     "d": 32,
+     "nl": 1,
+     "n": 34,
+     "tag": "only",
+     "note": "車三進一再逼黑將上二線（34 選 1）。",
+     "i18n": {
+      "zh-CN": "车三进一再逼黑将上二线（34 选 1）。",
+      "en": "Chariot 3 advances 1 with check (1 of 34), forcing the General back up.",
+      "vi": "Xe 3 tiến 1 chiếu (1 chọn 34), ép Tướng lại tiến lên."
+     }
+    },
+    {
+     "s": "mate 1",
+     "d": 32,
+     "nl": 1,
+     "n": 1,
+     "tag": "reply",
+     "note": "將六進一，唯一合法應著。",
+     "i18n": {
+      "zh-CN": "将六进一，唯一合法应著。",
+      "en": "General 6 advances 1 — forced.",
+      "vi": "Tướng 6 tiến 1 — bắt buộc."
+     }
+    },
+    {
+     "s": "mate 1",
+     "d": 32,
+     "nl": 2,
+     "n": 33,
+     "tag": "win",
+     "note": "炮五平四重炮絕殺！（本手車三退一亦可一步絕殺，共 2 種勝著。）",
+     "i18n": {
+      "zh-CN": "炮五平四重炮绝杀！（本手车三退一亦可一步绝杀，共 2 种胜著。）",
+      "en": "Cannon 5 to 4 — double-Cannon checkmate! (Chariot 3 retreats 1 also mates in 1.)",
+      "vi": "Pháo 5 bình 4 — Trùng Pháo chiếu bí! (Xe 3 thoái 1 cũng chiếu bí trong 1 nước.)"
+     }
+    }
+   ]
+  },
+  {
+   "id": "book",
+   "title": "古譜著法：第 7 手車三平四（9 步重炮殺）",
+   "short": "古譜著法（9 步殺）",
+   "kind": "book",
+   "intro": "《適情雅趣》原譜在第 7 手先走車三平四把第二隻車也送掉，再雙炮會師四路重炮絕殺，與引擎主變同為 9 步殺。",
+   "end": "紅方第 9 手炮五平四重炮絕殺，連棄雙車更顯古譜豪氣。",
+   "i18n": {
+    "zh-CN": {
+     "title": "古谱著法：第 7 手车三平四（9 步重炮杀）",
+     "short": "古谱著法（9 步杀）",
+     "intro": "《适情雅趣》原谱在第 7 手先走车三平四把第二只车也送掉，再双炮会师四路重炮绝杀，与引擎主变同为 9 步杀。",
+     "end": "红方第 9 手炮五平四重炮绝杀，连弃双车更显古谱豪气。"
+    },
+    "en": {
+     "title": "Classical Manual Line: Move 7 Chariot 3 to 4 (Mate in 9)",
+     "short": "Classical Line (Mate in 9)",
+     "intro": "The original manual sacrifices the second Chariot on move 7 with Chariot 3 to 4 before delivering the same 9-move double-Cannon mate.",
+     "end": "Cannon 5 to 4 delivers the classical double-Cannon mate on move 9."
+    },
+    "vi": {
+     "title": "Nước cổ phổ: Nước 7 Xe 3 bình 4 (9 nước bí)",
+     "short": "Cổ phổ (9 nước)",
+     "intro": "Bản gốc cổ phổ thí nốt Xe thứ hai ở nước 7 bằng Xe 3 bình 4 rồi dùng Trùng Pháo chiếu bí cũng trong 9 nước.",
+     "end": "Nước 9, Pháo 5 bình 4 Trùng Pháo chiếu bí."
+    }
+   },
+   "moves": [
+    "g9f9",
+    "e9f9",
+    "g4g9",
+    "f9f8",
+    "g0g8",
+    "f8f7",
+    "g8g7",
+    "f7f8",
+    "g9g8",
+    "f8f9",
+    "g7f7",
+    "e8f7",
+    "g8f8",
+    "f9f8",
+    "i5f5",
+    "f7e8",
+    "e4f4"
+   ],
+   "plies": [
+    {
+     "tag": "only",
+     "note": "兵三平四。",
+     "i18n": {
+      "zh-CN": "兵三平四。",
+      "en": "Pawn 3 to 4.",
+      "vi": "Tốt 3 bình 4."
+     }
+    },
+    {
+     "tag": "reply",
+     "note": "將五平六。",
+     "i18n": {
+      "zh-CN": "将五平六。",
+      "en": "General 5 to 6.",
+      "vi": "Tướng 5 bình 6."
+     }
+    },
+    {
+     "tag": "only",
+     "note": "前車進五。",
+     "i18n": {
+      "zh-CN": "前车进五。",
+      "en": "Front Chariot advances 5.",
+      "vi": "Xe trước tiến 5."
+     }
+    },
+    {
+     "tag": "reply",
+     "note": "將六進一。",
+     "i18n": {
+      "zh-CN": "将六进一。",
+      "en": "General 6 advances 1.",
+      "vi": "Tướng 6 tiến 1."
+     }
+    },
+    {
+     "tag": "win",
+     "note": "後車進八。",
+     "i18n": {
+      "zh-CN": "后车进八。",
+      "en": "Rear Chariot advances 8.",
+      "vi": "Xe sau tiến 8."
+     }
+    },
+    {
+     "tag": "reply",
+     "note": "將六進一。",
+     "i18n": {
+      "zh-CN": "将六进一。",
+      "en": "General 6 advances 1.",
+      "vi": "Tướng 6 tiến 1."
+     }
+    },
+    {
+     "tag": "only",
+     "note": "後車退一。",
+     "i18n": {
+      "zh-CN": "后车退一。",
+      "en": "Rear Chariot retreats 1.",
+      "vi": "Xe sau thoái 1."
+     }
+    },
+    {
+     "tag": "reply",
+     "note": "將六退一。",
+     "i18n": {
+      "zh-CN": "将六退一。",
+      "en": "General 6 retreats 1.",
+      "vi": "Tướng 6 thoái 1."
+     }
+    },
+    {
+     "tag": "win",
+     "note": "前車退一。",
+     "i18n": {
+      "zh-CN": "前车退一。",
+      "en": "Front Chariot retreats 1.",
+      "vi": "Xe trước thoái 1."
+     }
+    },
+    {
+     "tag": "reply",
+     "note": "將六退一。",
+     "i18n": {
+      "zh-CN": "将六退一。",
+      "en": "General 6 retreats 1.",
+      "vi": "Tướng 6 thoái 1."
+     }
+    },
+    {
+     "tag": "win",
+     "note": "後車平四棄第一隻車。",
+     "i18n": {
+      "zh-CN": "后车平四弃第一只车。",
+      "en": "Rear Chariot to 4.",
+      "vi": "Xe sau bình 4."
+     }
+    },
+    {
+     "tag": "reply",
+     "note": "士五進六吃車。",
+     "i18n": {
+      "zh-CN": "士五进六吃车。",
+      "en": "Advisor 5 advances to 6.",
+      "vi": "Sĩ 5 tiến 6."
+     }
+    },
+    {
+     "tag": "book",
+     "note": "古譜走車三平四再棄第二隻車叫將！與炮一平四同為 3 步殺。",
+     "i18n": {
+      "zh-CN": "古谱走车三平四再弃第二只车叫将！与炮一平四同为 3 步杀。",
+      "en": "The classical manual plays Chariot 3 to 4, sacrificing the second Chariot too — also mate in 3!",
+      "vi": "Cổ phổ đi Xe 3 bình 4 thí nốt Xe thứ hai — cũng sát trong 3 nước!"
+     }
+    },
+    {
+     "tag": "reply",
+     "note": "將六進一吃車。",
+     "i18n": {
+      "zh-CN": "将六进一吃车。",
+      "en": "General 6 advances 1.",
+      "vi": "Tướng 6 tiến 1 ăn Xe."
+     }
+    },
+    {
+     "tag": "book",
+     "note": "炮一平四借士叫將。",
+     "i18n": {
+      "zh-CN": "炮一平四借士叫将。",
+      "en": "Cannon 1 to 4 with check.",
+      "vi": "Pháo 1 bình 4 chiếu."
+     }
+    },
+    {
+     "tag": "reply",
+     "note": "士六退五落士。",
+     "i18n": {
+      "zh-CN": "士六退五落士。",
+      "en": "Advisor 6 retreats to 5.",
+      "vi": "Sĩ 6 thoái 5."
+     }
+    },
+    {
+     "tag": "book",
+     "note": "炮五平四重炮絕殺！",
+     "i18n": {
+      "zh-CN": "炮五平四重炮绝杀！",
+      "en": "Cannon 5 to 4 — double-Cannon checkmate!",
+      "vi": "Pháo 5 bình 4 — Trùng Pháo chiếu bí!"
+     }
+    }
+   ]
+  },
+  {
+   "id": "alt_king6",
+   "title": "第 6 手黑方變著：將六平五（7 步殺）",
+   "short": "變著・將六平五",
+   "kind": "alt",
+   "intro": "第 6 手紅方後車平四棄車時，黑方若不吃車而走將六平五，紅方前車沉底立刻絕殺。",
+   "end": "紅方第 7 手車三進一直接絕殺。",
+   "i18n": {
+    "zh-CN": {
+     "title": "第 6 手黑方变著：将六平五（7 步杀）",
+     "short": "变著・将六平五",
+     "intro": "第 6 手红方后车平四弃车时，黑方若不吃车而走将六平五，红方前车沉底立刻绝杀。",
+     "end": "红方第 7 手车三进一直接绝杀。"
+    },
+    "en": {
+     "title": "Move 6 Black Alt: General 6 to 5 (Mate in 7)",
+     "short": "Alt · General to 5",
+     "intro": "If Black refuses the Chariot on move 6 with General 6 to 5, Chariot 3 advances 1 mates at once.",
+     "end": "Chariot 3 advances 1 delivers checkmate on move 7."
+    },
+    "vi": {
+     "title": "Biến Đen nước 6: Tướng 6 bình 5 (7 nước bí)",
+     "short": "Biến · Tướng bình 5",
+     "intro": "Nếu Đen không ăn Xe ở nước 6 mà đi Tướng 6 bình 5, Xe 3 tiến 1 chiếu bí ngay lập tức.",
+     "end": "Nước 7, Xe 3 tiến 1 chiếu bí ngay."
+    }
+   },
+   "moves": [
+    "g9f9",
+    "e9f9",
+    "g4g9",
+    "f9f8",
+    "g0g8",
+    "f8f7",
+    "g8g7",
+    "f7f8",
+    "g9g8",
+    "f8f9",
+    "g7f7",
+    "f9e9",
+    "g8g9"
+   ],
+   "plies": [
+    {
+     "tag": "only",
+     "note": "兵三平四。",
+     "i18n": {
+      "zh-CN": "兵三平四。",
+      "en": "Pawn 3 to 4.",
+      "vi": "Tốt 3 bình 4."
+     }
+    },
+    {
+     "tag": "reply",
+     "note": "將五平六。",
+     "i18n": {
+      "zh-CN": "将五平六。",
+      "en": "General 5 to 6.",
+      "vi": "Tướng 5 bình 6."
+     }
+    },
+    {
+     "tag": "only",
+     "note": "前車進五。",
+     "i18n": {
+      "zh-CN": "前车进五。",
+      "en": "Front Chariot advances 5.",
+      "vi": "Xe trước tiến 5."
+     }
+    },
+    {
+     "tag": "reply",
+     "note": "將六進一。",
+     "i18n": {
+      "zh-CN": "将六进一。",
+      "en": "General 6 advances 1.",
+      "vi": "Tướng 6 tiến 1."
+     }
+    },
+    {
+     "tag": "win",
+     "note": "後車進八。",
+     "i18n": {
+      "zh-CN": "后车进八。",
+      "en": "Rear Chariot advances 8.",
+      "vi": "Xe sau tiến 8."
+     }
+    },
+    {
+     "tag": "reply",
+     "note": "將六進一。",
+     "i18n": {
+      "zh-CN": "将六进一。",
+      "en": "General 6 advances 1.",
+      "vi": "Tướng 6 tiến 1."
+     }
+    },
+    {
+     "tag": "only",
+     "note": "後車退一。",
+     "i18n": {
+      "zh-CN": "后车退一。",
+      "en": "Rear Chariot retreats 1.",
+      "vi": "Xe sau thoái 1."
+     }
+    },
+    {
+     "tag": "reply",
+     "note": "將六退一。",
+     "i18n": {
+      "zh-CN": "将六退一。",
+      "en": "General 6 retreats 1.",
+      "vi": "Tướng 6 thoái 1."
+     }
+    },
+    {
+     "tag": "win",
+     "note": "前車退一。",
+     "i18n": {
+      "zh-CN": "前车退一。",
+      "en": "Front Chariot retreats 1.",
+      "vi": "Xe trước thoái 1."
+     }
+    },
+    {
+     "tag": "reply",
+     "note": "將六退一。",
+     "i18n": {
+      "zh-CN": "将六退一。",
+      "en": "General 6 retreats 1.",
+      "vi": "Tướng 6 thoái 1."
+     }
+    },
+    {
+     "tag": "win",
+     "note": "後車平四棄車叫將。",
+     "i18n": {
+      "zh-CN": "后车平四弃车叫将。",
+      "en": "Rear Chariot to 4 with check.",
+      "vi": "Xe sau bình 4 chiếu."
+     }
+    },
+    {
+     "tag": "reply",
+     "note": "黑方改走將六平五躲回中路。",
+     "i18n": {
+      "zh-CN": "黑方改走将六平五躲回中路。",
+      "en": "Black sidesteps with General 6 to 5.",
+      "vi": "Đen tránh về giữa bằng Tướng 6 bình 5."
+     }
+    },
+    {
+     "tag": "only",
+     "note": "車三進一直接絕殺！紅雙車一上一下鎖死底線與三樓。",
+     "i18n": {
+      "zh-CN": "车三进一直接绝杀！红双车一上一下锁死底线与三楼。",
+      "en": "Chariot 3 advances 1 — immediate checkmate!",
+      "vi": "Xe 3 tiến 1 chiếu bí ngay lập tức!"
+     }
+    }
+   ]
+  },
+  {
+   "id": "trap_king",
+   "title": "起手陷阱：帥五平四（黑方 4 步反殺）",
+   "short": "陷阱・帥五平四",
+   "kind": "trap",
+   "intro": "開局 39 種合法著法中，帥五平四是除唯一勝著外唯一不會一步被殺的走法，但被動避殺後黑方 4 步反殺。",
+   "end": "黑方前卒進一絕殺。",
+   "i18n": {
+    "zh-CN": {
+     "title": "起手陷阱：帅五平四（黑方 4 步反杀）",
+     "short": "陷阱・帅五平四",
+     "intro": "开局 39 种合法著法中，帅五平四是除唯一胜著外唯一不会一步被杀的走法，但被动避杀后黑方 4 步反杀。",
+     "end": "黑方前卒进一绝杀。"
+    },
+    "en": {
+     "title": "Opening Trap: General 5 to 4 (Black mates in 4)",
+     "short": "Trap · Passive King",
+     "intro": "General 5 to 4 is the only other opening move that avoids mate in 1, yet Black mates in 4.",
+     "end": "Black's Front Pawn advances 1 delivers checkmate."
+    },
+    "vi": {
+     "title": "Bẫy khai cuộc: Tướng 5 bình 4 (Đen sát 4 nước)",
+     "short": "Bẫy · Tránh Tướng",
+     "intro": "Tướng 5 bình 4 là nước duy nhất khác không bị bí ngay, nhưng Đen vẫn chiếu bí trong 4 nước.",
+     "end": "Tốt trước tiến 1 chiếu bí."
+    }
+   },
+   "moves": [
+    "e0f0",
+    "c1c0",
+    "e4e0",
+    "d1e1",
+    "g9f9",
+    "e8f9",
+    "g4a4",
+    "e1e0"
+   ],
+   "plies": [
+    {
+     "s": "mate -4",
+     "d": 30,
+     "tag": "blunder",
+     "note": "帥五平四躲開中路，雖躲過一步殺，但把先手拱手讓人（黑方 4 步殺）。",
+     "i18n": {
+      "zh-CN": "帅五平四躲开中路，虽躲过一步杀，但把先手拱手让人（黑方 4 步杀）。",
+      "en": "General 5 to 4 avoids mate in 1, but surrenders the initiative; Black mates in 4.",
+      "vi": "Tướng 5 bình 4 tránh bị bí 1 nước nhưng mất tiên thủ; Đen sát trong 4 nước."
+     }
+    },
+    {
+     "tag": "reply",
+     "note": "車三進一沉底叫將。",
+     "i18n": {
+      "zh-CN": "车三进一沉底叫将。",
+      "en": "Chariot 3 advances 1 with check.",
+      "vi": "Xe 3 tiến 1 chiếu."
+     }
+    },
+    {
+     "tag": "blunder",
+     "note": "炮五退四被迫墊炮。",
+     "i18n": {
+      "zh-CN": "炮五退四被迫垫炮。",
+      "en": "Cannon 5 retreats 4 to block.",
+      "vi": "Pháo 5 thoái 4 chắn chiếu."
+     }
+    },
+    {
+     "tag": "reply",
+     "note": "卒四平五進逼九宮。",
+     "i18n": {
+      "zh-CN": "卒四平五进逼九宫。",
+      "en": "Pawn 4 to 5 closes in.",
+      "vi": "Tốt 4 bình 5 áp sát."
+     }
+    },
+    {
+     "tag": "blunder",
+     "note": "兵三平四此時反擊已慢。",
+     "i18n": {
+      "zh-CN": "兵三平四此时反击已慢。",
+      "en": "Pawn 3 to 4 is now too late.",
+      "vi": "Tốt 3 bình 4 lúc này đã muộn."
+     }
+    },
+    {
+     "tag": "reply",
+     "note": "士五退六吃兵。",
+     "i18n": {
+      "zh-CN": "士五退六吃兵。",
+      "en": "Advisor 5 retreats to 6.",
+      "vi": "Sĩ 5 thoái 6 ăn Tốt."
+     }
+    },
+    {
+     "tag": "blunder",
+     "note": "前車平九無力回天。",
+     "i18n": {
+      "zh-CN": "前车平九无力回天。",
+      "en": "Front Chariot to 9 cannot save Red.",
+      "vi": "Xe trước bình 9 không cứu nổi."
+     }
+    },
+    {
+     "tag": "reply",
+     "note": "前卒進一絕殺！",
+     "i18n": {
+      "zh-CN": "前卒进一绝杀！",
+      "en": "Front Pawn advances 1 — checkmate!",
+      "vi": "Tốt trước tiến 1 chiếu bí!"
+     }
+    }
+   ]
+  },
+  {
+   "id": "trap_mate1",
+   "title": "起手一步被殺示例：炮五平八（37 種走法皆敗）",
+   "short": "一步被殺・炮五平八",
+   "kind": "trap",
+   "intro": "開局 39 種合法著法中，37 種走完立刻被黑方車三進一一步絕殺。",
+   "end": "黑方車三進一一步絕殺。",
+   "i18n": {
+    "zh-CN": {
+     "title": "起手一步被杀示例：炮五平八（37 种走法皆败）",
+     "short": "一步被杀・炮五平八",
+     "intro": "开局 39 种合法著法中，37 种走完立刻被黑方车三进一一步绝杀。",
+     "end": "黑方车三进一一步绝杀。"
+    },
+    "en": {
+     "title": "Mate-in-1 Example: Cannon 5 to 8 (37 moves lose at once)",
+     "short": "Mated in 1",
+     "intro": "37 of Red's 39 opening moves lose immediately to Chariot 3 advances 1.",
+     "end": "Chariot 3 advances 1 is immediate checkmate."
+    },
+    "vi": {
+     "title": "Ví dụ bị bí 1 nước: Pháo 5 bình 8 (37 nước thua ngay)",
+     "short": "Bị bí ngay",
+     "intro": "37 trong 39 nước đầu của Đỏ thua ngay trước Xe 3 tiến 1.",
+     "end": "Xe 3 tiến 1 chiếu bí ngay lập tức."
+    }
+   },
+   "moves": [
+    "e4b4",
+    "c1c0"
+   ],
+   "plies": [
+    {
+     "s": "mate -1",
+     "d": 30,
+     "tag": "blunder",
+     "note": "炮五平八沒有叫將，立刻被黑方絕殺（37 種一步被殺走法之一）。",
+     "i18n": {
+      "zh-CN": "炮五平八没有叫将，立刻被黑方绝杀（37 种一步被杀走法之一）。",
+      "en": "Cannon 5 to 8 gives no check and loses at once.",
+      "vi": "Pháo 5 bình 8 không chiếu và thua ngay."
+     }
+    },
+    {
+     "tag": "reply",
+     "note": "車三進一直接絕殺！",
+     "i18n": {
+      "zh-CN": "车三进一直接绝杀！",
+      "en": "Chariot 3 advances 1 — checkmate!",
+      "vi": "Xe 3 tiến 1 chiếu bí!"
+     }
+    }
+   ]
+  }
+ ],
+ "branches": [
+  {
+   "line": "main",
+   "ply": 0,
+   "title": "起手 39 選 1",
+   "i18n": {
+    "zh-CN": "起手 39 选 1",
+    "en": "Move 1: 1 out of 39",
+    "vi": "Nước 1: 1 chọn 39"
+   },
+   "options": [
+    {
+     "line": "main",
+     "outcome": "唯一勝著・9 步殺",
+     "tone": "good",
+     "i18n": {
+      "zh-CN": "唯一胜著・9 步杀",
+      "en": "Only win · Mate in 9",
+      "vi": "Thắng duy nhất · 9 nước"
+     }
+    },
+    {
+     "line": "trap_king",
+     "outcome": "避殺・黑方 4 步殺",
+     "tone": "bad",
+     "i18n": {
+      "zh-CN": "避杀・黑方 4 步杀",
+      "en": "Passive · Black in 4",
+      "vi": "Tránh · Đen sát 4 nước"
+     }
+    },
+    {
+     "line": "trap_mate1",
+     "outcome": "一步被殺（37 步皆敗）",
+     "tone": "bad",
+     "i18n": {
+      "zh-CN": "一步被杀（37 步皆败）",
+      "en": "Mated in 1 (37 moves)",
+      "vi": "Bị bí ngay (37 nước)"
+     }
+    }
+   ]
+  },
+  {
+   "line": "main",
+   "ply": 11,
+   "title": "第 6 手黑方兩種應著",
+   "i18n": {
+    "zh-CN": "第 6 手黑方两种应著",
+    "en": "Move 6: Black's 2 replies",
+    "vi": "Nước 6: 2 cách đỡ của Đen"
+   },
+   "options": [
+    {
+     "line": "main",
+     "outcome": "吃車・紅 9 步殺",
+     "tone": "good",
+     "i18n": {
+      "zh-CN": "吃车・红 9 步杀",
+      "en": "Captures · Mate in 9",
+      "vi": "Ăn Xe · Đỏ bí 9 nước"
+     }
+    },
+    {
+     "line": "alt_king6",
+     "outcome": "回中・一步被殺",
+     "tone": "warn",
+     "i18n": {
+      "zh-CN": "回中・一步被杀",
+      "en": "To center · Mated in 1",
+      "vi": "Về giữa · Bị bí ngay"
+     }
+    }
+   ]
+  },
+  {
+   "line": "main",
+   "ply": 12,
+   "title": "第 7 手紅方兩種勝法",
+   "i18n": {
+    "zh-CN": "第 7 手红方两种胜法",
+    "en": "Move 7: Engine vs Classical",
+    "vi": "Nước 7: Nước máy vs Cổ phổ"
+   },
+   "options": [
+    {
+     "line": "main",
+     "outcome": "炮一平四・9 步殺",
+     "tone": "good",
+     "i18n": {
+      "zh-CN": "炮一平四・9 步杀",
+      "en": "Cannon · Mate in 9",
+      "vi": "Pháo 1 bình 4 · 9 nước"
+     }
+    },
+    {
+     "line": "book",
+     "outcome": "古譜棄車・9 步殺",
+     "tone": "good",
+     "i18n": {
+      "zh-CN": "古谱弃车・9 步杀",
+      "en": "Classical · Mate in 9",
+      "vi": "Cổ phổ thí Xe · 9 nước"
+     }
+    }
+   ]
+  }
+ ]
+}

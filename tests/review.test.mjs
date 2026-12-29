@@ -138,3 +138,13 @@ test("V5.31 Batch 1 reviews (mingxiu/jianggong/liqing/xiliu/zhanru): legal mate,
     { slug: "zhanru", ids: ["main", "book", "alt_adv", "trap_r2", "trap_mate1"], lens: [11, 11, 9, 8, 2], branches: 4 },
   ]);
 });
+
+test("V5.32 Batch 2 reviews (jingzhong/qianhou/qunshu/sanxian/sanqing): legal mate, all notes, 4 languages, no brand names", () => {
+  assertReviewBatch([
+    { slug: "jingzhong", ids: ["main", "alt_king1", "trap_pawn", "trap_horse", "trap_mate1"], lens: [9, 3, 14, 10, 2], branches: 2 },
+    { slug: "qianhou", ids: ["main", "alt_king2", "trap_mate1"], lens: [11, 5, 2], branches: 2 },
+    { slug: "qunshu", ids: ["main", "alt_rook2", "trap_rook", "trap_cannon", "trap_mate1"], lens: [13, 7, 10, 4, 2], branches: 2 },
+    { slug: "sanxian", ids: ["main", "alt_adv1", "trap_r7", "trap_mate1"], lens: [13, 3, 14, 2], branches: 2 },
+    { slug: "sanqing", ids: ["main", "book", "alt_king6", "trap_king", "trap_mate1"], lens: [17, 17, 13, 8, 2], branches: 3 },
+  ]);
+});
