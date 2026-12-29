@@ -13,7 +13,7 @@ import {
   dict,
   puzzleText,
   applyPageI18n,
-} from "./i18n.js?v=v5.27";
+} from "./i18n.js?v=v5.28";
 
 const LOCAL_FB_KEY = "gupu-yisha:local-feedback";
 const PUZZLE_SLUGS = [

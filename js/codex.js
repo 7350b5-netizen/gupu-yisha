@@ -363,6 +363,66 @@ export function sanqingCodexUnlockedBy(run) {
   return ids;
 }
 
+export const SANQI_CODEX_ENTRIES = [
+  { id: "instant", title: "一步秒殺", detail: "起手 49 種走法裡有 37 種，下一手就被黑方絕殺" },
+  { id: "trap", title: "誤中誘殺", detail: "起手「兵六進一」、「炮二進三」、「兵六平五」、「帥五平四」、「車六平四」、「車六平三」、「車三平四」、「車三退一」、「炮一平四」、「炮一平三」、「炮一平二」不會一步被殺，卻會被黑方 2 到 8 步反殺" },
+  { id: "attack", title: "連將進逼", detail: "起手叫將後，紅方以「兵六進一」等著法步步進逼，不讓黑將喘息" },
+  { id: "win", title: "三氣周瑜", detail: "最後「炮二平五」成殺，5 步之內將死黑方破局" },
+];
+export function sanqiCodexUnlockedBy(run) {
+  const u = run.redUcis || []; const end = run.end; const ids = [];
+  if (end === "black_win" && u.length === 1) ids.push("instant");
+  if (end === "black_win" && (u[0] === "d8d9" || u[0] === "h6h9" || u[0] === "d8e8" || u[0] === "e0f0" || u[0] === "d5f5" || u[0] === "d5g5" || u[0] === "g6f6" || u[0] === "g6g5" || u[0] === "i4f4" || u[0] === "i4g4" || u[0] === "i4h4")) ids.push("trap");
+  if (u[0] === "i4i9" && u[1] === "d8d9") ids.push("attack");
+  if (end === "red_win" && u[0] === "i4i9") ids.push("win");
+  return ids;
+}
+
+export const PINGMA_CODEX_ENTRIES = [
+  { id: "instant", title: "一步秒殺", detail: "起手 46 種走法裡有 44 種，下一手就被黑方絕殺" },
+  { id: "trap", title: "誤中誘殺", detail: "起手「馬三進四」不會一步被殺，卻會被黑方 5 步反殺" },
+  { id: "attack", title: "連將進逼", detail: "起手叫將後，紅方以「馬三進五」等著法步步進逼，不讓黑將喘息" },
+  { id: "win", title: "憑馬渡江", detail: "最後「炮九進一」成殺，5 步之內將死黑方破局" },
+];
+export function pingmaCodexUnlockedBy(run) {
+  const u = run.redUcis || []; const end = run.end; const ids = [];
+  if (end === "black_win" && u.length === 1) ids.push("instant");
+  if (end === "black_win" && (u[0] === "g4f6")) ids.push("trap");
+  if (u[0] === "f4d4" && u[1] === "g4e5") ids.push("attack");
+  if (end === "red_win" && u[0] === "f4d4") ids.push("win");
+  return ids;
+}
+
+export const QUNHU_CODEX_ENTRIES = [
+  { id: "instant", title: "一步秒殺", detail: "起手 39 種走法裡有 37 種，下一手就被黑方絕殺" },
+  { id: "trap", title: "誤中誘殺", detail: "起手「炮五平六」不會一步被殺，卻會被黑方 2 步反殺" },
+  { id: "attack", title: "連將進逼", detail: "起手叫將後，紅方以「馬二進四」等著法步步進逼，不讓黑將喘息" },
+  { id: "win", title: "群虎爭餐", detail: "最後「炮八進二」成殺，5 步之內將死黑方破局" },
+];
+export function qunhuCodexUnlockedBy(run) {
+  const u = run.redUcis || []; const end = run.end; const ids = [];
+  if (end === "black_win" && u.length === 1) ids.push("instant");
+  if (end === "black_win" && (u[0] === "e2d2")) ids.push("trap");
+  if (u[0] === "b8d8" && u[1] === "h8f9") ids.push("attack");
+  if (end === "red_win" && u[0] === "b8d8") ids.push("win");
+  return ids;
+}
+
+export const JINGXING_CODEX_ENTRIES = [
+  { id: "instant", title: "一步秒殺", detail: "起手 47 種走法裡有 44 種，下一手就被黑方絕殺" },
+  { id: "trap", title: "誤中誘殺", detail: "起手「馬八退六」、「馬八進六」不會一步被殺，卻會被黑方 3 到 7 步反殺" },
+  { id: "attack", title: "連將進逼", detail: "起手叫將後，紅方以「馬八退六」等著法步步進逼，不讓黑將喘息" },
+  { id: "win", title: "徑行自遂", detail: "最後「車九進五」成殺，8 步之內將死黑方破局" },
+];
+export function jingxingCodexUnlockedBy(run) {
+  const u = run.redUcis || []; const end = run.end; const ids = [];
+  if (end === "black_win" && u.length === 1) ids.push("instant");
+  if (end === "black_win" && (u[0] === "b8d7" || u[0] === "b8d9")) ids.push("trap");
+  if (u[0] === "d6d8" && u[1] === "b8d7") ids.push("attack");
+  if (end === "red_win" && u[0] === "d6d8") ids.push("win");
+  return ids;
+}
+
 export const PAODA_CODEX_ENTRIES = [
   { id: "instant", title: "一步秒殺", detail: "起手 15 種走法裡有 13 種，下一手就被黑方絕殺" },
   { id: "bottom", title: "炮打底車", detail: "起手「炮四退八」打底下的車，黑方將四進一，10 步被殺" },
