@@ -423,6 +423,21 @@ export function jingxingCodexUnlockedBy(run) {
   return ids;
 }
 
+export const JINMEN_CODEX_ENTRIES = [
+  { id: "instant", title: "一步秒殺", detail: "起手 38 種走法裡有 35 種，下一手就被黑方絕殺" },
+  { id: "trap", title: "誤中誘殺", detail: "起手「炮八進三」、「車九平五」不會一步被殺，卻會被黑方 2 到 8 步反殺" },
+  { id: "attack", title: "連將進逼", detail: "起手叫將後，紅方以「炮八進三」等著法步步進逼，不讓黑將喘息" },
+  { id: "win", title: "金門待漏", detail: "最後「車九平五」成殺，6 步之內將死黑方破局" },
+];
+export function jinmenCodexUnlockedBy(run) {
+  const u = run.redUcis || []; const end = run.end; const ids = [];
+  if (end === "black_win" && u.length === 1) ids.push("instant");
+  if (end === "black_win" && (u[0] === "b6b9" || u[0] === "a8e8")) ids.push("trap");
+  if (u[0] === "i8i9" && u[1] === "b6b9") ids.push("attack");
+  if (end === "red_win" && u[0] === "i8i9") ids.push("win");
+  return ids;
+}
+
 export const PAODA_CODEX_ENTRIES = [
   { id: "instant", title: "一步秒殺", detail: "起手 15 種走法裡有 13 種，下一手就被黑方絕殺" },
   { id: "bottom", title: "炮打底車", detail: "起手「炮四退八」打底下的車，黑方將四進一，10 步被殺" },

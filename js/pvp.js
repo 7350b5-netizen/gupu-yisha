@@ -2,7 +2,7 @@
  * V5.24: 雙人即時開房約戰（大盤＋13局古譜殘局・房主風格同步・免登入匿名重連・旁觀觀戰・公開擂台與隨機配對）
  */
 import { getTheme, setTheme, preloadThemeAssets, getPieceHref, hasPieceSet, THEMES } from "./themes.js?v=v5.25";
-import { getLang, onLangChange } from "./i18n.js?v=v5.28";
+import { getLang, onLangChange } from "./i18n.js?v=v5.29";
 import { GLYPH, Position, parseSq, pieceColor, sqName } from "./xiangqi.js";
 import { playCapture, playCheck, playClick, playLoss, playWin } from "./sfx.js?v=v5.4";
 
@@ -33,6 +33,7 @@ const PUZZLE_CATALOG = [
   { slug: "pingma",         "zh-TW": "憑馬渡江",   "zh-CN": "凭马渡江",   en: "Crossing the River on Horseback",  vi: "Bằng Mã Độ Giang" },
   { slug: "qunhu",          "zh-TW": "群虎爭餐",   "zh-CN": "群虎争餐",   en: "Tigers Vying for Prey",  vi: "Quần Hổ Tranh Xan" },
   { slug: "jingxing",       "zh-TW": "徑行自遂",   "zh-CN": "径行自遂",   en: "Acting on One's Own Course",  vi: "Kính Hành Tự Toại" },
+  { slug: "jinmen",         "zh-TW": "金門待漏",   "zh-CN": "金门待漏",   en: "Waiting at the Golden Gate",  vi: "Kim Môn Đãi Lậu" },
   { slug: "paoda",         "zh-TW": "炮打兩狼關", "zh-CN": "炮打两狼关", en: "Cannon at Twin-Wolf Pass", vi: "Pháo Đả Lưỡng Lang Quan" },
   { slug: "xiaozhengdong", "zh-TW": "小征東",     "zh-CN": "小征东",     en: "Little Eastern Campaign", vi: "Tiểu Chinh Đông" },
   { slug: "dazhengxi",     "zh-TW": "大征西",     "zh-CN": "大征西",     en: "Great Western Campaign", vi: "Đại Chinh Tây" },
@@ -51,7 +52,7 @@ const I18N = {
     createTitle: "開設新房間",
     modeLabel: "對戰模式",
     modeFull: "江湖全盤（大盤）",
-    modePuzzle: "古譜殘局（27 局）",
+    modePuzzle: "古譜殘局（28 局）",
     puzzleLabel: "選擇古譜殘局",
     timeLabel: "每步限時",
     sec: "秒",
@@ -130,7 +131,7 @@ const I18N = {
     createTitle: "开设新房间",
     modeLabel: "对战模式",
     modeFull: "江湖全盘（大盘）",
-    modePuzzle: "古谱残局（27 局）",
+    modePuzzle: "古谱残局（28 局）",
     puzzleLabel: "选择古谱残局",
     timeLabel: "每步限时",
     sec: "秒",
@@ -209,7 +210,7 @@ const I18N = {
     createTitle: "Create a Room",
     modeLabel: "Battle Mode",
     modeFull: "Full Board",
-    modePuzzle: "Classic Endgame (27)",
+    modePuzzle: "Classic Endgame (28)",
     puzzleLabel: "Choose Endgame",
     timeLabel: "Time per Move",
     sec: "s",
@@ -288,7 +289,7 @@ const I18N = {
     createTitle: "Tạo phòng mới",
     modeLabel: "Chế độ đấu",
     modeFull: "Toàn bàn",
-    modePuzzle: "Cờ thế cổ (27 ván)",
+    modePuzzle: "Cờ thế cổ (28 ván)",
     puzzleLabel: "Chọn cờ thế",
     timeLabel: "Giới hạn mỗi nước",
     sec: "giây",

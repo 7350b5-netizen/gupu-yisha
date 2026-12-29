@@ -19,10 +19,10 @@ const DATE = "2026-12-29";
 
 const GROUPS = [
   { key: "draw", label: "紅先和", note: "紅方先行，目標是守住和棋。", slugs: ["qixing", "qiuyin", "yema", "qianli", "paoda", "xiaozhengdong", "dazhengxi"] },
-  { key: "win", label: "紅先勝", note: "紅方先行，只有將死黑方才算破局。", slugs: ["kaichuang", "cema", "beishui", "luohua", "mingxiu", "jianggong", "liqing", "xiliu", "zhanru", "jingzhong", "qianhou", "qunshu", "sanxian", "sanqing", "sanqi", "pingma", "qunhu", "jingxing"] },
+  { key: "win", label: "紅先勝", note: "紅方先行，只有將死黑方才算破局。", slugs: ["kaichuang", "cema", "beishui", "luohua", "mingxiu", "jianggong", "liqing", "xiliu", "zhanru", "jingzhong", "qianhou", "qunshu", "sanxian", "sanqing", "sanqi", "pingma", "qunhu", "jingxing", "jinmen"] },
   { key: "survive", label: "紅先黑勝", note: "古譜與引擎都判紅方必輸，挑戰紅方能撐幾回合。", slugs: ["hongmen", "huoshao"] },
 ];
-const SIMP = { qixing: "七星聚会", qiuyin: "蚯蚓降龙", yema: "野马操田", qianli: "千里独行", paoda: "炮打两狼关", xiaozhengdong: "小征东", dazhengxi: "大征西", kaichuang: "开窗邀月", cema: "策马入城", beishui: "背水战胜", luohua: "落花流水", mingxiu: "明修栈道", jianggong: "姜公钓渭", liqing: "立倾敌国", xiliu: "细柳屯兵", zhanru: "战如烈火", jingzhong: "精忠报国", qianhou: "前后绝伦", qunshu: "群鼠争穴", sanxian: "三献刖足", sanqing: "三请诸葛", sanqi: "三气周瑜", pingma: "凭马渡江", qunhu: "群虎争餐", jingxing: "径行自遂", hongmen: "鸿门宴", huoshao: "火烧连营" };
+const SIMP = { qixing: "七星聚会", qiuyin: "蚯蚓降龙", yema: "野马操田", qianli: "千里独行", paoda: "炮打两狼关", xiaozhengdong: "小征东", dazhengxi: "大征西", kaichuang: "开窗邀月", cema: "策马入城", beishui: "背水战胜", luohua: "落花流水", mingxiu: "明修栈道", jianggong: "姜公钓渭", liqing: "立倾敌国", xiliu: "细柳屯兵", zhanru: "战如烈火", jingzhong: "精忠报国", qianhou: "前后绝伦", qunshu: "群鼠争穴", sanxian: "三献刖足", sanqing: "三请诸葛", sanqi: "三气周瑜", pingma: "凭马渡江", qunhu: "群虎争餐", jingxing: "径行自遂", jinmen: "金门待漏", hongmen: "鸿门宴", huoshao: "火烧连营" };
 
 const rd = async (p) => JSON.parse(await readFile(join(root, p), "utf8"));
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

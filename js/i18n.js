@@ -783,6 +783,36 @@ jingzhong: {
       story: "Trích từ Thích Tình Nhã Thú (1570), Quyển 2 Cục 104 (tóm tắt cổ phổ: thí Xe, Mã Pháo thắng). Trong 47 nước đi đầu có 44 nước bị chiếu bí ngay; chỉ 1 nước thắng trong 8 nước. Sau khi Đỏ thí một Xe, Mã liên tục chiếu Tướng Đen, cuối cùng Xe còn lại chiếu bí.",
     },
   },
+  jinmen: {
+    "zh-TW": {
+      title: "金門待漏",
+      sub: "適情雅趣・紅先勝",
+      goal: "紅先 38 種走法，35 種下一手就被殺。只有 1 手能贏：6 步之內將死黑方！",
+      source: "出處：明・隆慶四年（1570）《適情雅趣》卷二第 102 局",
+      story: "「金門待漏」收錄於明代隆慶四年（1570）金陵徐芝編、會稽陳學禮校正的《適情雅趣》卷二第 102 局，古譜著法提要為「紅棄右車，炮兵勝」。「待漏」指古代百官在宮門外等候朝見。本局為紅先勝殺局：紅方起手 38 種走法裡有 35 種會一步被殺，只有 1 手能勝；紅方棄掉右邊的紅車後，最後由左邊的紅車成殺，6 步成殺。",
+    },
+    "zh-CN": {
+      title: "金门待漏",
+      sub: "适情雅趣・红先胜",
+      goal: "红先 38 种走法，35 种下一手就被杀。只有 1 手能赢：6 步之内将死黑方！",
+      source: "出处：明・隆庆四年（1570）《适情雅趣》卷二第 102 局",
+      story: "“金门待漏”收录于明代隆庆四年（1570）金陵徐芝编、会稽陈学礼校正的《适情雅趣》卷二第 102 局，古谱著法提要为“红弃右车，炮兵胜”。“待漏”指古代百官在宫门外等候朝见。本局为红先胜杀局：红方起手 38 种走法里有 35 种会一步被杀，只有 1 手能胜；红方弃掉右边的红车后，最后由左边的红车成杀，6 步成杀。",
+    },
+    en: {
+      title: "Waiting at the Golden Gate (金門待漏)",
+      sub: "Shiqing Yaqu (1570) · Red to Win",
+      goal: "38 legal first moves—35 lose on the next move. Only 1 move wins: force checkmate within 6 moves!",
+      source: "Source: Shiqing Yaqu, Vol. 2 No. 102 (1570, Ming Dynasty)",
+      story: "From Shiqing Yaqu (1570), Vol. 2 No. 102 (original summary: Red sacrifices the right Chariot; Cannon and Soldier win). \"Waiting for the clepsydra\" refers to officials waiting outside the palace gate for an audience. Out of 38 opening moves, 35 lose immediately; only 1 move wins. After Red gives up the right-hand Chariot, the left-hand Chariot finishes within 6 moves.",
+    },
+    vi: {
+      title: "Kim Môn Đãi Lậu (金門待漏)",
+      sub: "Thích Tình Nhã Thú · Đỏ đi trước thắng",
+      goal: "38 nước đi đầu—35 nước thua ngay ở nước kế tiếp. Chỉ 1 nước thắng: chiếu bí Đen trong 6 nước!",
+      source: "Điển tích: Thích Tình Nhã Thú, Quyển 2 Cục 102 (1570, đời Minh)",
+      story: "Trích từ Thích Tình Nhã Thú (1570), Quyển 2 Cục 102 (tóm tắt cổ phổ: Đỏ thí Xe bên phải, Pháo Tốt thắng). 「Đãi lậu」 chỉ việc quan lại thời xưa chờ ngoài cửa cung để vào chầu. Trong 38 nước đi đầu có 35 nước bị chiếu bí ngay; chỉ 1 nước thắng trong 6 nước. Sau khi Đỏ thí Xe bên phải, Xe bên trái chiếu bí.",
+    },
+  },
   paoda: {
     "zh-TW": {
       title: "炮打兩狼關",
@@ -1018,7 +1048,7 @@ export const UI_STRINGS = {
     resultCodex: "查看陷阱圖鑑",
     // About SEO section
     aboutTitle: "關於古譜一殺",
-    aboutP1: "《古譜一殺》是免費、免安裝的線上象棋古譜殘局遊戲，用手機或電腦的瀏覽器打開就能直接挑戰。目前收錄 27 局名局，包括江湖四大名局《七星聚會》《蚯蚓降龍》《野馬操田》《千里獨行》，每局都附出典與典故；各局著法經引擎逐手驗證。你執紅先行，在看似處處是陷阱的古譜局面裡，找出那一步活路。",
+    aboutP1: "《古譜一殺》是免費、免安裝的線上象棋古譜殘局遊戲，用手機或電腦的瀏覽器打開就能直接挑戰。目前收錄 28 局名局，包括江湖四大名局《七星聚會》《蚯蚓降龍》《野馬操田》《千里獨行》，每局都附出典與典故；各局著法經引擎逐手驗證。你執紅先行，在看似處處是陷阱的古譜局面裡，找出那一步活路。",
     aboutP2Prefix: "想從開局下一整盤，可以到 ",
     aboutP2Link: "江湖對弈",
     aboutP2Suffix: "。",
@@ -1082,7 +1112,7 @@ export const UI_STRINGS = {
       },
       {
         q: "目前收錄哪些經典古譜棋局？",
-        a: "目前收錄 27 局明清與江湖名局：江湖四大名局《七星聚會》《蚯蚓降龍》《野馬操田》《千里獨行》、江湖八大排局《炮打兩狼關》《小征東》《大征西》、明代《適情雅趣》的《開窗邀月》《策馬入城》《背水戰勝》《落花流水》《明修棧道》《姜公釣渭》《立傾敵國》《細柳屯兵》《戰如烈火》《精忠報國》《前後絕倫》《群鼠爭穴》《三獻刖足》《三請諸葛》《三氣周瑜》《憑馬渡江》《群虎爭餐》《徑行自遂》，以及《鴻門宴》《火燒連營》，每局皆附出典與典故。",
+        a: "目前收錄 28 局明清與江湖名局：江湖四大名局《七星聚會》《蚯蚓降龍》《野馬操田》《千里獨行》、江湖八大排局《炮打兩狼關》《小征東》《大征西》、明代《適情雅趣》的《開窗邀月》《策馬入城》《背水戰勝》《落花流水》《明修棧道》《姜公釣渭》《立傾敵國》《細柳屯兵》《戰如烈火》《精忠報國》《前後絕倫》《群鼠爭穴》《三獻刖足》《三請諸葛》《三氣周瑜》《憑馬渡江》《群虎爭餐》《徑行自遂》《金門待漏》，以及《鴻門宴》《火燒連營》，每局皆附出典與典故。",
       },
       {
         q: "棋局的著法有經過驗證嗎？",
@@ -1180,7 +1210,7 @@ export const UI_STRINGS = {
     rematch: "不服，再战一次",
     resultCodex: "查看陷阱图鉴",
     aboutTitle: "关于古谱一杀",
-    aboutP1: "《古谱一杀》是免费、免安装的在线象棋古谱残局游戏，用手机或电脑的浏览器打开就能直接挑战。目前收录 27 局名局，包括江湖四大名局《七星聚会》《蚯蚓降龙》《野马操田》《千里独行》，每局都附出典与典故；各局着法经引擎逐手验证。你执红先行，在看似处处是陷阱的古谱局面里，找出那一步活路。",
+    aboutP1: "《古谱一杀》是免费、免安装的在线象棋古谱残局游戏，用手机或电脑的浏览器打开就能直接挑战。目前收录 28 局名局，包括江湖四大名局《七星聚会》《蚯蚓降龙》《野马操田》《千里独行》，每局都附出典与典故；各局着法经引擎逐手验证。你执红先行，在看似处处是陷阱的古谱局面里，找出那一步活路。",
     aboutP2Prefix: "想从开局下一整盘，可以到 ",
     aboutP2Link: "江湖对弈",
     aboutP2Suffix: "。",
@@ -1242,7 +1272,7 @@ export const UI_STRINGS = {
       },
       {
         q: "目前收录哪些经典古谱棋局？",
-        a: "目前收录 27 局明清与江湖名局：江湖四大名局《七星聚会》《蚯蚓降龙》《野马操田》《千里独行》、江湖八大排局《炮打两狼关》《小征东》《大征西》、明代《适情雅趣》的《开窗邀月》《策马入城》《背水战胜》《落花流水》《明修栈道》《姜公钓渭》《立倾敌国》《细柳屯兵》《战如烈火》《精忠报国》《前后绝伦》《群鼠争穴》《三献刖足》《三请诸葛》《三气周瑜》《凭马渡江》《群虎争餐》《径行自遂》，以及《鸿门宴》《火烧连营》，每局皆附出典与典故。",
+        a: "目前收录 28 局明清与江湖名局：江湖四大名局《七星聚会》《蚯蚓降龙》《野马操田》《千里独行》、江湖八大排局《炮打两狼关》《小征东》《大征西》、明代《适情雅趣》的《开窗邀月》《策马入城》《背水战胜》《落花流水》《明修栈道》《姜公钓渭》《立倾敌国》《细柳屯兵》《战如烈火》《精忠报国》《前后绝伦》《群鼠争穴》《三献刖足》《三请诸葛》《三气周瑜》《凭马渡江》《群虎争餐》《径行自遂》《金门待漏》，以及《鸿门宴》《火烧连营》，每局皆附出典与典故。",
       },
       {
         q: "棋局的着法有经过验证吗？",
@@ -1340,7 +1370,7 @@ export const UI_STRINGS = {
     rematch: "Play Again",
     resultCodex: "View Trap Codex",
     aboutTitle: "About Gupu Yisha",
-    aboutP1: "Gupu Yisha is a free, no-install browser game for classic Chinese chess (Xiangqi) endgames. It features 27 Ming-Qing and Jianghu puzzles—including Seven Stars Gathering, Earthworm Tames the Dragon, Wild Horse Ploughs the Field, and Solitary Journey—each with historical lore and engine-verified move trees.",
+    aboutP1: "Gupu Yisha is a free, no-install browser game for classic Chinese chess (Xiangqi) endgames. It features 28 Ming-Qing and Jianghu puzzles—including Seven Stars Gathering, Earthworm Tames the Dragon, Wild Horse Ploughs the Field, and Solitary Journey—each with historical lore and engine-verified move trees.",
     aboutP2Prefix: "Want to play a full game from the opening? Try ",
     aboutP2Link: "Free-Play Match",
     aboutP2Suffix: ".",
@@ -1402,7 +1432,7 @@ export const UI_STRINGS = {
       },
       {
         q: "Which classic Xiangqi puzzles are included?",
-        a: "27 classic Ming-Qing and Jianghu endgames: the Four Great Endgames (Seven Stars Gathering, Earthworm Tames the Dragon, Wild Horse Ploughs the Field, Solitary Journey), Three of the Eight Great Puzzles (Twin Wolf Pass, Lesser Eastern Campaign, Grand Western Campaign), four Ming mates from Shiqing Yaqu (Open Window, Spur the Horse, Victory with Back to the Water, Falling Flowers and Flowing Water), plus Feast at Hong Gate and Burning the Connected Camps—each with historical lore.",
+        a: "28 classic Ming-Qing and Jianghu endgames: the Four Great Endgames (Seven Stars Gathering, Earthworm Tames the Dragon, Wild Horse Ploughs the Field, Solitary Journey), Three of the Eight Great Puzzles (Twin Wolf Pass, Lesser Eastern Campaign, Grand Western Campaign), four Ming mates from Shiqing Yaqu (Open Window, Spur the Horse, Victory with Back to the Water, Falling Flowers and Flowing Water), plus Feast at Hong Gate and Burning the Connected Camps—each with historical lore.",
       },
       {
         q: "Are the move lines verified?",

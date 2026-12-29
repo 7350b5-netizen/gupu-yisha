@@ -14,9 +14,9 @@ test("V5.24 PvP server rules: START_FEN has 44 legal opening moves & validates c
   assert.equal(pos.outcome(), null);
 });
 
-test("V5.24 PvP server rules: all 27 curated puzzles have valid Red-to-move FENs with legal moves", () => {
+test("V5.24 PvP server rules: all 28 curated puzzles have valid Red-to-move FENs with legal moves", () => {
   const slugs = Object.keys(PUZZLE_FENS);
-  assert.equal(slugs.length, 27);
+  assert.equal(slugs.length, 28);
   for (const slug of slugs) {
     const fen = PUZZLE_FENS[slug];
     assert.ok(fen && typeof fen === "string", `Missing FEN for ${slug}`);
