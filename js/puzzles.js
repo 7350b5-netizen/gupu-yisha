@@ -2,7 +2,7 @@
  * 古譜書庫：每盤棋一筆設定。網址 ?puzzle=<slug>（或完整 id）直接開那一盤；不帶參數開《七星聚會》。
  * 排行榜 / 全球累計用 id（qixing-juhui、qiuyin-xianglong、qianli-duxing…）分開計算，互不影響。
  */
-import { CODEX_ENTRIES, QIUYIN_CODEX_ENTRIES, QIANLI_CODEX_ENTRIES, YEMA_CODEX_ENTRIES, codexUnlockedBy, qiuyinCodexUnlockedBy, qianliCodexUnlockedBy, yemaCodexUnlockedBy, KAICHUANG_CODEX_ENTRIES, kaichuangCodexUnlockedBy, CEMA_CODEX_ENTRIES, cemaCodexUnlockedBy, BEISHUI_CODEX_ENTRIES, beishuiCodexUnlockedBy, LUOHUA_CODEX_ENTRIES, luohuaCodexUnlockedBy, MINGXIU_CODEX_ENTRIES, mingxiuCodexUnlockedBy, JIANGGONG_CODEX_ENTRIES, jianggongCodexUnlockedBy, LIQING_CODEX_ENTRIES, liqingCodexUnlockedBy, XILIU_CODEX_ENTRIES, xiliuCodexUnlockedBy, ZHANRU_CODEX_ENTRIES, zhanruCodexUnlockedBy, JINGZHONG_CODEX_ENTRIES, jingzhongCodexUnlockedBy, QIANHOU_CODEX_ENTRIES, qianhouCodexUnlockedBy, QUNSHU_CODEX_ENTRIES, qunshuCodexUnlockedBy, SANXIAN_CODEX_ENTRIES, sanxianCodexUnlockedBy, SANQING_CODEX_ENTRIES, sanqingCodexUnlockedBy, SANQI_CODEX_ENTRIES, sanqiCodexUnlockedBy, PINGMA_CODEX_ENTRIES, pingmaCodexUnlockedBy, QUNHU_CODEX_ENTRIES, qunhuCodexUnlockedBy, JINGXING_CODEX_ENTRIES, jingxingCodexUnlockedBy, JINMEN_CODEX_ENTRIES, jinmenCodexUnlockedBy, WEIZHEN_CODEX_ENTRIES, weizhenCodexUnlockedBy, MENGHU_CODEX_ENTRIES, menghuCodexUnlockedBy, FENGSHAN_CODEX_ENTRIES, fengshanCodexUnlockedBy, FANGMI_CODEX_ENTRIES, fangmiCodexUnlockedBy, XUEYE_CODEX_ENTRIES, xueyeCodexUnlockedBy, ZHIZAO_CODEX_ENTRIES, zhizaoCodexUnlockedBy, TUIXIAN_CODEX_ENTRIES, tuixianCodexUnlockedBy, YUANFEI_CODEX_ENTRIES, yuanfeiCodexUnlockedBy, DIYANG_CODEX_ENTRIES, diyangCodexUnlockedBy, CHUMU_CODEX_ENTRIES, chumuCodexUnlockedBy, PAODA_CODEX_ENTRIES, paodaCodexUnlockedBy, XIAOZHENGDONG_CODEX_ENTRIES, xiaozhengdongCodexUnlockedBy, DAZHENGXI_CODEX_ENTRIES, dazhengxiCodexUnlockedBy, HONGMEN_CODEX_ENTRIES, hongmenCodexUnlockedBy, HUOSHAO_CODEX_ENTRIES, huoshaoCodexUnlockedBy } from "./codex.js?v=v5.36";
+import { CODEX_ENTRIES, QIUYIN_CODEX_ENTRIES, QIANLI_CODEX_ENTRIES, YEMA_CODEX_ENTRIES, codexUnlockedBy, qiuyinCodexUnlockedBy, qianliCodexUnlockedBy, yemaCodexUnlockedBy, KAICHUANG_CODEX_ENTRIES, kaichuangCodexUnlockedBy, CEMA_CODEX_ENTRIES, cemaCodexUnlockedBy, BEISHUI_CODEX_ENTRIES, beishuiCodexUnlockedBy, LUOHUA_CODEX_ENTRIES, luohuaCodexUnlockedBy, MINGXIU_CODEX_ENTRIES, mingxiuCodexUnlockedBy, JIANGGONG_CODEX_ENTRIES, jianggongCodexUnlockedBy, LIQING_CODEX_ENTRIES, liqingCodexUnlockedBy, XILIU_CODEX_ENTRIES, xiliuCodexUnlockedBy, ZHANRU_CODEX_ENTRIES, zhanruCodexUnlockedBy, JINGZHONG_CODEX_ENTRIES, jingzhongCodexUnlockedBy, QIANHOU_CODEX_ENTRIES, qianhouCodexUnlockedBy, QUNSHU_CODEX_ENTRIES, qunshuCodexUnlockedBy, SANXIAN_CODEX_ENTRIES, sanxianCodexUnlockedBy, SANQING_CODEX_ENTRIES, sanqingCodexUnlockedBy, SANQI_CODEX_ENTRIES, sanqiCodexUnlockedBy, PINGMA_CODEX_ENTRIES, pingmaCodexUnlockedBy, QUNHU_CODEX_ENTRIES, qunhuCodexUnlockedBy, JINGXING_CODEX_ENTRIES, jingxingCodexUnlockedBy, JINMEN_CODEX_ENTRIES, jinmenCodexUnlockedBy, WEIZHEN_CODEX_ENTRIES, weizhenCodexUnlockedBy, MENGHU_CODEX_ENTRIES, menghuCodexUnlockedBy, FENGSHAN_CODEX_ENTRIES, fengshanCodexUnlockedBy, FANGMI_CODEX_ENTRIES, fangmiCodexUnlockedBy, XUEYE_CODEX_ENTRIES, xueyeCodexUnlockedBy, ZHIZAO_CODEX_ENTRIES, zhizaoCodexUnlockedBy, TUIXIAN_CODEX_ENTRIES, tuixianCodexUnlockedBy, YUANFEI_CODEX_ENTRIES, yuanfeiCodexUnlockedBy, DIYANG_CODEX_ENTRIES, diyangCodexUnlockedBy, CHUMU_CODEX_ENTRIES, chumuCodexUnlockedBy, XINGRONG_CODEX_ENTRIES, xingrongCodexUnlockedBy, ZAOBI_CODEX_ENTRIES, zaobiCodexUnlockedBy, MINMIAN_CODEX_ENTRIES, minmianCodexUnlockedBy, PIMA_CODEX_ENTRIES, pimaCodexUnlockedBy, YANCHE_CODEX_ENTRIES, yancheCodexUnlockedBy, PAODA_CODEX_ENTRIES, paodaCodexUnlockedBy, XIAOZHENGDONG_CODEX_ENTRIES, xiaozhengdongCodexUnlockedBy, DAZHENGXI_CODEX_ENTRIES, dazhengxiCodexUnlockedBy, HONGMEN_CODEX_ENTRIES, hongmenCodexUnlockedBy, HUOSHAO_CODEX_ENTRIES, huoshaoCodexUnlockedBy } from "./codex.js?v=v5.37";
 
 export const PUZZLES = {
   qixing: {
@@ -446,6 +446,71 @@ export const PUZZLES = {
     review: "./data/chumu_review.json",
     codex: CHUMU_CODEX_ENTRIES,
     unlock: chumuCodexUnlockedBy,
+  },
+  xingrong: {
+    slug: "xingrong",
+    id: "xingrong-chuhao",
+    title: "興戎出好",
+    tree: "./data/xingrong_tree.json",
+    startFen: "2b1ka3/3Ra4/1c2b3c/N8/R8/6B2/4C1r2/C8/4Ap1n1/3AK4 w - - 0 1",
+    keyMoveCn: "車六進一",
+    goal: "win",
+    youtubeUrl: "",
+    review: "./data/xingrong_review.json",
+    codex: XINGRONG_CODEX_ENTRIES,
+    unlock: xingrongCodexUnlockedBy,
+  },
+  zaobi: {
+    slug: "zaobi",
+    id: "zaobi-touguang",
+    title: "鑿壁偷光",
+    tree: "./data/zaobi_tree.json",
+    startFen: "3a1k3/2R1a4/3cb1n2/1C2N4/2b1C3R/9/9/9/r1r2p3/4K4 w - - 0 1",
+    keyMoveCn: "馬五進三",
+    goal: "win",
+    youtubeUrl: "",
+    review: "./data/zaobi_review.json",
+    codex: ZAOBI_CODEX_ENTRIES,
+    unlock: zaobiCodexUnlockedBy,
+  },
+  minmian: {
+    slug: "minmian",
+    id: "minmian-tongxin",
+    title: "黽勉同心",
+    tree: "./data/minmian_tree.json",
+    startFen: "4ka3/3RaP1n1/6R2/9/4P4/6C2/9/9/2rrp4/c4K3 w - - 0 1",
+    keyMoveCn: "車六平五",
+    goal: "win",
+    youtubeUrl: "",
+    review: "./data/minmian_review.json",
+    codex: MINMIAN_CODEX_ENTRIES,
+    unlock: minmianCodexUnlockedBy,
+  },
+  pima: {
+    slug: "pima",
+    id: "pima-pinghu",
+    title: "匹馬平胡",
+    tree: "./data/pima_tree.json",
+    startFen: "3k1a1R1/9/2cab4/2n1R4/2b6/4P4/3N5/3CB4/1r1p4r/4K4 w - - 0 1",
+    keyMoveCn: "馬六進五",
+    goal: "win",
+    youtubeUrl: "",
+    review: "./data/pima_review.json",
+    codex: PIMA_CODEX_ENTRIES,
+    unlock: pimaCodexUnlockedBy,
+  },
+  yanche: {
+    slug: "yanche",
+    id: "yanche-kunji",
+    title: "鹽車困驥",
+    tree: "./data/yanche_tree.json",
+    startFen: "2bk1a3/9/3a5/7N1/9/9/C7C/1p7/1np2p1r1/4K4 w - - 0 1",
+    keyMoveCn: "炮一進六",
+    goal: "win",
+    youtubeUrl: "",
+    review: "./data/yanche_review.json",
+    codex: YANCHE_CODEX_ENTRIES,
+    unlock: yancheCodexUnlockedBy,
   },
   paoda: {
     slug: "paoda",

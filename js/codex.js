@@ -603,6 +603,96 @@ export function chumuCodexUnlockedBy(run) {
   return ids;
 }
 
+export const XINGRONG_CODEX_ENTRIES = [
+  { id: "instant", title: "一步秒殺", detail: "起手 52 種走法裡有 40 種，下一手就被黑方絕殺" },
+  { id: "trap", title: "誤中誘殺", detail: "起手「車六平五」、「炮九平八」、「炮九平七」、「車九平八」等不會一步被殺，卻會被黑方 2 到 3 步反殺" },
+  { id: "attack", title: "連將進逼", detail: "起手叫將後，紅方以「車九平六」等著法步步進逼，不讓黑將喘息" },
+  { id: "win", title: "5步絕殺", detail: "紅方起手唯一勝著「車六進一」，以「車六進四」等手在 5 步內將死黑方" },
+];
+
+export function xingrongCodexUnlockedBy(run) {
+  const u = run.redUcis || [];
+  const end = run.end;
+  const ids = [];
+  if (end === "black_win" && u.length === 1) ids.push("instant");
+  if (end === "black_win" && (u[0] === "d8e8" || u[0] === "a2b2" || u[0] === "a2c2" || u[0] === "a5b5" || u[0] === "a5c5" || u[0] === "d8b8" || u[0] === "d8c8" || u[0] === "e1f0" || u[0] === "e3b3" || u[0] === "e3c3" || u[0] === "g4e2")) ids.push("trap");
+  if (u[0] === "d8d9" && u[1] === "a5d5") ids.push("attack");
+  if (end === "red_win") ids.push("win");
+  return ids;
+}
+
+export const ZAOBI_CODEX_ENTRIES = [
+  { id: "instant", title: "一步秒殺", detail: "起手 46 種走法裡有 41 種，下一手就被黑方絕殺" },
+  { id: "trap", title: "誤中誘殺", detail: "起手「炮八進三」、「車一平四」、「車一進四」、「車七退三」不會一步被殺，卻會被黑方 2 到 5 步反殺" },
+  { id: "attack", title: "連將進逼", detail: "起手叫將後，紅方以「車一平四」等著法步步進逼，不讓黑將喘息" },
+  { id: "win", title: "6步絕殺", detail: "紅方起手唯一勝著「馬五進三」，以「炮五平四」等手在 6 步內將死黑方" },
+];
+
+export function zaobiCodexUnlockedBy(run) {
+  const u = run.redUcis || [];
+  const end = run.end;
+  const ids = [];
+  if (end === "black_win" && u.length === 1) ids.push("instant");
+  if (end === "black_win" && (u[0] === "b6b9" || u[0] === "i5f5" || u[0] === "i5i9" || u[0] === "c8c5")) ids.push("trap");
+  if (u[0] === "e6g7" && u[1] === "i5f5") ids.push("attack");
+  if (end === "red_win") ids.push("win");
+  return ids;
+}
+
+export const MINMIAN_CODEX_ENTRIES = [
+  { id: "instant", title: "一步秒殺", detail: "起手 44 種走法裡有 39 種，下一手就被黑方絕殺" },
+  { id: "trap", title: "誤中誘殺", detail: "起手「兵四平五」、「兵四進一」、「車六進一」、「車六退七」不會一步被殺，卻會被黑方 2 到 9 步反殺" },
+  { id: "attack", title: "連將進逼", detail: "起手叫將後，紅方以「車三平六」等著法步步進逼，不讓黑將喘息" },
+  { id: "win", title: "5步絕殺", detail: "紅方起手唯一勝著「車六平五」，以「兵四進一」等手在 5 步內將死黑方" },
+];
+
+export function minmianCodexUnlockedBy(run) {
+  const u = run.redUcis || [];
+  const end = run.end;
+  const ids = [];
+  if (end === "black_win" && u.length === 1) ids.push("instant");
+  if (end === "black_win" && (u[0] === "f8e8" || u[0] === "f8f9" || u[0] === "d8d9" || u[0] === "d8d1")) ids.push("trap");
+  if (u[0] === "d8e8" && u[1] === "g7d7") ids.push("attack");
+  if (end === "red_win") ids.push("win");
+  return ids;
+}
+
+export const PIMA_CODEX_ENTRIES = [
+  { id: "instant", title: "一步秒殺", detail: "起手 34 種走法裡有 26 種，下一手就被黑方絕殺" },
+  { id: "trap", title: "誤中誘殺", detail: "起手「車二平四」、「馬六退八」、「馬六退四」、「馬六進八」等不會一步被殺，卻會被黑方 2 到 9 步反殺" },
+  { id: "attack", title: "連將進逼", detail: "起手叫將後，紅方以「車五平六」等著法步步進逼，不讓黑將喘息" },
+  { id: "win", title: "6步絕殺", detail: "紅方起手唯一勝著「馬六進五」，以「車七進二」等手在 6 步內將死黑方" },
+];
+
+export function pimaCodexUnlockedBy(run) {
+  const u = run.redUcis || [];
+  const end = run.end;
+  const ids = [];
+  if (end === "black_win" && u.length === 1) ids.push("instant");
+  if (end === "black_win" && (u[0] === "h9f9" || u[0] === "d3b2" || u[0] === "d3f2" || u[0] === "d3b4" || u[0] === "d3f4" || u[0] === "d3c5" || u[0] === "d2c2")) ids.push("trap");
+  if (u[0] === "d3e5" && u[1] === "e6d6") ids.push("attack");
+  if (end === "red_win") ids.push("win");
+  return ids;
+}
+
+export const YANCHE_CODEX_ENTRIES = [
+  { id: "instant", title: "一步秒殺", detail: "起手 39 種走法裡有 32 種，下一手就被黑方絕殺" },
+  { id: "trap", title: "誤中誘殺", detail: "起手「炮九平六」、「炮九進六」、「炮一平六」、「炮九退三」等不會一步被殺，卻會被黑方 2 到 5 步反殺" },
+  { id: "attack", title: "連將進逼", detail: "起手叫將後，紅方以「炮九平六」等著法步步進逼，不讓黑將喘息" },
+  { id: "win", title: "4步絕殺", detail: "紅方起手唯一勝著「炮一進六」，以「炮六平四」等手在 4 步內將死黑方" },
+];
+
+export function yancheCodexUnlockedBy(run) {
+  const u = run.redUcis || [];
+  const end = run.end;
+  const ids = [];
+  if (end === "black_win" && u.length === 1) ids.push("instant");
+  if (end === "black_win" && (u[0] === "a3d3" || u[0] === "a3a9" || u[0] === "i3d3" || u[0] === "a3a0" || u[0] === "a3g3" || u[0] === "i3g3")) ids.push("trap");
+  if (u[0] === "i3i9" && u[1] === "a3d3") ids.push("attack");
+  if (end === "red_win") ids.push("win");
+  return ids;
+}
+
 export const PAODA_CODEX_ENTRIES = [
   { id: "instant", title: "一步秒殺", detail: "起手 15 種走法裡有 13 種，下一手就被黑方絕殺" },
   { id: "bottom", title: "炮打底車", detail: "起手「炮四退八」打底下的車，黑方將四進一，10 步被殺" },

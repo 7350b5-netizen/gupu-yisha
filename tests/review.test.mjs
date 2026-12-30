@@ -178,3 +178,13 @@ test("V5.36 Wave 3b reviews (zhizao/tuixian/yuanfei/diyang/chumu): legal mate, a
     { slug: "chumu", ids: ["main", "alt_h6", "trap_h4", "trap_r6", "trap_mate1"], lens: [17, 17, 10, 4, 2], branches: 2 },
   ]);
 });
+
+test("V5.37 Wave 4 reviews (xingrong/zaobi/minmian/pima/yanche): legal mate, all notes, 4 languages, no brand names", () => {
+  assertReviewBatch([
+    { slug: "xingrong", ids: ["main", "alt_c2", "trap_r6", "trap_a5", "trap_mate1"], lens: [9, 9, 6, 4, 2], branches: 2 },
+    { slug: "zaobi", ids: ["main", "trap_r1a", "trap_r1b", "trap_mate1"], lens: [11, 10, 10, 2], branches: 1 },
+    { slug: "minmian", ids: ["main", "alt_a6", "trap_p4a", "trap_p4b", "trap_mate1"], lens: [9, 9, 18, 12, 2], branches: 2 },
+    { slug: "pima", ids: ["main", "trap_r2", "trap_h6", "trap_mate1"], lens: [11, 18, 14, 2], branches: 1 },
+    { slug: "yanche", ids: ["main", "trap_c9", "trap_c1", "trap_mate1"], lens: [7, 10, 8, 2], branches: 1 },
+  ]);
+});
