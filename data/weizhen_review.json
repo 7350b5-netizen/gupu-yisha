@@ -1,0 +1,735 @@
+{
+ "puzzle": "weizhen-sihai",
+ "version": "v5.35",
+ "engine": "引擎深度 30 逐手驗證（每局面獨立計算）",
+ "lines": [
+  {
+   "id": "main",
+   "title": "引擎最佳防守主變（8 步殺）",
+   "short": "引擎主變（8 步殺）",
+   "kind": "main",
+   "intro": "明・隆慶四年（1570）《適情雅趣》卷二第 113 局《威鎮四海》（古譜提要：兵平將炮馬勝）。紅先 39 種合法著法中，36 種一步被殺，只有兵三平四唯一能勝；連環棄子打通中路，8 步絕殺。",
+   "end": "紅方第 8 手炮三進六絕殺！全線第 1 至 8 手皆為唯一勝著。",
+   "i18n": {
+    "zh-CN": {
+     "title": "引擎最佳防守主变（8 步杀）",
+     "short": "引擎主变（8 步杀）",
+     "intro": "明・隆庆四年（1570）《适情雅趣》卷二第 113 局《威镇四海》（古谱提要：兵平将炮马胜）。红先 39 种合法著法中，36 种一步被杀，只有兵三平四唯一能胜；连环弃子打通中路，8 步绝杀。",
+     "end": "红方第 8 手炮三进六绝杀！全线第 1 至 8 手皆为唯一胜著。"
+    },
+    "en": {
+     "title": "Engine Best Defence (Mate in 8)",
+     "short": "Engine Line (Mate in 8)",
+     "intro": "Shiqing Yaqu (1570), Vol. 2 No. 113, Awe Across the Four Seas. Of 39 legal moves, 36 lose in 1; only Soldier 3 to 4 wins, forcing checkmate in 8.",
+     "end": "Red finishes with Cannon 3 advances 6 on move 8—every winning move along the line is unique."
+    },
+    "vi": {
+     "title": "Phòng thủ tốt nhất của máy (8 nước chiếu bí)",
+     "short": "Nước máy (8 nước)",
+     "intro": "Thích Tình Nhã Thú (1570), Quyển 2 Cục 113, Uy Trấn Tứ Hải. Trong 39 nước hợp lệ, 36 nước thua ngay; chỉ Tốt 3 bình 4 thắng trong 8 nước.",
+     "end": "Nước 8, Pháo 3 tiến 6 chiếu bí! Cả 8 nước thắng đều là duy nhất."
+    }
+   },
+   "moves": [
+    "g8f8",
+    "f9e9",
+    "e2e6",
+    "g5e7",
+    "f8e8",
+    "d7e8",
+    "b8e8",
+    "e9d9",
+    "e8e9",
+    "d9d8",
+    "e9d9",
+    "d8d9",
+    "g6f8",
+    "d9d8",
+    "g2g8"
+   ],
+   "plies": [
+    {
+     "s": "mate 8",
+     "d": 30,
+     "nl": 1,
+     "n": 39,
+     "tag": "only",
+     "note": "起手 39 選 1！紅方兵三平四叫將，是全盤唯一勝著。",
+     "i18n": {
+      "zh-CN": "起手 39 选 1！红方兵三平四叫将，是全盘唯一胜著。",
+      "en": "1 out of 39! Soldier 3 to 4 checks—the only winning first move.",
+      "vi": "1 chọn 39! Tốt 3 bình 4 chiếu là nước thắng duy nhất."
+     }
+    },
+    {
+     "s": "mate 7",
+     "d": 30,
+     "nl": 1,
+     "n": 1,
+     "tag": "reply",
+     "note": "黑方 將六平五 應將（最佳防守）。",
+     "i18n": {
+      "zh-CN": "黑方 将六平五 应将（最佳防守）。",
+      "en": "Black answers 將六平五, the longest resistance.",
+      "vi": "Đen đáp 將六平五, nước phòng thủ cầm cự lâu nhất."
+     }
+    },
+    {
+     "s": "mate 7",
+     "d": 30,
+     "nl": 1,
+     "n": 38,
+     "tag": "only",
+     "note": "第 2 手 炮五進四 緊逼叫將，紅方 7 步內必殺。",
+     "i18n": {
+      "zh-CN": "第 2 手 炮五进四 紧逼叫将，红方 7 步内必杀。",
+      "en": "Move 2: Red plays 炮五進四 with check, forcing mate in 7.",
+      "vi": "Nước 2: Đỏ đi 炮五進四 chiếu, ép chiếu bí trong 7 nước."
+     }
+    },
+    {
+     "s": "mate 6",
+     "d": 30,
+     "nl": 1,
+     "n": 6,
+     "tag": "reply",
+     "note": "黑方 象七退五 應將（最佳防守）。",
+     "i18n": {
+      "zh-CN": "黑方 象七退五 应将（最佳防守）。",
+      "en": "Black answers 象七退五, the longest resistance.",
+      "vi": "Đen đáp 象七退五, nước phòng thủ cầm cự lâu nhất."
+     }
+    },
+    {
+     "s": "mate 6",
+     "d": 30,
+     "nl": 1,
+     "n": 48,
+     "tag": "only",
+     "note": "第 3 手 兵四平五 緊逼叫將，紅方 6 步內必殺。",
+     "i18n": {
+      "zh-CN": "第 3 手 兵四平五 紧逼叫将，红方 6 步内必杀。",
+      "en": "Move 3: Red plays 兵四平五 with check, forcing mate in 6.",
+      "vi": "Nước 3: Đỏ đi 兵四平五 chiếu, ép chiếu bí trong 6 nước."
+     }
+    },
+    {
+     "s": "mate 5",
+     "d": 30,
+     "nl": 1,
+     "n": 3,
+     "tag": "reply",
+     "note": "黑方 士四退五 應將（最佳防守）。",
+     "i18n": {
+      "zh-CN": "黑方 士四退五 应将（最佳防守）。",
+      "en": "Black answers 士四退五, the longest resistance.",
+      "vi": "Đen đáp 士四退五, nước phòng thủ cầm cự lâu nhất."
+     }
+    },
+    {
+     "s": "mate 5",
+     "d": 30,
+     "nl": 1,
+     "n": 46,
+     "tag": "only",
+     "note": "第 4 手 車八平五 緊逼叫將，紅方 5 步內必殺。",
+     "i18n": {
+      "zh-CN": "第 4 手 车八平五 紧逼叫将，红方 5 步内必杀。",
+      "en": "Move 4: Red plays 車八平五 with check, forcing mate in 5.",
+      "vi": "Nước 4: Đỏ đi 車八平五 chiếu, ép chiếu bí trong 5 nước."
+     }
+    },
+    {
+     "s": "mate 4",
+     "d": 30,
+     "nl": 1,
+     "n": 2,
+     "tag": "reply",
+     "note": "黑方 將五平四 應將（最佳防守）。",
+     "i18n": {
+      "zh-CN": "黑方 将五平四 应将（最佳防守）。",
+      "en": "Black answers 將五平四, the longest resistance.",
+      "vi": "Đen đáp 將五平四, nước phòng thủ cầm cự lâu nhất."
+     }
+    },
+    {
+     "s": "mate 4",
+     "d": 30,
+     "nl": 1,
+     "n": 42,
+     "tag": "only",
+     "note": "第 5 手 車五進一 緊逼叫將，紅方 4 步內必殺。",
+     "i18n": {
+      "zh-CN": "第 5 手 车五进一 紧逼叫将，红方 4 步内必杀。",
+      "en": "Move 5: Red plays 車五進一 with check, forcing mate in 4.",
+      "vi": "Nước 5: Đỏ đi 車五進一 chiếu, ép chiếu bí trong 4 nước."
+     }
+    },
+    {
+     "s": "mate 3",
+     "d": 30,
+     "nl": 1,
+     "n": 1,
+     "tag": "reply",
+     "note": "黑方 將四進一 應將（最佳防守）。",
+     "i18n": {
+      "zh-CN": "黑方 将四进一 应将（最佳防守）。",
+      "en": "Black answers 將四進一, the longest resistance.",
+      "vi": "Đen đáp 將四進一, nước phòng thủ cầm cự lâu nhất."
+     }
+    },
+    {
+     "s": "mate 3",
+     "d": 30,
+     "nl": 1,
+     "n": 40,
+     "tag": "only",
+     "note": "第 6 手車五平六棄車叫將，迫使黑將退回底線。",
+     "i18n": {
+      "zh-CN": "第 6 手车五平六弃车叫将，迫使黑将退回底线。",
+      "en": "Move 6: Chariot 5 to 6 sacrifices the Chariot with check, pulling the General back.",
+      "vi": "Nước 6: Xe 5 bình 6 thí Xe chiếu, kéo Tướng Đen về đáy."
+     }
+    },
+    {
+     "s": "mate 2",
+     "d": 30,
+     "nl": 1,
+     "n": 1,
+     "tag": "reply",
+     "note": "黑方 將四退一 應將（最佳防守）。",
+     "i18n": {
+      "zh-CN": "黑方 将四退一 应将（最佳防守）。",
+      "en": "Black answers 將四退一, the longest resistance.",
+      "vi": "Đen đáp 將四退一, nước phòng thủ cầm cự lâu nhất."
+     }
+    },
+    {
+     "s": "mate 2",
+     "d": 30,
+     "nl": 1,
+     "n": 32,
+     "tag": "only",
+     "note": "第 7 手 馬三進四 緊逼叫將，紅方 2 步內必殺。",
+     "i18n": {
+      "zh-CN": "第 7 手 马三进四 紧逼叫将，红方 2 步内必杀。",
+      "en": "Move 7: Red plays 馬三進四 with check, forcing mate in 2.",
+      "vi": "Nước 7: Đỏ đi 馬三進四 chiếu, ép chiếu bí trong 2 nước."
+     }
+    },
+    {
+     "s": "mate 1",
+     "d": 30,
+     "nl": 1,
+     "n": 1,
+     "tag": "reply",
+     "note": "黑方 將四進一 應將（最佳防守）。",
+     "i18n": {
+      "zh-CN": "黑方 将四进一 应将（最佳防守）。",
+      "en": "Black answers 將四進一, the longest resistance.",
+      "vi": "Đen đáp 將四進一, nước phòng thủ cầm cự lâu nhất."
+     }
+    },
+    {
+     "s": "mate 1",
+     "d": 30,
+     "nl": 1,
+     "n": 36,
+     "tag": "only",
+     "note": "第 8 手 炮三進六，直接將死黑方，破局！",
+     "i18n": {
+      "zh-CN": "第 8 手 炮三进六，直接将死黑方，破局！",
+      "en": "Move 8: Red plays 炮三進六, delivering checkmate!",
+      "vi": "Nước 8: Đỏ đi 炮三進六, chiếu bí Đen!"
+     }
+    }
+   ]
+  },
+  {
+   "id": "trap_p3a",
+   "title": "陷阱：起手兵三進一（9 步反殺）",
+   "short": "陷阱：兵三進一",
+   "kind": "trap",
+   "intro": "起手若走兵三進一叫將，雖不會一步被殺，但無法在中路接上連續棄子攻勢，黑方解圍後 9 步反殺。",
+   "end": "黑方車四進一反殺紅帥。",
+   "i18n": {
+    "zh-CN": {
+     "title": "陷阱：起手兵三进一（9 步反杀）",
+     "short": "陷阱：兵三进一",
+     "intro": "起手若走兵三进一叫将，虽不会一步被杀，但无法在中路接上连续弃子攻势，黑方解围后 9 步反杀。",
+     "end": "黑方车四进一反杀红帅。"
+    },
+    "en": {
+     "title": "Trap: Soldier 3 Advances 1 (Black Mates in 9)",
+     "short": "Trap: Soldier 3+1",
+     "intro": "Advancing the Soldier instead of moving sideways avoids mate in 1, but runs out of steam and loses in 9.",
+     "end": "Black finishes with Chariot 4 advances 1."
+    },
+    "vi": {
+     "title": "Bẫy: Tốt 3 tiến 1 (Đen bí 9 nước)",
+     "short": "Bẫy: Tốt 3 tiến 1",
+     "intro": "Đi Tốt 3 tiến 1 tránh thua ngay 1 nước, nhưng hết lực tấn công và bị Đen chiếu bí sau 9 nước.",
+     "end": "Đen đi Xe 4 tiến 1 chiếu bí."
+    }
+   },
+   "moves": [
+    "g8g9",
+    "f9e9",
+    "e2e6",
+    "g5e7",
+    "g9f9",
+    "e9f9",
+    "g6h8",
+    "f9f8",
+    "b8e8",
+    "d7e8",
+    "h8g6",
+    "f8f9",
+    "g6h8",
+    "f9f8",
+    "g2c2",
+    "f1e1",
+    "e6e1",
+    "d1d0"
+   ],
+   "plies": [
+    {
+     "s": "mate -9",
+     "d": 30,
+     "nl": 0,
+     "n": 39,
+     "tag": "blunder",
+     "note": "陷阱著法 兵三進一：雖然看似主動，但紅方接下來會被黑方反殺。",
+     "i18n": {
+      "zh-CN": "陷阱著法 兵三进一：虽然看似主动，但红方接下来会被黑方反杀。",
+      "en": "Trap move 兵三進一: looks active, but Black turns the tables with a forced mate.",
+      "vi": "Nước bẫy 兵三進一: tưởng chủ động nhưng Đen phản công chiếu bí."
+     }
+    },
+    {
+     "s": "mate -9",
+     "d": 30,
+     "nl": 0,
+     "n": 1,
+     "tag": "reply",
+     "note": "黑方 將六平五 反攻，步步逼近絕殺。",
+     "i18n": {
+      "zh-CN": "黑方 将六平五 反攻，步步逼近绝杀。",
+      "en": "Black plays 將六平五, closing in on checkmate.",
+      "vi": "Đen đi 將六平五 phản công, tiến sát chiếu bí."
+     }
+    },
+    {
+     "s": "mate -8",
+     "d": 30,
+     "nl": 0,
+     "n": 38,
+     "tag": "reply",
+     "note": "紅方 炮五進四 苦撐，但已擋不住黑方反殺。",
+     "i18n": {
+      "zh-CN": "红方 炮五进四 苦撑，但已挡不住黑方反杀。",
+      "en": "Red tries 炮五進四, unable to stop Black's counter-mate.",
+      "vi": "Đỏ cố đỡ bằng 炮五進四, nhưng không cản được đòn chiếu bí của Đen."
+     }
+    },
+    {
+     "s": "mate -8",
+     "d": 30,
+     "nl": 0,
+     "n": 6,
+     "tag": "reply",
+     "note": "黑方 象七退五 反攻，步步逼近絕殺。",
+     "i18n": {
+      "zh-CN": "黑方 象七退五 反攻，步步逼近绝杀。",
+      "en": "Black plays 象七退五, closing in on checkmate.",
+      "vi": "Đen đi 象七退五 phản công, tiến sát chiếu bí."
+     }
+    },
+    {
+     "s": "mate -7",
+     "d": 30,
+     "nl": 0,
+     "n": 48,
+     "tag": "reply",
+     "note": "紅方 兵三平四 苦撐，但已擋不住黑方反殺。",
+     "i18n": {
+      "zh-CN": "红方 兵三平四 苦撑，但已挡不住黑方反杀。",
+      "en": "Red tries 兵三平四, unable to stop Black's counter-mate.",
+      "vi": "Đỏ cố đỡ bằng 兵三平四, nhưng không cản được đòn chiếu bí của Đen."
+     }
+    },
+    {
+     "s": "mate -7",
+     "d": 30,
+     "nl": 0,
+     "n": 2,
+     "tag": "reply",
+     "note": "黑方 將五平六 反攻，步步逼近絕殺。",
+     "i18n": {
+      "zh-CN": "黑方 将五平六 反攻，步步逼近绝杀。",
+      "en": "Black plays 將五平六, closing in on checkmate.",
+      "vi": "Đen đi 將五平六 phản công, tiến sát chiếu bí."
+     }
+    },
+    {
+     "s": "mate -6",
+     "d": 30,
+     "nl": 0,
+     "n": 46,
+     "tag": "reply",
+     "note": "紅方 馬三進二 苦撐，但已擋不住黑方反殺。",
+     "i18n": {
+      "zh-CN": "红方 马三进二 苦撑，但已挡不住黑方反杀。",
+      "en": "Red tries 馬三進二, unable to stop Black's counter-mate.",
+      "vi": "Đỏ cố đỡ bằng 馬三進二, nhưng không cản được đòn chiếu bí của Đen."
+     }
+    },
+    {
+     "s": "mate -6",
+     "d": 30,
+     "nl": 0,
+     "n": 2,
+     "tag": "reply",
+     "note": "黑方 將六進一 反攻，步步逼近絕殺。",
+     "i18n": {
+      "zh-CN": "黑方 将六进一 反攻，步步逼近绝杀。",
+      "en": "Black plays 將六進一, closing in on checkmate.",
+      "vi": "Đen đi 將六進一 phản công, tiến sát chiếu bí."
+     }
+    },
+    {
+     "s": "mate -5",
+     "d": 30,
+     "nl": 0,
+     "n": 49,
+     "tag": "reply",
+     "note": "紅方 車八平五 苦撐，但已擋不住黑方反殺。",
+     "i18n": {
+      "zh-CN": "红方 车八平五 苦撑，但已挡不住黑方反杀。",
+      "en": "Red tries 車八平五, unable to stop Black's counter-mate.",
+      "vi": "Đỏ cố đỡ bằng 車八平五, nhưng không cản được đòn chiếu bí của Đen."
+     }
+    },
+    {
+     "s": "mate -5",
+     "d": 30,
+     "nl": 0,
+     "n": 1,
+     "tag": "reply",
+     "note": "黑方 士四退五 反攻，步步逼近絕殺。",
+     "i18n": {
+      "zh-CN": "黑方 士四退五 反攻，步步逼近绝杀。",
+      "en": "Black plays 士四退五, closing in on checkmate.",
+      "vi": "Đen đi 士四退五 phản công, tiến sát chiếu bí."
+     }
+    },
+    {
+     "s": "mate -4",
+     "d": 30,
+     "nl": 0,
+     "n": 36,
+     "tag": "reply",
+     "note": "紅方 馬二退三 苦撐，但已擋不住黑方反殺。",
+     "i18n": {
+      "zh-CN": "红方 马二退三 苦撑，但已挡不住黑方反杀。",
+      "en": "Red tries 馬二退三, unable to stop Black's counter-mate.",
+      "vi": "Đỏ cố đỡ bằng 馬二退三, nhưng không cản được đòn chiếu bí của Đen."
+     }
+    },
+    {
+     "s": "mate -4",
+     "d": 30,
+     "nl": 0,
+     "n": 2,
+     "tag": "reply",
+     "note": "黑方 將六退一 反攻，步步逼近絕殺。",
+     "i18n": {
+      "zh-CN": "黑方 将六退一 反攻，步步逼近绝杀。",
+      "en": "Black plays 將六退一, closing in on checkmate.",
+      "vi": "Đen đi 將六退一 phản công, tiến sát chiếu bí."
+     }
+    },
+    {
+     "s": "mate -3",
+     "d": 30,
+     "nl": 0,
+     "n": 33,
+     "tag": "reply",
+     "note": "紅方 馬三進二 苦撐，但已擋不住黑方反殺。",
+     "i18n": {
+      "zh-CN": "红方 马三进二 苦撑，但已挡不住黑方反杀。",
+      "en": "Red tries 馬三進二, unable to stop Black's counter-mate.",
+      "vi": "Đỏ cố đỡ bằng 馬三進二, nhưng không cản được đòn chiếu bí của Đen."
+     }
+    },
+    {
+     "s": "mate -3",
+     "d": 30,
+     "nl": 0,
+     "n": 2,
+     "tag": "reply",
+     "note": "黑方 將六進一 反攻，步步逼近絕殺。",
+     "i18n": {
+      "zh-CN": "黑方 将六进一 反攻，步步逼近绝杀。",
+      "en": "Black plays 將六進一, closing in on checkmate.",
+      "vi": "Đen đi 將六進一 phản công, tiến sát chiếu bí."
+     }
+    },
+    {
+     "s": "mate -2",
+     "d": 30,
+     "nl": 0,
+     "n": 36,
+     "tag": "reply",
+     "note": "紅方 炮三平七 苦撐，但已擋不住黑方反殺。",
+     "i18n": {
+      "zh-CN": "红方 炮三平七 苦撑，但已挡不住黑方反杀。",
+      "en": "Red tries 炮三平七, unable to stop Black's counter-mate.",
+      "vi": "Đỏ cố đỡ bằng 炮三平七, nhưng không cản được đòn chiếu bí của Đen."
+     }
+    },
+    {
+     "s": "mate -2",
+     "d": 30,
+     "nl": 0,
+     "n": 36,
+     "tag": "reply",
+     "note": "黑方 卒六平五 反攻，步步逼近絕殺。",
+     "i18n": {
+      "zh-CN": "黑方 卒六平五 反攻，步步逼近绝杀。",
+      "en": "Black plays 卒六平五, closing in on checkmate.",
+      "vi": "Đen đi 卒六平五 phản công, tiến sát chiếu bí."
+     }
+    },
+    {
+     "s": "mate -1",
+     "d": 30,
+     "nl": 0,
+     "n": 1,
+     "tag": "reply",
+     "note": "紅方 炮五退五 苦撐，但已擋不住黑方反殺。",
+     "i18n": {
+      "zh-CN": "红方 炮五退五 苦撑，但已挡不住黑方反杀。",
+      "en": "Red tries 炮五退五, unable to stop Black's counter-mate.",
+      "vi": "Đỏ cố đỡ bằng 炮五退五, nhưng không cản được đòn chiếu bí của Đen."
+     }
+    },
+    {
+     "s": "mate -1",
+     "d": 30,
+     "nl": 0,
+     "n": 33,
+     "tag": "mate",
+     "note": "黑方 車四進一，直接將死紅帥。",
+     "i18n": {
+      "zh-CN": "黑方 车四进一，直接将死红帅。",
+      "en": "Black plays 車四進一, checkmate.",
+      "vi": "Đen đi 車四進一, chiếu bí Tướng Đỏ."
+     }
+    }
+   ]
+  },
+  {
+   "id": "trap_r8",
+   "title": "陷阱：起手車八退八（2 步反殺）",
+   "short": "陷阱：車八退八",
+   "kind": "trap",
+   "intro": "起手車八退八回防底線看似穩健，卻立刻被黑方車四平五棄車引帥、馬三退四 2 步絕殺。",
+   "end": "黑方馬三退四絕殺。",
+   "i18n": {
+    "zh-CN": {
+     "title": "陷阱：起手车八退八（2 步反杀）",
+     "short": "陷阱：车八退八",
+     "intro": "起手车八退八回防底线看似稳健，却立刻被黑方车四平五弃车引帅、马三退四 2 步绝杀。",
+     "end": "黑方马三退四绝杀。"
+    },
+    "en": {
+     "title": "Trap: Chariot 8 Retreats 8 (Black Mates in 2)",
+     "short": "Trap: Chariot 8-8",
+     "intro": "Retreating the Chariot to defend fails immediately to Black's Chariot sacrifice and Horse mate in 2.",
+     "end": "Black checkmates with Horse 3 retreats 4."
+    },
+    "vi": {
+     "title": "Bẫy: Xe 8 thoái 8 (Đen bí 2 nước)",
+     "short": "Bẫy: Xe 8 thoái 8",
+     "intro": "Kéo Xe về phòng thủ bị Đen thí Xe và Mã chiếu bí trong 2 nước.",
+     "end": "Đen đi Mã 3 thoái 4 chiếu bí."
+    }
+   },
+   "moves": [
+    "b8b0",
+    "d1e1",
+    "d0e1",
+    "c0d2"
+   ],
+   "plies": [
+    {
+     "s": "mate -2",
+     "d": 30,
+     "nl": 0,
+     "n": 39,
+     "tag": "blunder",
+     "note": "陷阱著法 車八退八：雖然看似主動，但紅方接下來會被黑方反殺。",
+     "i18n": {
+      "zh-CN": "陷阱著法 车八退八：虽然看似主动，但红方接下来会被黑方反杀。",
+      "en": "Trap move 車八退八: looks active, but Black turns the tables with a forced mate.",
+      "vi": "Nước bẫy 車八退八: tưởng chủ động nhưng Đen phản công chiếu bí."
+     }
+    },
+    {
+     "s": "mate -2",
+     "d": 30,
+     "nl": 0,
+     "n": 34,
+     "tag": "reply",
+     "note": "黑方 車四平五 反攻，步步逼近絕殺。",
+     "i18n": {
+      "zh-CN": "黑方 车四平五 反攻，步步逼近绝杀。",
+      "en": "Black plays 車四平五, closing in on checkmate.",
+      "vi": "Đen đi 車四平五 phản công, tiến sát chiếu bí."
+     }
+    },
+    {
+     "s": "mate -1",
+     "d": 30,
+     "nl": 0,
+     "n": 1,
+     "tag": "reply",
+     "note": "紅方 仕六進五 苦撐，但已擋不住黑方反殺。",
+     "i18n": {
+      "zh-CN": "红方 仕六进五 苦撑，但已挡不住黑方反杀。",
+      "en": "Red tries 仕六進五, unable to stop Black's counter-mate.",
+      "vi": "Đỏ cố đỡ bằng 仕六進五, nhưng không cản được đòn chiếu bí của Đen."
+     }
+    },
+    {
+     "s": "mate -1",
+     "d": 30,
+     "nl": 0,
+     "n": 29,
+     "tag": "mate",
+     "note": "黑方 馬三退四，直接將死紅帥。",
+     "i18n": {
+      "zh-CN": "黑方 马三退四，直接将死红帅。",
+      "en": "Black plays 馬三退四, checkmate.",
+      "vi": "Đen đi 馬三退四, chiếu bí Tướng Đỏ."
+     }
+    }
+   ]
+  },
+  {
+   "id": "trap_mate1",
+   "title": "一步被殺示例：炮五進四",
+   "short": "一步被殺示例",
+   "kind": "trap",
+   "intro": "起手 36 種非叫將或無效著法都會立刻丟命，例如炮五進四吃卒，黑方馬三退二當場絕殺。",
+   "end": "黑方馬三退二一步絕殺。",
+   "i18n": {
+    "zh-CN": {
+     "title": "一步被杀示例：炮五进四",
+     "short": "一步被杀示例",
+     "intro": "起手 36 种非叫将或无效著法都会立刻丢命，例如炮五进四吃卒，黑方马三退二当场绝杀。",
+     "end": "黑方马三退二一步绝杀。"
+    },
+    "en": {
+     "title": "Mate-in-1 Example: Cannon 5 Advances 4",
+     "short": "Mate-in-1 Blunder",
+     "intro": "36 of 39 opening moves lose on the spot. Taking the Pawn with Cannon 5 advances 4 allows immediate checkmate.",
+     "end": "Black checkmates immediately with Horse 3 retreats 2."
+    },
+    "vi": {
+     "title": "Ví dụ thua 1 nước: Pháo 5 tiến 4",
+     "short": "Thua ngay 1 nước",
+     "intro": "36 trong 39 nước đầu thua ngay lập tức, như Pháo 5 tiến 4 để Đen chiếu bí ngay.",
+     "end": "Đen đi Mã 3 thoái 2 chiếu bí ngay."
+    }
+   },
+   "moves": [
+    "e2e6",
+    "c0b2"
+   ],
+   "plies": [
+    {
+     "s": "mate -1",
+     "d": 30,
+     "nl": 0,
+     "n": 39,
+     "tag": "blunder",
+     "note": "陷阱著法 炮五進四：雖然看似主動，但紅方接下來會被黑方反殺。",
+     "i18n": {
+      "zh-CN": "陷阱著法 炮五进四：虽然看似主动，但红方接下来会被黑方反杀。",
+      "en": "Trap move 炮五進四: looks active, but Black turns the tables with a forced mate.",
+      "vi": "Nước bẫy 炮五進四: tưởng chủ động nhưng Đen phản công chiếu bí."
+     }
+    },
+    {
+     "s": "mate -1",
+     "d": 30,
+     "nl": 0,
+     "n": 34,
+     "tag": "mate",
+     "note": "黑方 馬三退二，直接將死紅帥。",
+     "i18n": {
+      "zh-CN": "黑方 马三退二，直接将死红帅。",
+      "en": "Black plays 馬三退二, checkmate.",
+      "vi": "Đen đi 馬三退二, chiếu bí Tướng Đỏ."
+     }
+    }
+   ]
+  }
+ ],
+ "branches": [
+  {
+   "line": "main",
+   "ply": 0,
+   "title": "起手 39 選 1：唯一勝著與陷阱對照",
+   "i18n": {
+    "zh-CN": "起手 39 选 1：唯一胜著与陷阱对照",
+    "en": "Move 1 (1 of 39): Only Win vs Traps",
+    "vi": "Nước 1 (1/39): Thắng duy nhất và bẫy"
+   },
+   "options": [
+    {
+     "line": "main",
+     "outcome": "唯一勝著・8 步殺",
+     "tone": "good",
+     "i18n": {
+      "zh-CN": "唯一胜著・8 步杀",
+      "en": "Only win · Mate in 8",
+      "vi": "Thắng duy nhất · 8 nước"
+     }
+    },
+    {
+     "line": "trap_p3a",
+     "outcome": "陷阱・黑方 9 步殺",
+     "tone": "bad",
+     "i18n": {
+      "zh-CN": "陷阱・黑方 9 步杀",
+      "en": "Trap · Black mates in 9",
+      "vi": "Bẫy · Đen sát 9 nước"
+     }
+    },
+    {
+     "line": "trap_r8",
+     "outcome": "陷阱・黑方 2 步殺",
+     "tone": "bad",
+     "i18n": {
+      "zh-CN": "陷阱・黑方 2 步杀",
+      "en": "Trap · Black mates in 2",
+      "vi": "Bẫy · Đen sát 2 nước"
+     }
+    },
+    {
+     "line": "trap_mate1",
+     "outcome": "一步被殺（36 步皆敗）",
+     "tone": "bad",
+     "i18n": {
+      "zh-CN": "一步被杀（36 步皆败）",
+      "en": "Mated in 1 (36 moves)",
+      "vi": "Bị bí ngay (36 nước)"
+     }
+    }
+   ]
+  }
+ ]
+}

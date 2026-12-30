@@ -2,7 +2,7 @@
  * V5.24: 雙人即時開房約戰（大盤＋古譜殘局・房主風格同步・免登入匿名重連・旁觀觀戰・公開擂台與隨機配對）
  */
 import { getTheme, setTheme, preloadThemeAssets, getPieceHref, hasPieceSet, THEMES } from "./themes.js?v=v5.25";
-import { getLang, onLangChange } from "./i18n.js?v=v5.33";
+import { getLang, onLangChange } from "./i18n.js?v=v5.35";
 import { GLYPH, Position, parseSq, pieceColor, sqName } from "./xiangqi.js";
 import { playCapture, playCheck, playClick, playLoss, playWin } from "./sfx.js?v=v5.4";
 
@@ -34,6 +34,11 @@ const PUZZLE_CATALOG = [
   { slug: "qunhu",          "zh-TW": "群虎爭餐",   "zh-CN": "群虎争餐",   en: "Tigers Vying for Prey",  vi: "Quần Hổ Tranh Xan" },
   { slug: "jingxing",       "zh-TW": "徑行自遂",   "zh-CN": "径行自遂",   en: "Acting on One's Own Course",  vi: "Kính Hành Tự Toại" },
   { slug: "jinmen",         "zh-TW": "金門待漏",   "zh-CN": "金门待漏",   en: "Waiting at the Golden Gate",  vi: "Kim Môn Đãi Lậu" },
+  { slug: "weizhen",        "zh-TW": "威鎮四海",   "zh-CN": "威镇四海",   en: "Awe Across the Four Seas",  vi: "Uy Trấn Tứ Hải" },
+  { slug: "menghu",         "zh-TW": "猛虎入山",   "zh-CN": "猛虎入山",   en: "Fierce Tiger Enters the Mountain",  vi: "Mãnh Hổ Nhập Sơn" },
+  { slug: "fengshan",       "zh-TW": "逢山開路",   "zh-CN": "逢山开路",   en: "Carve a Path Through Every Mountain",  vi: "Phùng Sơn Khai Lộ" },
+  { slug: "fangmi",         "zh-TW": "放彌六合",   "zh-CN": "放弥六合",   en: "Filling the Six Directions",  vi: "Phóng Di Lục Hợp" },
+  { slug: "xueye",          "zh-TW": "雪夜訪戴",   "zh-CN": "雪夜访戴",   en: "Visiting Dai on a Snowy Night",  vi: "Tuyết Dạ Phóng Đái" },
   { slug: "paoda",         "zh-TW": "炮打兩狼關", "zh-CN": "炮打两狼关", en: "Cannon at Twin-Wolf Pass", vi: "Pháo Đả Lưỡng Lang Quan" },
   { slug: "xiaozhengdong", "zh-TW": "小征東",     "zh-CN": "小征东",     en: "Little Eastern Campaign", vi: "Tiểu Chinh Đông" },
   { slug: "dazhengxi",     "zh-TW": "大征西",     "zh-CN": "大征西",     en: "Great Western Campaign", vi: "Đại Chinh Tây" },
@@ -52,7 +57,7 @@ const I18N = {
     createTitle: "開設新房間",
     modeLabel: "對戰模式",
     modeFull: "江湖全盤（大盤）",
-    modePuzzle: "古譜殘局（28 局）",
+    modePuzzle: "古譜殘局（33 局）",
     puzzleLabel: "選擇古譜殘局",
     timeLabel: "每步限時",
     sec: "秒",
@@ -131,7 +136,7 @@ const I18N = {
     createTitle: "开设新房间",
     modeLabel: "对战模式",
     modeFull: "江湖全盘（大盘）",
-    modePuzzle: "古谱残局（28 局）",
+    modePuzzle: "古谱残局（33 局）",
     puzzleLabel: "选择古谱残局",
     timeLabel: "每步限时",
     sec: "秒",
@@ -210,7 +215,7 @@ const I18N = {
     createTitle: "Create a Room",
     modeLabel: "Battle Mode",
     modeFull: "Full Board",
-    modePuzzle: "Classic Endgame (28)",
+    modePuzzle: "Classic Endgame (33)",
     puzzleLabel: "Choose Endgame",
     timeLabel: "Time per Move",
     sec: "s",
@@ -289,7 +294,7 @@ const I18N = {
     createTitle: "Tạo phòng mới",
     modeLabel: "Chế độ đấu",
     modeFull: "Toàn bàn",
-    modePuzzle: "Cờ thế cổ (28 ván)",
+    modePuzzle: "Cờ thế cổ (33 ván)",
     puzzleLabel: "Chọn cờ thế",
     timeLabel: "Giới hạn mỗi nước",
     sec: "giây",

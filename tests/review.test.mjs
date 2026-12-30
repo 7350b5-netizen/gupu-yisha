@@ -158,3 +158,13 @@ test("V5.33 Batch 3 reviews (sanqi/pingma/qunhu/jingxing/jinmen): legal mate, al
     { slug: "jinmen", ids: ["main", "book", "trap_c8", "trap_r9", "trap_mate1"], lens: [11, 11, 16, 4, 2], branches: 2 },
   ]);
 });
+
+test("V5.35 Wave 3 reviews (weizhen/menghu/fengshan/fangmi/xueye): legal mate, all notes, 4 languages, no brand names", () => {
+  assertReviewBatch([
+    { slug: "weizhen", ids: ["main", "trap_p3a", "trap_r8", "trap_mate1"], lens: [15, 18, 4, 2], branches: 1 },
+    { slug: "menghu", ids: ["main", "trap_r5", "trap_c8", "trap_mate1"], lens: [11, 12, 8, 2], branches: 1 },
+    { slug: "fengshan", ids: ["main", "trap_r5f", "trap_r5b", "trap_mate1"], lens: [15, 16, 6, 2], branches: 1 },
+    { slug: "fangmi", ids: ["main", "trap_p3a", "trap_p3b", "trap_mate1"], lens: [9, 16, 12, 2], branches: 1 },
+    { slug: "xueye", ids: ["main", "alt_p5", "trap_c5", "trap_p6", "trap_mate1"], lens: [15, 15, 18, 6, 2], branches: 2 },
+  ]);
+});

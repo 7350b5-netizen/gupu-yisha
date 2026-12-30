@@ -438,6 +438,81 @@ export function jinmenCodexUnlockedBy(run) {
   return ids;
 }
 
+export const WEIZHEN_CODEX_ENTRIES = [
+  { id: "instant", title: "一步秒殺", detail: "起手 39 種走法裡有 36 種，下一手就被黑方絕殺" },
+  { id: "trap", title: "誤中誘殺", detail: "起手「兵三進一」、「車八退八」不會一步被殺，卻會被黑方 2 到 9 步反殺" },
+  { id: "attack", title: "連將進逼", detail: "起手叫將後，紅方以「炮五進四」等著法步步進逼，不讓黑將喘息" },
+  { id: "win", title: "威鎮四海", detail: "最後「炮三進六」成殺，8 步之內將死黑方破局" },
+];
+export function weizhenCodexUnlockedBy(run) {
+  const u = run.redUcis || []; const end = run.end; const ids = [];
+  if (end === "black_win" && u.length === 1) ids.push("instant");
+  if (end === "black_win" && (u[0] === "g8g9" || u[0] === "b8b0")) ids.push("trap");
+  if (u[0] === "g8f8" && u[1] === "e2e6") ids.push("attack");
+  if (end === "red_win" && u[0] === "g8f8") ids.push("win");
+  return ids;
+}
+
+export const MENGHU_CODEX_ENTRIES = [
+  { id: "instant", title: "一步秒殺", detail: "起手 54 種走法裡有 50 種，下一手就被黑方絕殺" },
+  { id: "trap", title: "誤中誘殺", detail: "起手「車五進五」、「炮八平五」、「車六退四」不會一步被殺，卻會被黑方 4 到 6 步反殺" },
+  { id: "attack", title: "連將進逼", detail: "起手叫將後，紅方以「車五進五」等著法步步進逼，不讓黑將喘息" },
+  { id: "win", title: "猛虎入山", detail: "最後「炮八進三」成殺，6 步之內將死黑方破局" },
+];
+export function menghuCodexUnlockedBy(run) {
+  const u = run.redUcis || []; const end = run.end; const ids = [];
+  if (end === "black_win" && u.length === 1) ids.push("instant");
+  if (end === "black_win" && (u[0] === "e3e8" || u[0] === "b5e5" || u[0] === "d4d0")) ids.push("trap");
+  if (u[0] === "d4d9" && u[1] === "e3e8") ids.push("attack");
+  if (end === "red_win" && u[0] === "d4d9") ids.push("win");
+  return ids;
+}
+
+export const FENGSHAN_CODEX_ENTRIES = [
+  { id: "instant", title: "一步秒殺", detail: "起手 40 種走法裡有 37 種，下一手就被黑方絕殺" },
+  { id: "trap", title: "誤中誘殺", detail: "起手「前車進三」、「後車平四」不會一步被殺，卻會被黑方 3 到 8 步反殺" },
+  { id: "attack", title: "連將進逼", detail: "起手叫將後，紅方以「車五進七」等著法步步進逼，不讓黑將喘息" },
+  { id: "win", title: "逢山開路", detail: "最後「馬八退六」成殺，8 步之內將死黑方破局" },
+];
+export function fengshanCodexUnlockedBy(run) {
+  const u = run.redUcis || []; const end = run.end; const ids = [];
+  if (end === "black_win" && u.length === 1) ids.push("instant");
+  if (end === "black_win" && (u[0] === "e6e9" || u[0] === "e2f2")) ids.push("trap");
+  if (u[0] === "e6f6" && u[1] === "e2e9") ids.push("attack");
+  if (end === "red_win" && u[0] === "e6f6") ids.push("win");
+  return ids;
+}
+
+export const FANGMI_CODEX_ENTRIES = [
+  { id: "instant", title: "一步秒殺", detail: "起手 37 種走法裡有 34 種，下一手就被黑方絕殺" },
+  { id: "trap", title: "誤中誘殺", detail: "起手「兵三進一」、「兵三平四」不會一步被殺，卻會被黑方 6 到 8 步反殺" },
+  { id: "attack", title: "連將進逼", detail: "起手叫將後，紅方以「車七平四」等著法步步進逼，不讓黑將喘息" },
+  { id: "win", title: "放彌六合", detail: "最後「馬八進六」成殺，5 步之內將死黑方破局" },
+];
+export function fangmiCodexUnlockedBy(run) {
+  const u = run.redUcis || []; const end = run.end; const ids = [];
+  if (end === "black_win" && u.length === 1) ids.push("instant");
+  if (end === "black_win" && (u[0] === "g8g9" || u[0] === "g8f8")) ids.push("trap");
+  if (u[0] === "g7f7" && u[1] === "c8f8") ids.push("attack");
+  if (end === "red_win" && u[0] === "g7f7") ids.push("win");
+  return ids;
+}
+
+export const XUEYE_CODEX_ENTRIES = [
+  { id: "instant", title: "一步秒殺", detail: "起手 43 種走法裡有 39 種，下一手就被黑方絕殺" },
+  { id: "trap", title: "誤中誘殺", detail: "起手「兵六平五」、「後炮進二」、「兵六進一」不會一步被殺，卻會被黑方 3 到 10 步反殺" },
+  { id: "attack", title: "連將進逼", detail: "起手叫將後，紅方以「兵六平五」等著法步步進逼，不讓黑將喘息" },
+  { id: "win", title: "雪夜訪戴", detail: "最後「車三平四」成殺，8 步之內將死黑方破局" },
+];
+export function xueyeCodexUnlockedBy(run) {
+  const u = run.redUcis || []; const end = run.end; const ids = [];
+  if (end === "black_win" && u.length === 1) ids.push("instant");
+  if (end === "black_win" && (u[0] === "d8e8" || u[0] === "e5e7" || u[0] === "d8d9")) ids.push("trap");
+  if (u[0] === "f5f9" && u[1] === "d8e8") ids.push("attack");
+  if (end === "red_win" && u[0] === "f5f9") ids.push("win");
+  return ids;
+}
+
 export const PAODA_CODEX_ENTRIES = [
   { id: "instant", title: "一步秒殺", detail: "起手 15 種走法裡有 13 種，下一手就被黑方絕殺" },
   { id: "bottom", title: "炮打底車", detail: "起手「炮四退八」打底下的車，黑方將四進一，10 步被殺" },
