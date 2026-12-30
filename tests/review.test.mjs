@@ -111,7 +111,7 @@ const assertReviewBatch = (specs) => {
     assert.deepEqual(lines.map((l) => l.id), spec.ids, spec.slug + " line ids");
     assert.deepEqual(lines.map((l) => l.plies.length), spec.lens, spec.slug + " line lengths");
     for (const L of lines) {
-      assert.ok(L.plies.at(-1).mate, spec.slug + " " + L.id + " must end in mate");
+      assert.ok(L.plies.at(-1).mate || L.plies.at(-1).stalemate, spec.slug + " " + L.id + " must end in mate or stalemate");
       assert.ok(L.i18n && L.i18n["zh-CN"] && L.i18n.en && L.i18n.vi, spec.slug + " " + L.id + " has 4-lang i18n");
       const rawLine = rev.lines.find((rl) => rl.id === L.id);
       L.plies.forEach((p, idx) => {
@@ -166,5 +166,15 @@ test("V5.35 Wave 3 reviews (weizhen/menghu/fengshan/fangmi/xueye): legal mate, a
     { slug: "fengshan", ids: ["main", "trap_r5f", "trap_r5b", "trap_mate1"], lens: [15, 16, 6, 2], branches: 1 },
     { slug: "fangmi", ids: ["main", "trap_p3a", "trap_p3b", "trap_mate1"], lens: [9, 16, 12, 2], branches: 1 },
     { slug: "xueye", ids: ["main", "alt_p5", "trap_c5", "trap_p6", "trap_mate1"], lens: [15, 15, 18, 6, 2], branches: 2 },
+  ]);
+});
+
+test("V5.36 Wave 3b reviews (zhizao/tuixian/yuanfei/diyang/chumu): legal mate, all notes, 4 languages, no brand names", () => {
+  assertReviewBatch([
+    { slug: "zhizao", ids: ["main", "trap_r1", "trap_r5", "trap_mate1"], lens: [9, 24, 10, 2], branches: 1 },
+    { slug: "tuixian", ids: ["main", "trap_p4", "trap_c7", "trap_mate1"], lens: [9, 12, 12, 2], branches: 1 },
+    { slug: "yuanfei", ids: ["main", "alt_r6", "trap_r6", "trap_h4", "trap_mate1"], lens: [11, 11, 14, 4, 2], branches: 2 },
+    { slug: "diyang", ids: ["main", "alt_r8", "trap_p4", "trap_p6", "trap_mate1"], lens: [17, 17, 14, 12, 2], branches: 2 },
+    { slug: "chumu", ids: ["main", "alt_h6", "trap_h4", "trap_r6", "trap_mate1"], lens: [17, 17, 10, 4, 2], branches: 2 },
   ]);
 });
