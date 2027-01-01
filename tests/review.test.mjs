@@ -188,3 +188,9 @@ test("V5.37 Wave 4 reviews (xingrong/zaobi/minmian/pima/yanche): legal mate, all
     { slug: "yanche", ids: ["main", "trap_c9", "trap_c1", "trap_mate1"], lens: [7, 10, 8, 2], branches: 1 },
   ]);
 });
+
+test("V5.38 Wave 5 reviews (lushuai): legal mate, all notes, 4 languages, no brand names", () => {
+  assertReviewBatch([
+    { slug: "lushuai", ids: ["main", "alt_b7", "trap_c5", "trap_r4", "trap_mate1"], lens: [17, 17, 18, 14, 2], branches: 2 },
+  ]);
+});

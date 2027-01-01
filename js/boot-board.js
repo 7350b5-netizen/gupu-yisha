@@ -84,6 +84,8 @@
     "pima-pinghu": "3k1a1R1/9/2cab4/2n1R4/2b6/4P4/3N5/3CB4/1r1p4r/4K4 w - - 0 1",
     yanche: "2bk1a3/9/3a5/7N1/9/9/C7C/1p7/1np2p1r1/4K4 w - - 0 1",
     "yanche-kunji": "2bk1a3/9/3a5/7N1/9/9/C7C/1p7/1np2p1r1/4K4 w - - 0 1",
+    lushuai: "3aka2R/1R7/c1P2P3/2P1rr3/2N5C/7C1/9/3p5/4p4/1p1K5 w - - 0 1",
+    "lushuai-yingyang": "3aka2R/1R7/c1P2P3/2P1rr3/2N5C/7C1/9/3p5/4p4/1p1K5 w - - 0 1",
     paoda: "1r1k1CR2/1P3P3/6P2/c8/9/9/4P4/6p2/3p1r3/4K4 w - - 0 1",
     "paoda-lianglang": "1r1k1CR2/1P3P3/6P2/c8/9/9/4P4/6p2/3p1r3/4K4 w - - 0 1",
     xiaozhengdong: "4ck3/3PP4/b4r3/8C/8C/7R1/6P1R/3p5/4p4/3K5 w - - 0 1",

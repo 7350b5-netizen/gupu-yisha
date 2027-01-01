@@ -1263,6 +1263,36 @@ jingzhong: {
       story: "Trích từ Thích Tình Nhã Thú (1570), Quyển 3 Cục 195 (tóm tắt cổ phổ: Mã Pháo thắng). Tên cục xuất từ Chiến Quốc Sách — Sở Sách IV, điển tích tuấn mã kéo xe muối lên núi Thái Hàng gặp Bá Nhạc. Trong 39 nước đi đầu có 32 nước bị chiếu bí ngay; chỉ 1 nước thắng trong 4 nước. Không thí quân nào, song Pháo và Mã liên hoàn chiếu bí gọn gàng.",
     },
   },
+  lushuai: {
+    "zh-TW": {
+      title: "呂帥鷹揚",
+      sub: "適情雅趣・紅先勝",
+      goal: "紅先 67 種走法，62 種下一手就被殺。只有 1 手能贏：9 步之內將死黑方！",
+      source: "出處：明・隆慶四年（1570）《適情雅趣》卷二第 150 局",
+      story: "「呂帥鷹揚」收錄於明代隆慶四年（1570）金陵徐芝編、會稽陳學禮校正的《適情雅趣》卷二第 150 局，古譜著法提要為「棄車，邊炮兵馬勝」。局名中的「鷹揚」出自《詩經・大雅・大明》「維師尚父，時維鷹揚」，師尚父即呂尚（姜太公）；此處只說明局名的文字出處，不代表古譜作者對局名的解釋。本局為紅先勝殺局：紅方起手 67 種走法裡有 62 種會一步被殺，只有 1 手能勝；紅方連棄一車二兵，最後由小兵成殺；第 8 手另有同速的另一種勝法。",
+    },
+    "zh-CN": {
+      title: "吕帅鹰扬",
+      sub: "适情雅趣·红先胜",
+      goal: "红先 67 种走法，62 种下一手就被杀。只有 1 手能赢：9 步之内将死黑方！",
+      source: "出处：明·隆庆四年（1570）《适情雅趣》卷二第 150 局",
+      story: "「吕帅鹰扬」收录于明代隆庆四年（1570）金陵徐芝编、会稽陈学礼校正的《适情雅趣》卷二第 150 局，古谱著法提要为「弃车，边炮兵马胜」。局名中的「鹰扬」出自《诗经・大雅・大明》「维师尚父，时维鹰扬」，师尚父即吕尚（姜太公）；此处只说明局名的文字出处，不代表古谱作者对局名的解释。本局为红先胜杀局：红方起手 67 种走法里有 62 种会一步被杀，只有 1 手能胜；红方连弃一车二兵，最后由小兵成杀；第 8 手另有同速的另一种胜法。",
+    },
+    en: {
+      title: "Lü Shang Soars Like an Eagle (呂帥鷹揚)",
+      sub: "Shiqing Yaqu · Red to Win",
+      goal: "67 legal first moves—62 lose on the next move. Only 1 move wins: force checkmate within 9 moves!",
+      source: "Source: Shiqing Yaqu, Vol. 2 No. 150 (1570, Ming Dynasty)",
+      story: "From Shiqing Yaqu (1570), Vol. 2 No. 150 (original summary: Sacrifice Chariot; side Cannon, Soldier and Horse win). The phrase \"yingyang\" (soaring like an eagle) in the title comes from the Classic of Poetry (Da Ya, Da Ming), describing Lü Shang, the Grand Tutor; this notes the literary origin of the phrase only. Out of 67 opening moves, 62 lose immediately; only 1 move wins within 9 moves. Red gives up one Chariot and two Soldiers before a Soldier delivers the mate; move 8 has a second winning method of the same length.",
+    },
+    vi: {
+      title: "Lã Soái Ưng Dương (呂帥鷹揚)",
+      sub: "Thích Tình Nhã Thú · Đỏ đi trước thắng",
+      goal: "67 nước đi đầu—62 nước thua ngay ở nước kế tiếp. Chỉ 1 nước thắng: chiếu bí Đen trong 9 nước!",
+      source: "Điển tích: Thích Tình Nhã Thú, Quyển 2 Cục 150 (1570, đời Minh)",
+      story: "Trích từ Thích Tình Nhã Thú (1570), Quyển 2 Cục 150 (tóm tắt cổ phổ: Thí Xe, Pháo biên, Tốt, Mã thắng). Chữ 「Ưng dương」 trong tên cục xuất từ Kinh Thi — Đại Nhã — Đại Minh, nói về Lã Thượng (Khương Thái Công); chỉ nêu xuất xứ văn tự của tên cục. Trong 67 nước đi đầu có 62 nước bị chiếu bí ngay; chỉ 1 nước thắng trong 9 nước. Đỏ thí một Xe hai Tốt rồi dùng Tốt chiếu bí; nước 8 còn một cách thắng khác cùng tốc độ.",
+    },
+  },
   paoda: {
     "zh-TW": {
       title: "炮打兩狼關",
@@ -1498,7 +1528,7 @@ export const UI_STRINGS = {
     resultCodex: "查看陷阱圖鑑",
     // About SEO section
     aboutTitle: "關於古譜一殺",
-    aboutP1: "《古譜一殺》是免費、免安裝的線上象棋古譜殘局遊戲，用手機或電腦的瀏覽器打開就能直接挑戰。目前收錄 43 局名局，包括江湖四大名局《七星聚會》《蚯蚓降龍》《野馬操田》《千里獨行》，每局都附出典與典故；各局著法經引擎逐手驗證。你執紅先行，在看似處處是陷阱的古譜局面裡，找出那一步活路。",
+    aboutP1: "《古譜一殺》是免費、免安裝的線上象棋古譜殘局遊戲，用手機或電腦的瀏覽器打開就能直接挑戰。目前收錄 44 局名局，包括江湖四大名局《七星聚會》《蚯蚓降龍》《野馬操田》《千里獨行》，每局都附出典與典故；各局著法經引擎逐手驗證。你執紅先行，在看似處處是陷阱的古譜局面裡，找出那一步活路。",
     aboutP2Prefix: "想從開局下一整盤，可以到 ",
     aboutP2Link: "江湖對弈",
     aboutP2Suffix: "。",
@@ -1562,7 +1592,7 @@ export const UI_STRINGS = {
       },
       {
         q: "目前收錄哪些經典古譜棋局？",
-        a: "目前收錄 43 局明清與江湖名局：江湖四大名局《七星聚會》《蚯蚓降龍》《野馬操田》《千里獨行》、江湖八大排局《炮打兩狼關》《小征東》《大征西》、明代《適情雅趣》的《開窗邀月》《策馬入城》《背水戰勝》《落花流水》《明修棧道》《姜公釣渭》《立傾敵國》《細柳屯兵》《戰如烈火》《精忠報國》《前後絕倫》《群鼠爭穴》《三獻刖足》《三請諸葛》《三氣周瑜》《憑馬渡江》《群虎爭餐》《徑行自遂》《金門待漏》《威鎮四海》《猛虎入山》《逢山開路》《放彌六合》《雪夜訪戴》《直造竹所》《退閒式步》《鳶飛淚天》《羝羊觸藩》《觸目驚心》《興戎出好》《鑿壁偷光》《黽勉同心》《匹馬平胡》《鹽車困驥》，以及《鴻門宴》《火燒連營》，每局皆附出典與典故。",
+        a: "目前收錄 44 局明清與江湖名局：江湖四大名局《七星聚會》《蚯蚓降龍》《野馬操田》《千里獨行》、江湖八大排局《炮打兩狼關》《小征東》《大征西》、明代《適情雅趣》的《開窗邀月》《策馬入城》《背水戰勝》《落花流水》《明修棧道》《姜公釣渭》《立傾敵國》《細柳屯兵》《戰如烈火》《精忠報國》《前後絕倫》《群鼠爭穴》《三獻刖足》《三請諸葛》《三氣周瑜》《憑馬渡江》《群虎爭餐》《徑行自遂》《金門待漏》《威鎮四海》《猛虎入山》《逢山開路》《放彌六合》《雪夜訪戴》《直造竹所》《退閒式步》《鳶飛淚天》《羝羊觸藩》《觸目驚心》《興戎出好》《鑿壁偷光》《黽勉同心》《匹馬平胡》《鹽車困驥》《呂帥鷹揚》，以及《鴻門宴》《火燒連營》，每局皆附出典與典故。",
       },
       {
         q: "棋局的著法有經過驗證嗎？",
@@ -1660,7 +1690,7 @@ export const UI_STRINGS = {
     rematch: "不服，再战一次",
     resultCodex: "查看陷阱图鉴",
     aboutTitle: "关于古谱一杀",
-    aboutP1: "《古谱一杀》是免费、免安装的在线象棋古谱残局游戏，用手机或电脑的浏览器打开就能直接挑战。目前收录 43 局名局，包括江湖四大名局《七星聚会》《蚯蚓降龙》《野马操田》《千里独行》，每局都附出典与典故；各局着法经引擎逐手验证。你执红先行，在看似处处是陷阱的古谱局面里，找出那一步活路。",
+    aboutP1: "《古谱一杀》是免费、免安装的在线象棋古谱残局游戏，用手机或电脑的浏览器打开就能直接挑战。目前收录 44 局名局，包括江湖四大名局《七星聚会》《蚯蚓降龙》《野马操田》《千里独行》，每局都附出典与典故；各局着法经引擎逐手验证。你执红先行，在看似处处是陷阱的古谱局面里，找出那一步活路。",
     aboutP2Prefix: "想从开局下一整盘，可以到 ",
     aboutP2Link: "江湖对弈",
     aboutP2Suffix: "。",
@@ -1722,7 +1752,7 @@ export const UI_STRINGS = {
       },
       {
         q: "目前收录哪些经典古谱棋局？",
-        a: "目前收录 43 局明清与江湖名局：江湖四大名局《七星聚会》《蚯蚓降龙》《野马操田》《千里独行》、江湖八大排局《炮打两狼关》《小征东》《大征西》、明代《适情雅趣》的《开窗邀月》《策马入城》《背水战胜》《落花流水》《明修栈道》《姜公钓渭》《立倾敌国》《细柳屯兵》《战如烈火》《精忠报国》《前后绝伦》《群鼠争穴》《三献刖足》《三请诸葛》《三气周瑜》《凭马渡江》《群虎争餐》《径行自遂》《金门待漏》《威镇四海》《猛虎入山》《逢山开路》《放弥六合》《雪夜访戴》《直造竹所》《退闲式步》《鸢飞泪天》《羝羊触藩》《触目惊心》《兴戎出好》《凿壁偷光》《黾勉同心》《匹马平胡》《盐车困骥》，以及《鸿门宴》《火烧连营》，每局皆附出典与典故。",
+        a: "目前收录 44 局明清与江湖名局：江湖四大名局《七星聚会》《蚯蚓降龙》《野马操田》《千里独行》、江湖八大排局《炮打两狼关》《小征东》《大征西》、明代《适情雅趣》的《开窗邀月》《策马入城》《背水战胜》《落花流水》《明修栈道》《姜公钓渭》《立倾敌国》《细柳屯兵》《战如烈火》《精忠报国》《前后绝伦》《群鼠争穴》《三献刖足》《三请诸葛》《三气周瑜》《凭马渡江》《群虎争餐》《径行自遂》《金门待漏》《威镇四海》《猛虎入山》《逢山开路》《放弥六合》《雪夜访戴》《直造竹所》《退闲式步》《鸢飞泪天》《羝羊触藩》《触目惊心》《兴戎出好》《凿壁偷光》《黾勉同心》《匹马平胡》《盐车困骥》《吕帅鹰扬》，以及《鸿门宴》《火烧连营》，每局皆附出典与典故。",
       },
       {
         q: "棋局的着法有经过验证吗？",
@@ -1820,7 +1850,7 @@ export const UI_STRINGS = {
     rematch: "Play Again",
     resultCodex: "View Trap Codex",
     aboutTitle: "About Gupu Yisha",
-    aboutP1: "Gupu Yisha is a free, no-install browser game for classic Chinese chess (Xiangqi) endgames. It features 43 Ming-Qing and Jianghu puzzles—including Seven Stars Gathering, Earthworm Tames the Dragon, Wild Horse Ploughs the Field, and Solitary Journey—each with historical lore and engine-verified move trees.",
+    aboutP1: "Gupu Yisha is a free, no-install browser game for classic Chinese chess (Xiangqi) endgames. It features 44 Ming-Qing and Jianghu puzzles—including Seven Stars Gathering, Earthworm Tames the Dragon, Wild Horse Ploughs the Field, and Solitary Journey—each with historical lore and engine-verified move trees.",
     aboutP2Prefix: "Want to play a full game from the opening? Try ",
     aboutP2Link: "Free-Play Match",
     aboutP2Suffix: ".",
@@ -1882,7 +1912,7 @@ export const UI_STRINGS = {
       },
       {
         q: "Which classic Xiangqi puzzles are included?",
-        a: "43 classic Ming-Qing and Jianghu endgames: the Four Great Endgames (Seven Stars Gathering, Earthworm Tames the Dragon, Wild Horse Ploughs the Field, Solitary Journey), Three of the Eight Great Puzzles (Twin Wolf Pass, Lesser Eastern Campaign, Grand Western Campaign), 19 Ming mates from Shiqing Yaqu (Open Window Inviting the Moon, Spur the Horse Into the Citadel, Victory with Back to the Water, Falling Flowers and Flowing Water, Repairing the Gallery Road, Jiang Ziya Fishing at Wei River, Toppling the Enemy Realm, Garrison at Xiliu Camp, Fierce as Raging Fire, Utmost Loyalty to the Country, Peerless Front and Rear, Mice Vying for the Burrow, Bian He's Three Offerings, Three Visits to Zhuge Liang, Three Provocations of Zhou Yu, Crossing the River on Horseback, Tigers Vying for Prey, Acting on One's Own Course, Waiting at the Golden Gate), plus Feast at Hong Gate and Burning the Connected Camps—each with historical lore.",
+        a: "44 classic Ming-Qing and Jianghu endgames: the Four Great Endgames (Seven Stars Gathering, Earthworm Tames the Dragon, Wild Horse Ploughs the Field, Solitary Journey), Three of the Eight Great Puzzles (Twin Wolf Pass, Lesser Eastern Campaign, Grand Western Campaign), 19 Ming mates from Shiqing Yaqu (Open Window Inviting the Moon, Spur the Horse Into the Citadel, Victory with Back to the Water, Falling Flowers and Flowing Water, Repairing the Gallery Road, Jiang Ziya Fishing at Wei River, Toppling the Enemy Realm, Garrison at Xiliu Camp, Fierce as Raging Fire, Utmost Loyalty to the Country, Peerless Front and Rear, Mice Vying for the Burrow, Bian He's Three Offerings, Three Visits to Zhuge Liang, Three Provocations of Zhou Yu, Crossing the River on Horseback, Tigers Vying for Prey, Acting on One's Own Course, Waiting at the Golden Gate), plus Feast at Hong Gate and Burning the Connected Camps—each with historical lore.",
       },
       {
         q: "Are the move lines verified?",
@@ -1980,7 +2010,7 @@ export const UI_STRINGS = {
     rematch: "Chơi lại",
     resultCodex: "Xem Bẫy sát cục",
     aboutTitle: "Giới thiệu Cổ Phổ Nhất Sát",
-    aboutP1: "Cổ Phổ Nhất Sát là trò chơi cờ tướng & cờ thế cổ phổ trực tuyến miễn phí, không cần tải hay cài đặt. Quy tụ 43 thế cờ kinh điển đời Minh–Thanh và giang hồ như Thất Tinh Tụ Hội, Khâu Dẫn Hàng Long, Dã Mã Thao Điền, Thiên Lý Độc Hành, kèm điển tích lịch sử và biến hóa được kiểm chứng từng nước bằng công cụ tính cờ.",
+    aboutP1: "Cổ Phổ Nhất Sát là trò chơi cờ tướng & cờ thế cổ phổ trực tuyến miễn phí, không cần tải hay cài đặt. Quy tụ 44 thế cờ kinh điển đời Minh–Thanh và giang hồ như Thất Tinh Tụ Hội, Khâu Dẫn Hàng Long, Dã Mã Thao Điền, Thiên Lý Độc Hành, kèm điển tích lịch sử và biến hóa được kiểm chứng từng nước bằng công cụ tính cờ.",
     aboutP2Prefix: "Muốn chơi trọn một ván từ khai cuộc? Hãy thử chế độ ",
     aboutP2Link: "Đấu tự do",
     aboutP2Suffix: ".",
@@ -2042,7 +2072,7 @@ export const UI_STRINGS = {
       },
       {
         q: "Trang hiện có những thế cờ cổ phổ nào?",
-        a: "Hiện có 43 thế cờ kinh điển đời Minh–Thanh và giang hồ: Tứ đại cờ thế (Thất Tinh Tụ Hội, Khâu Dẫn Hàng Long, Dã Mã Thao Điền, Thiên Lý Độc Hành), 3 thế trong Bát đại bài cục (Pháo Đả Lưỡng Lang Quan, Tiểu Chinh Đông, Đại Chinh Tây), 19 thế sát cục Thích Tình Nhã Thú (Khai Song Yêu Nguyệt, Sách Mã Nhập Thành, Bối Thủy Chiến Thắng, Lạc Hoa Lưu Thủy, Minh Tu Sạn Đạo, Khương Công Điếu Vị, Lập Khuynh Địch Quốc, Tế Liễu Đồn Binh, Chiến Như Liệt Hỏa, Tinh Trung Báo Quốc, Tiền Hậu Tuyệt Luân, Quần Thử Tranh Huyệt, Tam Hiến Nguyệt Túc, Tam Thỉnh Gia Cát, Tam Khí Chu Du, Bằng Mã Độ Giang, Quần Hổ Tranh Xan, Kính Hành Tự Toại, Kim Môn Đãi Lậu), cùng Hồng Môn Yến và Hỏa Thiêu Liên Doanh—mỗi thế đều có điển tích rõ ràng.",
+        a: "Hiện có 44 thế cờ kinh điển đời Minh–Thanh và giang hồ: Tứ đại cờ thế (Thất Tinh Tụ Hội, Khâu Dẫn Hàng Long, Dã Mã Thao Điền, Thiên Lý Độc Hành), 3 thế trong Bát đại bài cục (Pháo Đả Lưỡng Lang Quan, Tiểu Chinh Đông, Đại Chinh Tây), 19 thế sát cục Thích Tình Nhã Thú (Khai Song Yêu Nguyệt, Sách Mã Nhập Thành, Bối Thủy Chiến Thắng, Lạc Hoa Lưu Thủy, Minh Tu Sạn Đạo, Khương Công Điếu Vị, Lập Khuynh Địch Quốc, Tế Liễu Đồn Binh, Chiến Như Liệt Hỏa, Tinh Trung Báo Quốc, Tiền Hậu Tuyệt Luân, Quần Thử Tranh Huyệt, Tam Hiến Nguyệt Túc, Tam Thỉnh Gia Cát, Tam Khí Chu Du, Bằng Mã Độ Giang, Quần Hổ Tranh Xan, Kính Hành Tự Toại, Kim Môn Đãi Lậu), cùng Hồng Môn Yến và Hỏa Thiêu Liên Doanh—mỗi thế đều có điển tích rõ ràng.",
       },
       {
         q: "Các nước đi trong cờ thế có được kiểm chứng không?",

@@ -4690,3 +4690,8 @@ html[data-theme] .theme-hint-bubble {
   color: var(--th-ink);
 }
 html[data-theme] .theme-hint-bubble::before { background: var(--th-modal-bg, #fff); border-color: var(--th-accent); }
+
+/* V5.38 姊妹作：暗棋 入口（各主題配色） */
+html[data-theme] .sister-banqi-card { background: var(--th-surface) !important; border: 1.5px solid var(--th-border) !important; color: var(--th-ink-dim) !important; }
+html[data-theme] .sister-banqi h2 { color: var(--th-ink) !important; }
+html[data-theme] .sister-banqi-actions a { color: var(--th-ink) !important; border-color: var(--th-border) !important; }

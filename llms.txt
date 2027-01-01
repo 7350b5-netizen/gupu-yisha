@@ -1,13 +1,13 @@
 # 古譜一殺
 
-> 古譜一殺（简体：古谱一杀）是免費、免安裝的線上象棋古譜殘局遊戲。目前收錄 43 局明清與江湖名局，每局附出典典故，著法經引擎逐手驗證；手機與電腦打開瀏覽器就能玩。
+> 古譜一殺（简体：古谱一杀）是免費、免安裝的線上象棋古譜殘局遊戲。目前收錄 44 局明清與江湖名局，每局附出典典故，著法經引擎逐手驗證；手機與電腦打開瀏覽器就能玩。
 
-玩家執紅先行。棋局分為紅先和（7 局）、紅先勝（34 局）、紅先黑勝（2 局）三類。解析頁介紹出典、典故與常見陷阱，不公開正解著法。網站提供繁體中文、簡體中文、英文與越南文介面。
+玩家執紅先行。棋局分為紅先和（7 局）、紅先勝（35 局）、紅先黑勝（2 局）三類。解析頁介紹出典、典故與常見陷阱，不公開正解著法。網站提供繁體中文、簡體中文、英文與越南文介面。
 
 ## 網站入口
 
 - [古譜一殺首頁](https://rayimagestudio.com/gupu-yisha/): 線上象棋古譜殘局挑戰。
-- [古譜圖鑑](https://rayimagestudio.com/gupu-yisha/puzzles/): 43 局的出典與解析總覽。
+- [古譜圖鑑](https://rayimagestudio.com/gupu-yisha/puzzles/): 44 局的出典與解析總覽。
 - [江湖對弈](https://rayimagestudio.com/gupu-yisha/duiyi.html): 從開局下一整盤，玩家執紅先走，有三種難度。
 
 ## 紅先和（7 局）
@@ -22,7 +22,7 @@
 - [《小征東》](https://rayimagestudio.com/gupu-yisha/puzzles/xiaozhengdong.html): 清・手抄本《蕉竹齋象棋譜》；原名「跨海征東」，見1879《蕉窗逸品》。47 種走法，42 種一步就被殺，只有 1 手能活。[線上挑戰](https://rayimagestudio.com/gupu-yisha/?puzzle=xiaozhengdong)
 - [《大征西》](https://rayimagestudio.com/gupu-yisha/puzzles/dazhengxi.html): 江湖排局「征西」（1953 年前後流行於上海棋攤）。47 種走法，42 種一步就被殺，只有 1 手能活。[線上挑戰](https://rayimagestudio.com/gupu-yisha/?puzzle=dazhengxi)
 
-## 紅先勝（34 局）
+## 紅先勝（35 局）
 
 紅方先行，只有將死黑方才算破局。
 
@@ -60,6 +60,7 @@
 - [《黽勉同心》](https://rayimagestudio.com/gupu-yisha/puzzles/minmian.html): 明・隆慶四年（1570）《適情雅趣》卷二第 178 局。44 種走法，39 種一步就被殺，只有 1 手能贏。[線上挑戰](https://rayimagestudio.com/gupu-yisha/?puzzle=minmian)
 - [《匹馬平胡》](https://rayimagestudio.com/gupu-yisha/puzzles/pima.html): 明・隆慶四年（1570）《適情雅趣》卷二第 137 局。34 種走法，26 種一步就被殺，只有 1 手能贏。[線上挑戰](https://rayimagestudio.com/gupu-yisha/?puzzle=pima)
 - [《鹽車困驥》](https://rayimagestudio.com/gupu-yisha/puzzles/yanche.html): 明・隆慶四年（1570）《適情雅趣》卷三第 195 局。39 種走法，32 種一步就被殺，只有 1 手能贏。[線上挑戰](https://rayimagestudio.com/gupu-yisha/?puzzle=yanche)
+- [《呂帥鷹揚》](https://rayimagestudio.com/gupu-yisha/puzzles/lushuai.html): 明・隆慶四年（1570）《適情雅趣》卷二第 150 局。67 種走法，62 種一步就被殺，只有 1 手能贏。[線上挑戰](https://rayimagestudio.com/gupu-yisha/?puzzle=lushuai)
 
 ## 紅先黑勝（2 局）
 

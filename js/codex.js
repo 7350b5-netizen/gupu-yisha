@@ -693,6 +693,24 @@ export function yancheCodexUnlockedBy(run) {
   return ids;
 }
 
+export const LUSHUAI_CODEX_ENTRIES = [
+  { id: "instant", title: "一步秒殺", detail: "起手 67 種走法裡有 62 種，下一手就被黑方絕殺" },
+  { id: "trap", title: "誤中誘殺", detail: "起手「炮一平五」、「車八平五」、「炮二平五」、「車一平四」不會一步被殺，卻會被黑方 7 到 9 步反殺" },
+  { id: "attack", title: "連將進逼", detail: "起手叫將後，紅方以「炮二退一」等著法步步進逼，不讓黑將喘息" },
+  { id: "win", title: "9步絕殺", detail: "紅方起手唯一勝著「炮二進五」，以「兵七平六」等手在 9 步內將死黑方" },
+];
+
+export function lushuaiCodexUnlockedBy(run) {
+  const u = run.redUcis || [];
+  const end = run.end;
+  const ids = [];
+  if (end === "black_win" && u.length === 1) ids.push("instant");
+  if (end === "black_win" && (u[0] === "i5e5" || u[0] === "b8e8" || u[0] === "h4e4" || u[0] === "i9f9")) ids.push("trap");
+  if (u[0] === "h4h9" && u[1] === "h9h8") ids.push("attack");
+  if (end === "red_win") ids.push("win");
+  return ids;
+}
+
 export const PAODA_CODEX_ENTRIES = [
   { id: "instant", title: "一步秒殺", detail: "起手 15 種走法裡有 13 種，下一手就被黑方絕殺" },
   { id: "bottom", title: "炮打底車", detail: "起手「炮四退八」打底下的車，黑方將四進一，10 步被殺" },

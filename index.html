@@ -51,14 +51,14 @@
       }
     } catch (e) {}
   </script>
-  <meta name="description" content="古譜一殺（古谱一杀）：免費、免安裝的線上象棋古譜殘局遊戲，手機與電腦打開瀏覽器就能玩。收錄 43 局明清與江湖名局，每局附出典典故，著法經引擎逐手驗證。" />
-  <title>古譜一殺｜免費線上象棋古譜殘局・43 局名局互動挑戰</title>
+  <meta name="description" content="古譜一殺（古谱一杀）：免費、免安裝的線上象棋古譜殘局遊戲，手機與電腦打開瀏覽器就能玩。收錄 44 局明清與江湖名局，每局附出典典故，著法經引擎逐手驗證。" />
+  <title>古譜一殺｜免費線上象棋古譜殘局・44 局名局互動挑戰</title>
   <link rel="canonical" href="https://rayimagestudio.com/gupu-yisha/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="古譜一殺" />
   <meta property="og:locale" content="zh_TW" />
-  <meta property="og:title" content="古譜一殺｜免費線上象棋古譜殘局・43 局名局互動挑戰" />
-  <meta property="og:description" content="免費、免安裝的線上象棋古譜殘局。收錄 43 局明清與江湖名局，每局附出典典故，著法經引擎逐手驗證。手機、電腦都能直接挑戰。" />
+  <meta property="og:title" content="古譜一殺｜免費線上象棋古譜殘局・44 局名局互動挑戰" />
+  <meta property="og:description" content="免費、免安裝的線上象棋古譜殘局。收錄 44 局明清與江湖名局，每局附出典典故，著法經引擎逐手驗證。手機、電腦都能直接挑戰。" />
   <meta property="og:url" content="https://rayimagestudio.com/gupu-yisha/" />
   <meta property="og:image" content="https://rayimagestudio.com/gupu-yisha/assets/og-cover.jpg" />
   <meta property="og:image:secure_url" content="https://rayimagestudio.com/gupu-yisha/assets/og-cover.jpg" />
@@ -67,8 +67,8 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="古譜一殺｜免費線上象棋古譜殘局：霧面實木象棋盤" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="古譜一殺｜免費線上象棋古譜殘局・43 局名局互動挑戰" />
-  <meta name="twitter:description" content="免費、免安裝的線上象棋古譜殘局。收錄 43 局明清與江湖名局，每局附出典典故，著法經引擎逐手驗證。手機、電腦都能直接挑戰。" />
+  <meta name="twitter:title" content="古譜一殺｜免費線上象棋古譜殘局・44 局名局互動挑戰" />
+  <meta name="twitter:description" content="免費、免安裝的線上象棋古譜殘局。收錄 44 局明清與江湖名局，每局附出典典故，著法經引擎逐手驗證。手機、電腦都能直接挑戰。" />
   <meta name="twitter:image" content="https://rayimagestudio.com/gupu-yisha/assets/og-cover.jpg" />
   <link rel="icon" href="./assets/logo.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./assets/logo.svg" />
@@ -78,11 +78,11 @@
   <link rel="stylesheet" href="./css/app.css?v=v5.23" />
   <link rel="stylesheet" href="./css/fx.css?v=v5.16" />
   <link rel="stylesheet" href="./css/community.css?v=v5.23" />
-  <link rel="stylesheet" href="./css/themes.css?v=v5.23.1" />
+  <link rel="stylesheet" href="./css/themes.css?v=v5.38" />
   <link rel="stylesheet" href="./css/pvp.css?v=v5.24.1" />
-  <link rel="modulepreload" href="./js/app.js?v=v5.37.1" />
+  <link rel="modulepreload" href="./js/app.js?v=v5.38" />
   <link rel="modulepreload" href="./js/themes.js?v=v5.25" />
-  <link rel="modulepreload" href="./js/puzzles.js?v=v5.37" />
+  <link rel="modulepreload" href="./js/puzzles.js?v=v5.38" />
   <link rel="modulepreload" href="./js/xiangqi.js" />
   <!-- SEO: 關於古譜一殺（頁底說明＋常見問題） -->
   <style>
@@ -121,6 +121,29 @@
     .about-site dd { margin: 2px 0 0; }
     .codex-entry { margin: 18px auto 0; text-align: center; font-size: 14px; letter-spacing: 0.06em; }
     .codex-entry a { color: var(--champagne, #e2b868); text-underline-offset: 3px; }
+    /* V5.38: 姊妹作：暗棋 入口（頁底落款上方，不影響棋盤） */
+    .sister-banqi { width: min(560px, 100%); margin: 20px auto 0; padding: 0 12px; box-sizing: border-box; }
+    .sister-banqi-card {
+      display: flex; align-items: center; gap: 14px;
+      padding: 12px 14px; border-radius: 14px;
+      background: #1d120b; border: 1px solid rgba(185, 138, 69, 0.28);
+      color: var(--ink-dim, #c9b08a); font-size: 13.5px; line-height: 1.7;
+    }
+    .sister-banqi-thumb { flex: 0 0 auto; width: 72px; height: 96px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(185, 138, 69, 0.35); }
+    .sister-banqi-thumb[hidden] { display: none; }
+    .sister-banqi-body { flex: 1 1 auto; min-width: 0; }
+    .sister-banqi.no-thumb .sister-banqi-card { text-align: center; }
+    .sister-banqi h2 { margin: 0 0 4px; font-size: 15px; letter-spacing: 0.12em; color: var(--champagne, #e2b868); }
+    .sister-banqi p { margin: 0 0 8px; }
+    .sister-banqi-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sister-banqi.no-thumb .sister-banqi-actions { justify-content: center; }
+    .sister-banqi-actions a {
+      display: inline-block; padding: 6px 14px; border-radius: 999px;
+      border: 1px solid rgba(226, 184, 104, 0.6); color: var(--champagne, #e2b868);
+      text-decoration: none; font-weight: 600; letter-spacing: 0.06em; background: rgba(226, 184, 104, 0.08);
+    }
+    .sister-banqi-actions a:hover, .sister-banqi-actions a:focus-visible { background: rgba(226, 184, 104, 0.2); }
+    @media (max-width: 380px) { .sister-banqi-thumb { width: 60px; height: 80px; } }
   </style>
   <script type="application/ld+json">
   {
@@ -138,7 +161,7 @@
           "古谱一杀"
         ],
         "url": "https://rayimagestudio.com/gupu-yisha/",
-        "description": "古譜一殺：免費、免安裝的線上象棋古譜殘局遊戲，手機與電腦打開瀏覽器就能玩。收錄 43 局明清與江湖名局，每局附出典典故，著法經引擎逐手驗證。",
+        "description": "古譜一殺：免費、免安裝的線上象棋古譜殘局遊戲，手機與電腦打開瀏覽器就能玩。收錄 44 局明清與江湖名局，每局附出典典故，著法經引擎逐手驗證。",
         "inLanguage": [
           "zh-Hant",
           "zh-Hans",
@@ -169,9 +192,9 @@
         "dateModified": "2026-12-30",
         "hasPart": {
           "@type": "ItemList",
-          "name": "古譜圖鑑：43 局出典與解析",
+          "name": "古譜圖鑑：44 局出典與解析",
           "url": "https://rayimagestudio.com/gupu-yisha/puzzles/",
-          "numberOfItems": 43,
+          "numberOfItems": 44,
           "itemListElement": [
             {
               "@type": "ListItem",
@@ -404,30 +427,36 @@
             {
               "@type": "ListItem",
               "position": 39,
+              "name": "《呂帥鷹揚》",
+              "url": "https://rayimagestudio.com/gupu-yisha/puzzles/lushuai.html"
+            },
+            {
+              "@type": "ListItem",
+              "position": 40,
               "name": "《炮打兩狼關》",
               "url": "https://rayimagestudio.com/gupu-yisha/puzzles/paoda.html"
             },
             {
               "@type": "ListItem",
-              "position": 40,
+              "position": 41,
               "name": "《小征東》",
               "url": "https://rayimagestudio.com/gupu-yisha/puzzles/xiaozhengdong.html"
             },
             {
               "@type": "ListItem",
-              "position": 41,
+              "position": 42,
               "name": "《大征西》",
               "url": "https://rayimagestudio.com/gupu-yisha/puzzles/dazhengxi.html"
             },
             {
               "@type": "ListItem",
-              "position": 42,
+              "position": 43,
               "name": "《鴻門宴》",
               "url": "https://rayimagestudio.com/gupu-yisha/puzzles/hongmen.html"
             },
             {
               "@type": "ListItem",
-              "position": 43,
+              "position": 44,
               "name": "《火燒連營》",
               "url": "https://rayimagestudio.com/gupu-yisha/puzzles/huoshao.html"
             }
@@ -451,7 +480,7 @@
             "name": "古譜一殺收錄哪些棋局？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "目前收錄 43 局：江湖四大名局《七星聚會》《蚯蚓降龍》《野馬操田》《千里獨行》，江湖八大排局《炮打兩狼關》《小征東》《大征西》，明代《適情雅趣》的《開窗邀月》《策馬入城》《背水戰勝》《落花流水》《明修棧道》《姜公釣渭》《立傾敵國》《細柳屯兵》《戰如烈火》《精忠報國》《前後絕倫》《群鼠爭穴》《三獻刖足》《三請諸葛》《三氣周瑜》《憑馬渡江》《群虎爭餐》《徑行自遂》《金門待漏》《威鎮四海》《猛虎入山》《逢山開路》《放彌六合》《雪夜訪戴》《直造竹所》《退閒式步》《鳶飛淚天》《羝羊觸藩》《觸目驚心》《興戎出好》《鑿壁偷光》《黽勉同心》《匹馬平胡》《鹽車困驥》，以及《鴻門宴》《火燒連營》。每局都附出典與典故。"
+              "text": "目前收錄 44 局：江湖四大名局《七星聚會》《蚯蚓降龍》《野馬操田》《千里獨行》，江湖八大排局《炮打兩狼關》《小征東》《大征西》，明代《適情雅趣》的《開窗邀月》《策馬入城》《背水戰勝》《落花流水》《明修棧道》《姜公釣渭》《立傾敵國》《細柳屯兵》《戰如烈火》《精忠報國》《前後絕倫》《群鼠爭穴》《三獻刖足》《三請諸葛》《三氣周瑜》《憑馬渡江》《群虎爭餐》《徑行自遂》《金門待漏》《威鎮四海》《猛虎入山》《逢山開路》《放彌六合》《雪夜訪戴》《直造竹所》《退閒式步》《鳶飛淚天》《羝羊觸藩》《觸目驚心》《興戎出好》《鑿壁偷光》《黽勉同心》《匹馬平胡》《鹽車困驥》《呂帥鷹揚》，以及《鴻門宴》《火燒連營》。每局都附出典與典故。"
             }
           },
           {
@@ -560,7 +589,7 @@
 
       <div class="board-wrap">
         <svg id="board" data-testid="board" viewBox="0 0 424 492" aria-label="七星聚會棋盤"></svg>
-        <script src="./js/boot-board.js?v=v5.37"></script>
+        <script src="./js/boot-board.js?v=v5.38"></script>
         <div id="callout" class="callout" data-testid="callout" hidden></div>
       </div>
 
@@ -996,6 +1025,15 @@
         </button>
         <a class="card-video" data-testid="card-video-yanche" data-video-link="library" data-video-puzzle="yanche" data-exact="0" href="https://www.youtube.com/@GuPuYiSha" target="_blank" rel="noopener noreferrer" aria-label="看《鹽車困驥》頻道解說">頻道解說</a>
       </div>
+      <div class="card-row" data-row="lushuai">
+        <button type="button" class="card open" data-puzzle="lushuai" data-testid="card-lushuai" aria-pressed="false">
+          <h3>呂帥鷹揚</h3>
+          <p>適情雅趣・紅先勝</p>
+          <p class="card-source" data-testid="card-source-lushuai">出處：明・隆慶四年（1570）《適情雅趣》卷二第 150 局</p>
+          <span>點我挑戰</span>
+        </button>
+        <a class="card-video" data-testid="card-video-lushuai" data-video-link="library" data-video-puzzle="lushuai" data-exact="0" href="https://www.youtube.com/@GuPuYiSha" target="_blank" rel="noopener noreferrer" aria-label="看《呂帥鷹揚》頻道解說">頻道解說</a>
+      </div>
       <div class="card-row" data-row="hongmen">
             <button type="button" class="card open" data-puzzle="hongmen" data-testid="card-hongmen" aria-pressed="false">
             <h3>鴻門宴</h3>
@@ -1128,26 +1166,26 @@
   </div>
 
   <noscript><p class="boot-error">請開啟 JavaScript，才能擺上古譜殘局。</p></noscript>
-  <script type="module" src="./js/app.js?v=v5.37.1"></script>
+  <script type="module" src="./js/app.js?v=v5.38"></script>
   <script type="module" src="./js/mode-tabs.js?v=v5.24"></script>
-  <script type="module" src="./js/pvp.js?v=v5.37.1"></script>
+  <script type="module" src="./js/pvp.js?v=v5.38"></script>
   <script type="module" src="./js/share-index.js?v=v5.21"></script>
-  <script type="module" src="./js/community.js?v=v5.37.1"></script>
+  <script type="module" src="./js/community.js?v=v5.38"></script>
 
 
   <!-- SEO: 關於古譜一殺（可見說明，放在遊戲區塊之後、落款之前，不影響棋盤與按鈕） -->
   <section class="about-site" id="about" data-testid="about-site" aria-labelledby="about-title">
     <div class="about-card">
       <h2 id="about-title">關於古譜一殺</h2>
-      <p>《古譜一殺》是免費、免安裝的線上象棋古譜殘局遊戲，用手機或電腦的瀏覽器打開就能直接挑戰。目前收錄 43 局名局，包括江湖四大名局《七星聚會》《蚯蚓降龍》《野馬操田》《千里獨行》，每局都附出典與典故；各局著法經引擎逐手驗證。你執紅先行，在看似處處是陷阱的古譜局面裡，找出那一步活路。</p>
-      <p>想從開局下一整盤，可以到 <a href="./duiyi.html">江湖對弈</a>。想先了解各局的出典與典故，可以看 <a href="./puzzles/">古譜圖鑑：43 局出典與解析</a>。</p>
+      <p>《古譜一殺》是免費、免安裝的線上象棋古譜殘局遊戲，用手機或電腦的瀏覽器打開就能直接挑戰。目前收錄 44 局名局，包括江湖四大名局《七星聚會》《蚯蚓降龍》《野馬操田》《千里獨行》，每局都附出典與典故；各局著法經引擎逐手驗證。你執紅先行，在看似處處是陷阱的古譜局面裡，找出那一步活路。</p>
+      <p>想從開局下一整盤，可以到 <a href="./duiyi.html">江湖對弈</a>。想先了解各局的出典與典故，可以看 <a href="./puzzles/">古譜圖鑑：44 局出典與解析</a>。</p>
       <p>「古譜一殺」的簡體寫法是「古谱一杀」，同樣免費、免安裝，用手機瀏覽器就能直接挑戰。</p>
       <h3>常見問題</h3>
       <dl>
         <dt>古譜一殺需要付費或下載安裝嗎？</dt>
         <dd>不用。古譜一殺免費，也不必安裝，用手機或電腦的瀏覽器打開就能直接玩。</dd>
         <dt>古譜一殺收錄哪些棋局？</dt>
-        <dd>目前收錄 43 局：江湖四大名局《七星聚會》《蚯蚓降龍》《野馬操田》《千里獨行》，江湖八大排局《炮打兩狼關》《小征東》《大征西》，明代《適情雅趣》的《開窗邀月》《策馬入城》《背水戰勝》《落花流水》《明修棧道》《姜公釣渭》《立傾敵國》《細柳屯兵》《戰如烈火》《精忠報國》《前後絕倫》《群鼠爭穴》《三獻刖足》《三請諸葛》《三氣周瑜》《憑馬渡江》《群虎爭餐》《徑行自遂》《金門待漏》《威鎮四海》《猛虎入山》《逢山開路》《放彌六合》《雪夜訪戴》《直造竹所》《退閒式步》《鳶飛淚天》《羝羊觸藩》《觸目驚心》《興戎出好》《鑿壁偷光》《黽勉同心》《匹馬平胡》《鹽車困驥》，以及《鴻門宴》《火燒連營》。每局都附出典與典故。</dd>
+        <dd>目前收錄 44 局：江湖四大名局《七星聚會》《蚯蚓降龍》《野馬操田》《千里獨行》，江湖八大排局《炮打兩狼關》《小征東》《大征西》，明代《適情雅趣》的《開窗邀月》《策馬入城》《背水戰勝》《落花流水》《明修棧道》《姜公釣渭》《立傾敵國》《細柳屯兵》《戰如烈火》《精忠報國》《前後絕倫》《群鼠爭穴》《三獻刖足》《三請諸葛》《三氣周瑜》《憑馬渡江》《群虎爭餐》《徑行自遂》《金門待漏》《威鎮四海》《猛虎入山》《逢山開路》《放彌六合》《雪夜訪戴》《直造竹所》《退閒式步》《鳶飛淚天》《羝羊觸藩》《觸目驚心》《興戎出好》《鑿壁偷光》《黽勉同心》《匹馬平胡》《鹽車困驥》《呂帥鷹揚》，以及《鴻門宴》《火燒連營》。每局都附出典與典故。</dd>
         <dt>每一局的目標都一樣嗎？</dt>
         <dd>不一樣。紅先和的局要守住和棋，紅先勝的局要將死黑方，紅先黑勝的局則挑戰能撐幾回合。每局的目標會顯示在棋盤下方。</dd>
         <dt>棋局的著法有經過驗證嗎？</dt>
@@ -1158,13 +1196,28 @@
     </div>
   </section>
 
+  <!-- V5.38: 姊妹作：暗棋 入口（頁底落款上方） -->
+  <section class="sister-banqi" id="sister-banqi" data-testid="sister-banqi" aria-labelledby="sister-banqi-title">
+    <div class="sister-banqi-card">
+      <img class="sister-banqi-thumb" src="https://shisan-zhi.rayimagestudio.com/assets/banqi/boards/b1_wood.webp" width="900" height="1200" loading="lazy" decoding="async" alt="暗棋棋盤示意" onerror="this.hidden=true;this.closest('.sister-banqi').classList.add('no-thumb')">
+      <div class="sister-banqi-body">
+        <h2 id="sister-banqi-title">姊妹作：暗棋</h2>
+        <p>同一副象棋子的另一種玩法。翻棋、連吃、大吃小，免安裝。</p>
+        <div class="sister-banqi-actions">
+          <a href="https://shisan-zhi.rayimagestudio.com/?game=banqi" target="_blank" rel="noopener" data-testid="sister-banqi-play">暗棋對戰</a>
+          <a href="https://shisan-zhi.rayimagestudio.com/?game=banqi&amp;view=puzzles" target="_blank" rel="noopener" data-testid="sister-banqi-puzzles">暗棋殘局</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- V5.20: 古譜圖鑑入口（頁底落款上方） -->
-  <p class="codex-entry" data-testid="codex-entry"><a href="./puzzles/">古譜圖鑑：43 局出典與解析</a></p>
+  <p class="codex-entry" data-testid="codex-entry"><a href="./puzzles/">古譜圖鑑：44 局出典與解析</a></p>
 
   <!-- V5.15: 頁底落款＋版本號 -->
   <footer class="site-credits" data-testid="site-credits">
     <p class="credits-line">監製：閎叡　｜　製作：Koko</p>
-    <p class="credits-ver" data-testid="site-version">v5.37</p>
+    <p class="credits-ver" data-testid="site-version">v5.38</p>
   </footer>
 
   <!-- V5.23: 全球排行榜・本機戰績・最近挑戰彈窗（點頂部全球累計列即開） -->

@@ -2,7 +2,7 @@
  * 古譜書庫：每盤棋一筆設定。網址 ?puzzle=<slug>（或完整 id）直接開那一盤；不帶參數開《七星聚會》。
  * 排行榜 / 全球累計用 id（qixing-juhui、qiuyin-xianglong、qianli-duxing…）分開計算，互不影響。
  */
-import { CODEX_ENTRIES, QIUYIN_CODEX_ENTRIES, QIANLI_CODEX_ENTRIES, YEMA_CODEX_ENTRIES, codexUnlockedBy, qiuyinCodexUnlockedBy, qianliCodexUnlockedBy, yemaCodexUnlockedBy, KAICHUANG_CODEX_ENTRIES, kaichuangCodexUnlockedBy, CEMA_CODEX_ENTRIES, cemaCodexUnlockedBy, BEISHUI_CODEX_ENTRIES, beishuiCodexUnlockedBy, LUOHUA_CODEX_ENTRIES, luohuaCodexUnlockedBy, MINGXIU_CODEX_ENTRIES, mingxiuCodexUnlockedBy, JIANGGONG_CODEX_ENTRIES, jianggongCodexUnlockedBy, LIQING_CODEX_ENTRIES, liqingCodexUnlockedBy, XILIU_CODEX_ENTRIES, xiliuCodexUnlockedBy, ZHANRU_CODEX_ENTRIES, zhanruCodexUnlockedBy, JINGZHONG_CODEX_ENTRIES, jingzhongCodexUnlockedBy, QIANHOU_CODEX_ENTRIES, qianhouCodexUnlockedBy, QUNSHU_CODEX_ENTRIES, qunshuCodexUnlockedBy, SANXIAN_CODEX_ENTRIES, sanxianCodexUnlockedBy, SANQING_CODEX_ENTRIES, sanqingCodexUnlockedBy, SANQI_CODEX_ENTRIES, sanqiCodexUnlockedBy, PINGMA_CODEX_ENTRIES, pingmaCodexUnlockedBy, QUNHU_CODEX_ENTRIES, qunhuCodexUnlockedBy, JINGXING_CODEX_ENTRIES, jingxingCodexUnlockedBy, JINMEN_CODEX_ENTRIES, jinmenCodexUnlockedBy, WEIZHEN_CODEX_ENTRIES, weizhenCodexUnlockedBy, MENGHU_CODEX_ENTRIES, menghuCodexUnlockedBy, FENGSHAN_CODEX_ENTRIES, fengshanCodexUnlockedBy, FANGMI_CODEX_ENTRIES, fangmiCodexUnlockedBy, XUEYE_CODEX_ENTRIES, xueyeCodexUnlockedBy, ZHIZAO_CODEX_ENTRIES, zhizaoCodexUnlockedBy, TUIXIAN_CODEX_ENTRIES, tuixianCodexUnlockedBy, YUANFEI_CODEX_ENTRIES, yuanfeiCodexUnlockedBy, DIYANG_CODEX_ENTRIES, diyangCodexUnlockedBy, CHUMU_CODEX_ENTRIES, chumuCodexUnlockedBy, XINGRONG_CODEX_ENTRIES, xingrongCodexUnlockedBy, ZAOBI_CODEX_ENTRIES, zaobiCodexUnlockedBy, MINMIAN_CODEX_ENTRIES, minmianCodexUnlockedBy, PIMA_CODEX_ENTRIES, pimaCodexUnlockedBy, YANCHE_CODEX_ENTRIES, yancheCodexUnlockedBy, PAODA_CODEX_ENTRIES, paodaCodexUnlockedBy, XIAOZHENGDONG_CODEX_ENTRIES, xiaozhengdongCodexUnlockedBy, DAZHENGXI_CODEX_ENTRIES, dazhengxiCodexUnlockedBy, HONGMEN_CODEX_ENTRIES, hongmenCodexUnlockedBy, HUOSHAO_CODEX_ENTRIES, huoshaoCodexUnlockedBy } from "./codex.js?v=v5.37";
+import { CODEX_ENTRIES, QIUYIN_CODEX_ENTRIES, QIANLI_CODEX_ENTRIES, YEMA_CODEX_ENTRIES, codexUnlockedBy, qiuyinCodexUnlockedBy, qianliCodexUnlockedBy, yemaCodexUnlockedBy, KAICHUANG_CODEX_ENTRIES, kaichuangCodexUnlockedBy, CEMA_CODEX_ENTRIES, cemaCodexUnlockedBy, BEISHUI_CODEX_ENTRIES, beishuiCodexUnlockedBy, LUOHUA_CODEX_ENTRIES, luohuaCodexUnlockedBy, MINGXIU_CODEX_ENTRIES, mingxiuCodexUnlockedBy, JIANGGONG_CODEX_ENTRIES, jianggongCodexUnlockedBy, LIQING_CODEX_ENTRIES, liqingCodexUnlockedBy, XILIU_CODEX_ENTRIES, xiliuCodexUnlockedBy, ZHANRU_CODEX_ENTRIES, zhanruCodexUnlockedBy, JINGZHONG_CODEX_ENTRIES, jingzhongCodexUnlockedBy, QIANHOU_CODEX_ENTRIES, qianhouCodexUnlockedBy, QUNSHU_CODEX_ENTRIES, qunshuCodexUnlockedBy, SANXIAN_CODEX_ENTRIES, sanxianCodexUnlockedBy, SANQING_CODEX_ENTRIES, sanqingCodexUnlockedBy, SANQI_CODEX_ENTRIES, sanqiCodexUnlockedBy, PINGMA_CODEX_ENTRIES, pingmaCodexUnlockedBy, QUNHU_CODEX_ENTRIES, qunhuCodexUnlockedBy, JINGXING_CODEX_ENTRIES, jingxingCodexUnlockedBy, JINMEN_CODEX_ENTRIES, jinmenCodexUnlockedBy, WEIZHEN_CODEX_ENTRIES, weizhenCodexUnlockedBy, MENGHU_CODEX_ENTRIES, menghuCodexUnlockedBy, FENGSHAN_CODEX_ENTRIES, fengshanCodexUnlockedBy, FANGMI_CODEX_ENTRIES, fangmiCodexUnlockedBy, XUEYE_CODEX_ENTRIES, xueyeCodexUnlockedBy, ZHIZAO_CODEX_ENTRIES, zhizaoCodexUnlockedBy, TUIXIAN_CODEX_ENTRIES, tuixianCodexUnlockedBy, YUANFEI_CODEX_ENTRIES, yuanfeiCodexUnlockedBy, DIYANG_CODEX_ENTRIES, diyangCodexUnlockedBy, CHUMU_CODEX_ENTRIES, chumuCodexUnlockedBy, XINGRONG_CODEX_ENTRIES, xingrongCodexUnlockedBy, ZAOBI_CODEX_ENTRIES, zaobiCodexUnlockedBy, MINMIAN_CODEX_ENTRIES, minmianCodexUnlockedBy, PIMA_CODEX_ENTRIES, pimaCodexUnlockedBy, YANCHE_CODEX_ENTRIES, yancheCodexUnlockedBy, LUSHUAI_CODEX_ENTRIES, lushuaiCodexUnlockedBy, PAODA_CODEX_ENTRIES, paodaCodexUnlockedBy, XIAOZHENGDONG_CODEX_ENTRIES, xiaozhengdongCodexUnlockedBy, DAZHENGXI_CODEX_ENTRIES, dazhengxiCodexUnlockedBy, HONGMEN_CODEX_ENTRIES, hongmenCodexUnlockedBy, HUOSHAO_CODEX_ENTRIES, huoshaoCodexUnlockedBy } from "./codex.js?v=v5.38";
 
 export const PUZZLES = {
   qixing: {
@@ -511,6 +511,19 @@ export const PUZZLES = {
     review: "./data/yanche_review.json",
     codex: YANCHE_CODEX_ENTRIES,
     unlock: yancheCodexUnlockedBy,
+  },
+  lushuai: {
+    slug: "lushuai",
+    id: "lushuai-yingyang",
+    title: "呂帥鷹揚",
+    tree: "./data/lushuai_tree.json",
+    startFen: "3aka2R/1R7/c1P2P3/2P1rr3/2N5C/7C1/9/3p5/4p4/1p1K5 w - - 0 1",
+    keyMoveCn: "炮二進五",
+    goal: "win",
+    youtubeUrl: "",
+    review: "./data/lushuai_review.json",
+    codex: LUSHUAI_CODEX_ENTRIES,
+    unlock: lushuaiCodexUnlockedBy,
   },
   paoda: {
     slug: "paoda",
