@@ -329,12 +329,93 @@ function resetPosition() {
   S.offTreeFen = "";
   S.offTreeMove = "";
   S.rank = null;
+  gyRunReported = false;
   S.comment = S.puzzle.goal;
   S.startedAt = Date.now();
   S.clockOn = true;
   S.frozenMs = 0;
   S.busy = false;
 }
+
+// Anonymous gameplay analytics. Tracking must never affect the game.
+let gyQueue = [];
+let gyUnavailable = false;
+let gyRunReported = false;
+
+function gySend(event, props) {
+  try {
+    const result = window.GYTrack.track(event, props);
+    if (result && typeof result.catch === "function") result.catch(() => {});
+  } catch (_) {}
+}
+
+function gyReady() {
+  return !!(window.GYTrack && typeof window.GYTrack.track === "function");
+}
+
+function gyFlush() {
+  try {
+    if (!gyReady()) return;
+    const pending = gyQueue;
+    gyQueue = [];
+    for (const [event, props] of pending) gySend(event, props);
+  } catch (_) {}
+}
+
+function gyTrack(event, buildProps) {
+  try {
+    const props = buildProps();
+    if (gyReady()) {
+      gyFlush();
+      gySend(event, props);
+    } else if (!gyUnavailable && document.getElementById("gy-track") && gyQueue.length < 100) {
+      gyQueue.push([event, props]);
+    }
+  } catch (_) {}
+}
+
+function gyLimit(value, max) {
+  return Math.max(0, Math.min(max, Math.round(Number(value) || 0)));
+}
+
+function gyTrackFinish() {
+  try {
+    if (gyRunReported) return;
+    gyRunReported = true;
+    const won = S.status === "red_win" || S.treeEnd === "draw";
+    gyTrack(won ? "puzzle_solved" : "puzzle_failed", () => ({
+      level: String(S.meta.id),
+      moves: gyLimit(S.redUcis.length, 100000),
+      step: gyLimit(S.redUcis.length, 1000),
+      duration_sec: gyLimit(S.frozenMs / 1000, 7200),
+    }));
+  } catch (_) {}
+}
+
+try {
+  const gyScript = document.getElementById("gy-track");
+  if (gyScript) {
+    gyScript.addEventListener("load", gyFlush, { once: true });
+    gyScript.addEventListener("error", () => {
+      try { gyUnavailable = true; gyQueue = []; } catch (_) {}
+    }, { once: true });
+  }
+  const gyClick = (event) => {
+    try {
+      const target = event.target;
+      if (!target || typeof target.closest !== "function") return;
+      const hit = target.closest("#main-yt, #result-yt, #codex-yt, a.card-video[data-video-puzzle], #share-friend, #copy-link, #copy-taunt");
+      if (!hit || hit.disabled) return;
+      const isShare = hit.id === "share-friend" || hit.id === "copy-link" || hit.id === "copy-taunt";
+      if (event.type === "auxclick" && (event.button !== 1 || isShare)) return;
+      const meta = hit.matches("a.card-video") ? PUZZLES[hit.dataset.videoPuzzle] : S.meta;
+      if (!meta) return;
+      gyTrack(isShare ? "share" : "video_play", () => ({ level: String(meta.id) }));
+    } catch (_) {}
+  };
+  document.addEventListener("click", gyClick, true);
+  document.addEventListener("auxclick", gyClick, true);
+} catch (_) {}
 
 let liftedSq = null;
 
@@ -999,6 +1080,7 @@ async function finish(end, info, extra = {}) {
   renderCodex();
   const victory = S.status === "red_win" || S.treeEnd === "draw";
   const pure = victory && !S.assisted && !S.usedUndo;
+  gyTrackFinish();
   S.taunt = buildTaunt();
   const rec = await submitResult({
     puzzleId: S.meta.id,
@@ -1401,6 +1483,7 @@ function onHint() {
       S.offTreeMove = "提示時已在樹外";
     }
   }
+  gyTrack("hint_used", () => ({ level: String(S.meta.id), step: gyLimit(S.redUcis.length, 1000) }));
   S.callout = "";
   paint();
 }
@@ -1414,6 +1497,7 @@ function onUndo() {
   const snap = S.history.pop();
   const assisted = S.assisted;
   restore(snap);
+  gyRunReported = false;
   S.assisted = assisted || S.assisted;
   S.usedUndo = true;
   if (S.runId) {
@@ -2030,6 +2114,7 @@ async function selectPuzzle(slug, { initial = false } = {}) {
   renderCodex();
   paint();
   switching = false;
+  gyTrack("puzzle_open", () => ({ level: String(S.meta.id) }));
   // Clear the old puzzle's numbers right away so nobody reads 七星聚會 stats under 蚯蚓降龍.
   const top = document.getElementById("global-top");
   if (top && !initial) {
